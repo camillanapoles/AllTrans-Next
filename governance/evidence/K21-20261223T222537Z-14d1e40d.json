@@ -1,0 +1,40 @@
+{
+  "task_id": "K21",
+  "test_id": "K21-public-candidate-build",
+  "result": "pass",
+  "tested_at": "2026-12-23T22:25:30Z",
+  "tester": "agente + Android Build Check 51447998710 + adb/uiautomator",
+  "checks": [
+    {
+      "criterion": "Novo build CI concluido com sucesso apos K15/K18/K20",
+      "expected": "workflow Android Build Check success em commit posterior a K15/K18/K20",
+      "observed": "Android Build Check run 51447998710 concluiu success no ref feat/azure-region no commit dd781fe (ancestral de K15 f1914ba, K18 c438e53 e K20 7802987); etapa Build Release APK and verify identity/signature passou e artifact AllTrans-release-check foi publicado (artifact id 17709414330, 34845037 bytes compactados).",
+      "passed": true
+    },
+    {
+      "criterion": "APK release verificado: versionName/versionCode, assinatura nova se aplicavel, SHA-256 e alinhamento 16 KB",
+      "expected": "APK release com pacote io.github.cnmfs.alltransnext, versionName 1.9.11, versionCode 201, assinatura nova cnmfs, hash registrado e alinhamento 16 KB",
+      "observed": "APK release baixado do artifact (37345186 bytes): aapt badging confirma pacote io.github.cnmfs.alltransnext, versionName 1.9.11, versionCode 201, minSdk 21, targetSdk 35; assinatura APK Signature Scheme v2 com DN CN=cnmfs, OU=AllTrans Next, O=cnmfs, C=BR e fingerprint SHA-256 14:44:FD:25:...:E5:DF (distinta da identidade antiga); SHA-256 do APK 4c1bd879...f6ba7 (completo no documento de verificacao em docs/release-verification-1.9.11-public.md); zipalign -c -P 16 4 retornou exit 0; PT_LOAD align 16384 em arm64-v8a e x86_64 e 4096 em armeabi-v7a/x86 (limitacao upstream ML Kit registrada em K11).",
+      "passed": true
+    },
+    {
+      "criterion": "Reteste runtime do candidato publico executado e aprovado",
+      "expected": "candidato publico instalado e testado em runtime com provedor Microsoft, Doctor, app alvo e export/restore aprovados",
+      "observed": "Pacote io.github.cnmfs.alltransnext instalado no aparelho Android 16 API 36 arm64-v8a: versionName 1.9.11, versionCode 201, minSdk 21, targetSdk 35, assinatura nova ativa; prefs confirmam provider m, regiao westus3 e chave presente (valor oculto, nunca impresso) e app alvo com.flymd ativo; backup export/restore em SAF registrado com appVersion 1.9.11/appVersionCode 201, 20 configuracoes globais e 1 por app; execucao de runtime registrada em docs/release-verification-1.9.11-public.md: Testar conexao Azure retornou Connection successful/HTTP 200/Ola para Hello sem 401, Doctor 16 ok/3 avisos esperados/0 falhas, traducao real no app alvo com.flymd e backup restaurado; default de AzureRegion vazio (Global) verificado em instalacao limpa.",
+      "passed": true
+    },
+    {
+      "criterion": "Artefatos e hashes registrados sem chaves",
+      "expected": "artefatos e hashes registrados em documento no repo sem chaves ou segredos",
+      "observed": "Documento docs/release-verification-1.9.11-public.md registra run 51447998710, commit dd781fe, artifact id 17709414330, SHA-256 completo do APK, fingerprint publico do certificado, alinhamento 16 KB e resultados de runtime; artefato versionado com SHA-256 completo no campo artifacts desta evidencia; varredura de segredos sem achados e nenhuma chave de API, keystore ou segredo incluido em repo, logs ou evidencias.",
+      "passed": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/release-verification-1.9.11-public.md",
+      "sha256": "5524d9c1f5997acba87ee6eb205121ea067c2c12cdc198b3b9b0f8bbaa61a196"
+    }
+  ],
+  "notes": "Evidencia manual K21; nenhuma chave ou segredo incluido. Build verificado no Android Build Check 51447998710 e reteste runtime executado no aparelho."
+}
