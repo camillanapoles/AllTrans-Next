@@ -1,10 +1,10 @@
 ## AllTrans Next 1.9.11
 
-Public identity release for **AllTrans Next** (`io.github.cnmfs.alltransnext`, separate from the
+Public identity release for **AllTrans Next** (`io.github.camillanapoles.alltransnext`, separate from the
 original AllTrans). Changes below are relative to the previous public release.
 
 ### Highlights
-- New public application ID `io.github.cnmfs.alltransnext` and new release signing identity
+- New public application ID `io.github.camillanapoles.alltransnext` and new release signing identity
   (`CN=cnmfs, OU=AllTrans Next, O=cnmfs, C=BR`), installable side by side with the original
   AllTrans (`akhil.alltrans`). Users of the older fork signature must export backup, uninstall the
   old build and restore the backup after installing this release.

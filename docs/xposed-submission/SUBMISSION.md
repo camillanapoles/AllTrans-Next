@@ -1,7 +1,7 @@
 # Xposed-Modules-Repo submission (K17)
 
 This directory contains the documentation payload for the public Xposed module repository
-`Xposed-Modules-Repo/io.github.cnmfs.alltransnext` and its `201-1.9.11` release. It intentionally
+`Xposed-Modules-Repo/io.github.camillanapoles.alltransnext` and its `201-1.9.11` release. It intentionally
 contains **no source code** — the module repository only hosts `SUMMARY.md`, `README.md` and the
 signed release APK.
 
@@ -9,11 +9,11 @@ signed release APK.
 
 | Field | Value |
 |---|---|
-| Repository | `Xposed-Modules-Repo/io.github.cnmfs.alltransnext` |
+| Repository | `Xposed-Modules-Repo/io.github.camillanapoles.alltransnext` |
 | Description (module display name) | `AllTrans Next` |
 | Default branch | `main` |
 | Contents | `SUMMARY.md`, `README.md` (no source code) |
-| Submission issue | `Xposed-Modules-Repo/submission` — `[submission] io.github.cnmfs.alltransnext` |
+| Submission issue | `Xposed-Modules-Repo/submission` — `[submission] io.github.camillanapoles.alltransnext` |
 | Source code (GPLv3) | https://github.com/camillanapoles/AllTrans-Next |
 
 ## Release
@@ -24,7 +24,7 @@ signed release APK.
 | Title | `1.9.11` |
 | Body | `CHANGELOG-201-1.9.11.md` |
 | Asset | `AllTrans-1.9.11-release.apk` (signed release APK) |
-| Package | `io.github.cnmfs.alltransnext` |
+| Package | `io.github.camillanapoles.alltransnext` |
 | versionCode / versionName | `201` / `1.9.11` |
 | APK SHA-256 | `4c1bd87951a99db39c59c04330b7da0332fa96468edebe64e9d55f8c4a6f6ba7` |
 | Signer DN | `CN=cnmfs, OU=AllTrans Next, O=cnmfs, C=BR` |
@@ -32,24 +32,24 @@ signed release APK.
 
 ## Requirements checklist
 
-- [ ] Repository `io.github.cnmfs.alltransnext` created with description `AllTrans Next`
+- [ ] Repository `io.github.camillanapoles.alltransnext` created with description `AllTrans Next`
 - [ ] `SUMMARY.md` and `README.md` committed with no source code
 - [ ] Release `201-1.9.11` titled `1.9.11` with changelog body and signed release APK asset
-- [ ] Issue `[submission] io.github.cnmfs.alltransnext` in `Xposed-Modules-Repo/submission`
+- [ ] Issue `[submission] io.github.camillanapoles.alltransnext` in `Xposed-Modules-Repo/submission`
 - [ ] Links, hashes and signature verified
 
 ## Current status (blocked by namespace validation)
 
-- Package: `io.github.cnmfs.alltransnext` (built and verified in K21).
+- Package: `io.github.camillanapoles.alltransnext` (built and verified in K21).
 - Public identity: `cnmfs` (GitHub org `cnmfs-me`; maintainer account `@camillanapoles`).
 - Automated submission issue:
   `https://github.com/Xposed-Modules-Repo/submission/issues/3355`
-  — opened with title `[submission] io.github.cnmfs.alltransnext`, automatically labelled
+  — opened with title `[submission] io.github.camillanapoles.alltransnext`, automatically labelled
   `invalid` and closed by XposedBot because its prefix check requires the issue author GitHub
   username/org login to match `io.github.<login>` exactly.
 - Appeal issue (open, waiting for human maintainer):
   `https://github.com/Xposed-Modules-Repo/submission/issues/3356`
-  — requests manual creation of `Xposed-Modules-Repo/io.github.cnmfs.alltransnext` or guidance.
+  — requests manual creation of `Xposed-Modules-Repo/io.github.camillanapoles.alltransnext` or guidance.
 - The GitHub account authenticated in this environment is `camillanapoles`; the `CNMFS` account
   is not available here, so the bot cannot auto-approve the package. No `Xposed-Modules-Repo`
   repository or release has been created yet.

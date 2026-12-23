@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T22:46:07Z",
+  "updated_at": "2026-12-23T23:00:40Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T22:46:07Z",
-    "last_reason": "implement K17 via continuous agent",
-    "snapshot_tree_sha256": "4bc777cc16922a0fc171b8f9f671c062c968720c113eaccb15c94d64d689afac",
-    "file_count": 302,
+    "last_validated_at": "2026-12-23T23:00:40Z",
+    "last_reason": "K17 alinhar identidade ao owner GitHub camillanapoles (XposedBot exige io.github.<login>) e docs iniciais",
+    "snapshot_tree_sha256": "bf8aadb2e47aea2d3049d252b4f88fed0e8fefb99e99bd9f241eb72d5776ecc6",
+    "file_count": 303,
     "topological_order": [
       "K01",
       "K02",

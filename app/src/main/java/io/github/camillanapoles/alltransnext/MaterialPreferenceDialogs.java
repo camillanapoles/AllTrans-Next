@@ -1,0 +1,102 @@
+/*
+ * Copyright 2017 Akhil Kedia
+ * This file is part of AllTrans.
+ *
+ * AllTrans is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * AllTrans is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with AllTrans. If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+package io.github.camillanapoles.alltransnext;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.preference.EditTextPreference;
+import androidx.preference.ListPreference;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+/**
+ * Material 3 replacements for the AppCompat dialogs that the AndroidX
+ * preference framework shows for list and edit-text preferences.
+ */
+class MaterialPreferenceDialogs {
+
+    private MaterialPreferenceDialogs() {
+    }
+
+    static void showList(ListPreference preference) {
+        CharSequence[] entries = preference.getEntries();
+        CharSequence[] values = preference.getEntryValues();
+        if (entries == null || values == null) {
+            return;
+        }
+        int checked = preference.findIndexOfValue(preference.getValue());
+        new MaterialAlertDialogBuilder(preference.getContext())
+                .setTitle(preference.getTitle())
+                .setSingleChoiceItems(entries, checked, (dialog, which) -> {
+                    String value = values[which].toString();
+                    /* setValue() alone bypasses the change listener; the stock
+                       dialog invokes it, so the theme switch and the language
+                       model download keep working. */
+                    androidx.preference.Preference.OnPreferenceChangeListener listener =
+                            preference.getOnPreferenceChangeListener();
+                    if (listener == null || listener.onPreferenceChange(preference, value)) {
+                        preference.setValue(value);
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    static void showEditText(EditTextPreference preference) {
+        Context context = preference.getContext();
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_edit_text, null);
+        TextInputLayout layout = view.findViewById(R.id.dialog_edit_layout);
+        TextInputEditText input = view.findViewById(R.id.dialog_edit_text);
+        layout.setHint(preference.getTitle());
+        input.setText(preference.getText());
+
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(preference.getTitle())
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    CharSequence text = input.getText();
+                    String value = text == null ? "" : text.toString();
+                    if (preference.callChangeListener(value)) {
+                        preference.setText(value);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Non-cancelable Material 3 progress dialog. */
+    static AlertDialog showProgress(Context context, CharSequence message) {
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_progress, null);
+        ((TextView) view.findViewById(R.id.progress_message)).setText(message);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                .setView(view)
+                .setCancelable(false)
+                .create();
+        dialog.show();
+        return dialog;
+    }
+}

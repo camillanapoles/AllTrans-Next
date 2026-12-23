@@ -7,7 +7,7 @@ web views and drawn text directly in the target app.
 
 > **AllTrans Next** is the successor of the original **AllTrans** Xposed module created by
 > [Akhil Kedia](https://github.com/akhilkedia). It uses its own application ID
-> (`io.github.cnmfs.alltransnext`) so it can be installed side by side with the original module.
+> (`io.github.camillanapoles.alltransnext`) so it can be installed side by side with the original module.
 > It is licensed under **GPL v3**; the corresponding source code is maintained at
 > [camillanapoles/AllTrans-Next](https://github.com/camillanapoles/AllTrans-Next).
 
@@ -34,9 +34,9 @@ web views and drawn text directly in the target app.
 
 ## Installation
 
-1. Download the latest release APK from the [releases page](https://github.com/Xposed-Modules-Repo/io.github.cnmfs.alltransnext/releases).
+1. Download the latest release APK from the [releases page](https://github.com/Xposed-Modules-Repo/io.github.camillanapoles.alltransnext/releases).
    Only the signed release APK is published here — no debug APK and no source code.
-2. Install it. The package is `io.github.cnmfs.alltransnext`, separate from the original AllTrans.
+2. Install it. The package is `io.github.camillanapoles.alltransnext`, separate from the original AllTrans.
 3. Open **LSPosed** and enable the **AllTrans Next** module.
 4. Add these to the module scope:
    - **System Framework** (`android`)
