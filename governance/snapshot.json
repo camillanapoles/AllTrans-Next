@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "sha256",
   "created_at": "2026-12-23T15:22:42Z",
-  "updated_at": "2026-12-23T15:32:32Z",
+  "updated_at": "2026-12-23T16:29:22Z",
   "files": {
     ".gitattributes": "f363d6e567b6d116d70c01621a20c4e3e5784b732bbcb38cae88a41f4e58b4fc",
     ".github/workflows/build.yml": "c241295a0e210d31369e3785c7260de67bf7c510edf0ab8e00ade11bbdbdbe06",
@@ -275,7 +275,7 @@
     "docs/favicon.ico": "7906adf03498e1cbd1bcfa3abc11d75fb7e68aa20e250ffaa0c822448aae02d0",
     "docs/index.markdown": "210dbb4f9f151950bfc33da44a3b52d9c267877c0d1763f2d684ce841c9d4187",
     "governance/AGENTS.md": "015f5fc584495eeb3c9b8770322ecec3ec87ef1374fcfe06c09b2056a5cd9e8b",
-    "governance/KANBAN_GOVERNANCE.md": "53cf843d5cdbfbf78173168fccec27846abd05e9e29c7e16d57b1d78d52114ac",
+    "governance/KANBAN_GOVERNANCE.md": "ff756a4f0846d56f69d92ece6640564fe2db224aa22637cb8fc7f596f78ec606",
     "governance/config.json": "32f21b43ba7f806ebb6fd9862f43793efc0592bcf1736a3883734adc52ab47a9",
     "governance/kanban_ctl.py": "daad371acfc23fde8d5699250ef26aabd6b88615d8e11e78ac687154f3815076",
     "governance/tests/test_kanban_ctl.py": "6d1c59d97b17ee93e28c7273f4c622155b5ada86afca5b81460b5be18ceeaa05",
@@ -300,6 +300,6 @@
     "screenshots/Screen3S.png": "8c5d08386ec833c0e9b68d15557291834e246089eaa1515528a171ee2472ff3a",
     "settings.gradle": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
   },
-  "tree_sha256": "14408cb7f306047a0f36c72dad1d5f755729dd65e0d94ba6c66ccaf4330169b3",
-  "board_sha256": "af9893ec5a722c49fb0986211754d4b11e275c44ffd27a77957b51c8f7936b38"
+  "tree_sha256": "422a48040dfff0087596da06fcdd8cb3ca3b189ca4705654cb282491c07db0af",
+  "board_sha256": "a59fcb13469638e41246fb238aee917d9d3e84f21047d0f0c8debe32c5247481"
 }
