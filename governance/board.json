@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T22:25:37Z",
+  "updated_at": "2026-12-23T22:27:23Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T22:22:18Z",
     "last_reason": "implement K21 via continuous agent",
@@ -643,7 +643,7 @@
     {
       "id": "K17",
       "title": "Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId>",
-      "state": "TO DO",
+      "state": "DOING",
       "impact": "high",
       "dependencies": [
         {
