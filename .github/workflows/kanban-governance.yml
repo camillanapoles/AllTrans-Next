@@ -1,0 +1,44 @@
+name: Kanban Governance
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kanban-governance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Hybrid Kanban governance gate (Pydantic + deterministic)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install optional Pydantic for hybrid validation
+        run: python3 -m pip install --disable-pip-version-check 'pydantic>=2,<3'
+
+      - name: Unit tests (state machine, gate, SHA-256 invalidation, evidence)
+        run: python3 -m unittest discover -s governance/tests -v
+
+      - name: Validate board + SHA-256 snapshot + gate (Pydantic required in CI)
+        run: python3 governance/kanban_ctl.py check --ci --require-pydantic
+
+      - name: Gate-driven next action
+        run: python3 governance/kanban_ctl.py gate
+
+      - name: Ensure generated BOARD.md is up to date
+        run: python3 governance/kanban_ctl.py render --check
+
+      - name: Topological order
+        run: python3 governance/kanban_ctl.py order

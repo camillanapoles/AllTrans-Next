@@ -9,3 +9,8 @@
 /app/debug/
 /app/release/
 /PlayStore/androidpublisher.dat
+/governance/.lock
+/governance/.tmp/
+/governance/evidence/*.tmp
+__pycache__/
+*.pyc

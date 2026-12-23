@@ -1,0 +1,647 @@
+{
+  "schema_version": 1,
+  "board": "alltrans-next-kanban",
+  "updated_at": "2026-12-23T15:32:32Z",
+  "revalidation": {
+    "last_validated_at": "2026-12-23T15:32:32Z",
+    "last_reason": "auditoria docs/GitOps: locks leitura, tmp isolado, falha transitoria, CI em todo push/PR, notas e evidencias",
+    "snapshot_tree_sha256": "14408cb7f306047a0f36c72dad1d5f755729dd65e0d94ba6c66ccaf4330169b3",
+    "file_count": 295,
+    "topological_order": [
+      "K01",
+      "K14",
+      "K02",
+      "K03",
+      "K04",
+      "K05",
+      "K09",
+      "K06",
+      "K07",
+      "K08",
+      "K10",
+      "K11",
+      "K13",
+      "K18",
+      "K20",
+      "K15",
+      "K21",
+      "K17",
+      "K12",
+      "K19",
+      "K16"
+    ],
+    "validation_mode": "hybrid(pydantic+deterministic, deterministic fallback)"
+  },
+  "tasks": [
+    {
+      "id": "K01",
+      "title": "Fork camillanapoles/AllTrans-Next, Actions e secrets de assinatura",
+      "state": "DONE",
+      "impact": "critical",
+      "dependencies": [],
+      "notes": "Fork ativo em camillanapoles/AllTrans-Next; secrets de assinatura fora do repositorio; build/release via GitHub Actions. Comando/accept exige gh autenticado, remote fork e rede.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K01-fork-ci",
+        "criteria": [
+          "Fork responde via gh repo view",
+          "Branch feat/azure-region existe no remoto fork"
+        ],
+        "command": "gh repo view camillanapoles/AllTrans-Next --json name --jq .name | grep -qx AllTrans-Next && git ls-remote --exit-code fork refs/heads/feat/azure-region >/dev/null",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K02",
+      "title": "Regiao Azure configuravel + header Ocp-Apim-Subscription-Region (default westus3)",
+      "state": "DONE",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K01",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Commit 6189abf; probe HTTP confirmou key+regiao -> 200 e only-key -> 401. Default westus3 e especifico do recurso pessoal; ver K15.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K02-azure-region",
+        "criteria": [
+          "Commit 6189abf existe",
+          "Header Ocp-Apim-Subscription-Region presente no codigo",
+          "AzureRegion usado em GetTranslateToken"
+        ],
+        "command": "git cat-file -e 6189abf^{commit} && grep -q 'Ocp-Apim-Subscription-Region' app/src/main/java/akhil/alltrans/next/GetTranslateToken.java && grep -q 'AzureRegion' app/src/main/java/akhil/alltrans/next/GetTranslateToken.java",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 30
+      }
+    },
+    {
+      "id": "K03",
+      "title": "Erros HTTP visiveis no log + dica especifica para 401 Azure",
+      "state": "DONE",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K02",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "GetTranslate.java registra falha HTTP com provedor; confirmar em logcat durante K13.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K03-http-errors",
+        "criteria": [
+          "Mensagem translation failed HTTP presente",
+          "Log inclui provedor"
+        ],
+        "command": "grep -q 'translation failed HTTP' app/src/main/java/akhil/alltrans/next/GetTranslate.java && grep -q 'provider=' app/src/main/java/akhil/alltrans/next/GetTranslate.java",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 30
+      }
+    },
+    {
+      "id": "K04",
+      "title": "Redigir SubscriptionKey em logs de debug",
+      "state": "DONE",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K01",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "utils.redactPrefsJson mascara SubscriptionKey nos dumps de debug; nenhuma chave real versionada.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K04-redaction",
+        "criteria": [
+          "utils.redactPrefsJson existe",
+          "Dumps de debug usam redactPrefsJson"
+        ],
+        "command": "grep -q 'redactPrefsJson' app/src/main/java/akhil/alltrans/next/utils.java && grep -q 'redactPrefsJson' app/src/main/java/akhil/alltrans/next/AttachBaseContextHookHandler.java && grep -q 'redactPrefsJson' app/src/main/java/akhil/alltrans/next/sharedPrefProvider.java",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 30
+      }
+    },
+    {
+      "id": "K08",
+      "title": "UX Azure: resumos, botao Test Azure Translator Connection e pt-BR",
+      "state": "DO-TEST",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K02",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K03",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Compilado na 1.9.11; runtime depende de K13 (instalar no aparelho).",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K08-azure-ux",
+        "criteria": [
+          "Em Configuracoes Globais, confirmar resumos de chave mascarada e regiao Azure",
+          "Executar Test Azure Translator Connection com key/region validos e confirmar 200 na UI",
+          "Confirmar que a UI em pt-BR exibe os textos novos sem crash",
+          "Confirmar que a chave nao aparece em texto claro na tela nem em log"
+        ],
+        "requires_task": "K13",
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K05",
+      "title": "Backup/restore JSON versionado via SAF (global + por app, aviso de chave plaintext)",
+      "state": "DO-TEST",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K01",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "BackupManager + fluxo de Configuracoes Globais; implementado em d0f110a; runtime depende de K13.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K05-backup-roundtrip",
+        "criteria": [
+          "Exportar backup JSON via SAF em Configuracoes Globais -> Export backup e confirmar que o arquivo contem global e perApp",
+          "Restaurar o mesmo backup via SAF e confirmar toast de sucesso com contagem de prefs/apps",
+          "Confirmar que o backup inclui aviso de SubscriptionKey em texto puro e que nenhuma chave foi copiada para chat/log/repositorio",
+          "Confirmar que o app permanece funcional apos restaurar (prefs preservadas)"
+        ],
+        "requires_task": "K13",
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K06",
+      "title": "Doctor in-app agrupado (sistema/root, modulo, provedor, app alvo, backup) + remediacao copiavel",
+      "state": "DO-TEST",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K02",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K03",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K04",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K05",
+          "min_state": "DO-TEST"
+        }
+      ],
+      "notes": "DoctorFragment; checa frescor de backup via BackupManager; runtime depende de K13.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K06-doctor-audit",
+        "criteria": [
+          "Abrir Configuracoes Globais -> Run Doctor e confirmar grupos sistema/root, modulo, provedor, app alvo e backup renderizados",
+          "Confirmar que o teste de conexao Azure mostra resultado/erro acionavel sem expor a chave",
+          "Confirmar que os comandos Termux de remediacao sao copiaveis e o relatorio completo pode ser copiado",
+          "Confirmar status WARN/FAIL coerente com o ambiente (sem falso FAIL para ausencia de me.weishu.exposed.CP)"
+        ],
+        "requires_task": "K13",
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K07",
+      "title": "Teste de app alvo via Doctor (instalado/habilitado/prefs/escopo + abrir app + logs/CLI)",
+      "state": "DO-TEST",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K06",
+          "min_state": "DO-TEST"
+        },
+        {
+          "id": "K05",
+          "min_state": "DO-TEST"
+        }
+      ],
+      "notes": "LocalPreferenceFragment/picker e roteiro de log/CLI; runtime depende de K13.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K07-target-app-doctor",
+        "criteria": [
+          "Na tela de um app, tocar Test this app with Doctor e selecionar um app alvo instalado",
+          "Confirmar verificacao de instalado/habilitado/prefs por app/escopo e oferta de abrir o app",
+          "Confirmar roteiro de verificacao de logs (logcat -s AllTrans e CLI Vector/LSPosed) sem gravar chave",
+          "Confirmar que o resultado e copiavel e nao contem segredos"
+        ],
+        "requires_task": "K13",
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K09",
+      "title": "Corrigir falha de compilacao do backup (SharedPreferences.Editor.putAll inexistente no Android)",
+      "state": "TEST-DONE",
+      "impact": "critical",
+      "dependencies": [
+        {
+          "id": "K05",
+          "min_state": "DO-TEST"
+        }
+      ],
+      "notes": "Run 51359405367 falhou; fix 2e96756 introduziu writePrefs tipado; run 51359948577 passou.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K09-backup-compile-fix",
+        "criteria": [
+          "Commit 2e96756 existe",
+          "BackupManager contem writePrefs e nao usa Editor.putAll"
+        ],
+        "command": "python3 -c \"import subprocess; t=subprocess.check_output(['git','show','2e96756:app/src/main/java/akhil/alltrans/next/BackupManager.java'], text=True); assert 'writePrefs(' in t; assert '.putAll(' not in t\"",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 30
+      }
+    },
+    {
+      "id": "K10",
+      "title": "Build CI + publicar release 1.9.11 com changelog",
+      "state": "DONE",
+      "impact": "critical",
+      "dependencies": [
+        {
+          "id": "K02",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K03",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K04",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K05",
+          "min_state": "DO-TEST"
+        },
+        {
+          "id": "K06",
+          "min_state": "DO-TEST"
+        },
+        {
+          "id": "K07",
+          "min_state": "DO-TEST"
+        },
+        {
+          "id": "K08",
+          "min_state": "DO-TEST"
+        },
+        {
+          "id": "K09",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Run 51359948577 success; v1.9.11 publicada (versionCode 201); notas em release-notes-1.9.11.md no workspace. Comando/accept exige gh autenticado e rede.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K10-release-1.9.11",
+        "criteria": [
+          "Release v1.9.11 publicada (isDraft=false)",
+          "app/build.gradle declara versionName 1.9.11"
+        ],
+        "command": "gh release view v1.9.11 -R camillanapoles/AllTrans-Next --json isDraft,tagName --jq '.isDraft == false and .tagName == \"v1.9.11\"' | grep -qx true && grep -q 'versionName \"1.9.11\"' app/build.gradle",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K11",
+      "title": "Verificar APK: versao, assinatura, SHA-256, alinhamento 16 KB",
+      "state": "TEST-DONE",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K10",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "arm64/x86_64 16 KB OK; v7a/x86 4 KB (upstream ML Kit); cert EE:85:47:...:44:7D. APKs locais no workspace alltrans-dist/1.9.11 (fora do repo). Execucao/accept do comando exige o workspace de build com ../alltrans-dist/1.9.11; em clone limpo baixar os assets da release v1.9.11 via gh ou validar no workspace de build.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K11-apk-integrity",
+        "criteria": [
+          "SHA-256 do APK release confere com ef08c10f0378b714c5b4d793186901ec49fc8828f68efc80e050b03c73b47d87",
+          "SHA-256 do APK debug confere com 6cd735d9850309f9305f0aa7d188caa07ecccac8d3c933af28acfa653cd8661b"
+        ],
+        "command": "python3 -c \"import hashlib,pathlib; pairs=[('../alltrans-dist/1.9.11/AllTrans-1.9.11-release.apk','ef08c10f0378b714c5b4d793186901ec49fc8828f68efc80e050b03c73b47d87'),('../alltrans-dist/1.9.11/AllTrans-1.9.11-debug.apk','6cd735d9850309f9305f0aa7d188caa07ecccac8d3c933af28acfa653cd8661b')]; assert all(hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()==h for p,h in pairs)\"",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 120
+      }
+    },
+    {
+      "id": "K19",
+      "title": "Registrar handoff/estado no AGENTS.md do workspace e do repo",
+      "state": "DONE",
+      "impact": "low",
+      "dependencies": [
+        {
+          "id": "K10",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K11",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Handoff AGENTS.md do workspace atualizado com estado 1.9.11 e ponteiro para governance/; AGENTS.md da raiz do repo e handoff local nao versionado (excluido do snapshot).",
+      "verification": {
+        "mode": "command",
+        "test_id": "K19-handoff-docs",
+        "criteria": [
+          "Handoff AGENTS.md do workspace contem estado 1.9.11",
+          "Instrucoes apontam a governanca versionada em governance/"
+        ],
+        "command": "grep -q '1.9.11' ../AGENTS.md && grep -q 'governance/' ../AGENTS.md",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 30
+      }
+    },
+    {
+      "id": "K14",
+      "title": "Rotacionar a chave Azure exposta no chat",
+      "state": "TO DO",
+      "impact": "critical",
+      "dependencies": [],
+      "notes": "Fazer no portal antes de K13; usar a nova chave somente nas prefs do app em teste; nunca salvar/imprimir a chave em arquivo, evidencia, board, log ou historico.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K14-azure-key-rotation",
+        "criteria": [
+          "Confirmar no portal Azure que a chave antiga exposta foi regenerada/rotacionada (Key 1 ou Key 2)",
+          "Confirmar via script/probe que a chave antiga retorna 401 e a nova chave funciona, sem imprimir ou salvar a chave no chat/arquivo/log",
+          "Confirmar que nenhuma chave foi adicionada ao repositorio, evidencia, board, logs ou historico de comandos",
+          "Registrar apenas resultado booleano/status HTTP na evidencia, nunca o valor da chave"
+        ],
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K13",
+      "title": "Instalar 1.9.11 no aparelho e executar gate runtime (backup prefs, desinstalar 1.9.8 oficial, instalar, testar Azure/Doctor/app alvo/backup-restore)",
+      "state": "TO DO",
+      "impact": "critical",
+      "dependencies": [
+        {
+          "id": "K10",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K11",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K14",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Requer confirmacao do usuario antes de desinstalar a 1.9.8 oficial; fecha K05/K06/K07/K08.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K13-device-runtime-gate",
+        "criteria": [
+          "Fazer backup das prefs/export antes de desinstalar; confirmar que nenhum segredo foi exposto",
+          "Instalar AllTrans-1.9.11-release.apk no aparelho (desinstalando 1.9.8 oficial se assinatura diferente) e confirmar versionName 1.9.11/versionCode 201",
+          "Configurar provedor Microsoft (m), regiao westus3 e chave rotacionada; validar traducao real e ausencia de 401",
+          "Executar Doctor, teste de app alvo e round-trip export/restore; anexar evidencias por tarefa K05-K08 sem chaves"
+        ],
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K20",
+      "title": "Definir identidade publica: novo app ID + keystore + authorities OU consentimento/merge upstream",
+      "state": "TO DO",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K13",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Dependencia oculta de K17 explicitada. Recomendado: io.github.camillanapoles.<app>, nova keystore fora do repo, manifest/providers/constantes atualizados.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K20-public-identity",
+        "criteria": [
+          "Decisao registrada: novo app ID proprio + keystore nova (recomendado) ou consentimento/merge upstream",
+          "Se novo ID: applicationId/namespace proprio definido e manifest/providers/constantes atualizados",
+          "Nova keystore gerada e armazenada fora do repo/em secrets; assinatura registrada",
+          "Nenhum segredo versionado e GPLv3 preservada"
+        ],
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K15",
+      "title": "Ajustar default de AzureRegion para branco/Global e textos para lancamento publico",
+      "state": "TO DO",
+      "impact": "medium",
+      "dependencies": [
+        {
+          "id": "K02",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K13",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Hoje default westus3 (recurso pessoal); alterar antes do candidato publico K21.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K15-public-region-default",
+        "criteria": [
+          "Default de AzureRegion para build publico e branco/Global (sem westus3 hardcoded)",
+          "Textos de configuracoes explicam que recursos regionais devem informar a regiao",
+          "Teste com recurso Global (sem header) e recurso regional (com header) documentado"
+        ],
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K18",
+      "title": "Hardening publico: allowBackup, feedback legado, README/privacidade, publicar so APK release, GPLv3",
+      "state": "TO DO",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K10",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K13",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Revisar manifest/endpoint de feedback; documentar rede/permissoes e backup com chave plaintext; sem segredos no repo.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K18-public-hardening",
+        "criteria": [
+          "Revisar android:allowBackup e decidir/implementar mitigacao documentada",
+          "Revisar codigo de feedback legado (endpoint/UUID) e documentar ou remover risco",
+          "README/privacidade documentam rede, permissoes, backup plaintext e uso de chaves proprias",
+          "Publicar apenas APK release; licenca GPLv3 e fonte correspondente disponiveis; sem segredos no repo"
+        ],
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K21",
+      "title": "Build CI + verificacao do candidato publico (novo versionCode/assinatura) + reteste runtime",
+      "state": "TO DO",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K15",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K18",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K20",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K13",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K11",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Build novo obrigatorio apos K15/K18/K20; repetir criterios de K11 e K13.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K21-public-candidate-build",
+        "criteria": [
+          "Novo build CI concluido com sucesso apos K15/K18/K20",
+          "APK release verificado: versionName/versionCode, assinatura nova se aplicavel, SHA-256 e alinhamento 16 KB",
+          "Reteste runtime do candidato publico executado e aprovado",
+          "Artefatos e hashes registrados sem chaves"
+        ],
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K17",
+      "title": "Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId>",
+      "state": "TO DO",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K20",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K21",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K18",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Tag <versionCode>-<versionName>, APK release anexado, titulo=versionName, changelog, SUMMARY.md/README.md; sem codigo-fonte no repo do modulo.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K17-xposed-submission",
+        "criteria": [
+          "Repo Xposed-Modules-Repo/<applicationId> criado com descricao=nome do modulo, SUMMARY.md e README.md sem codigo-fonte",
+          "Release com tag <versionCode>-<versionName>, titulo=versionName, changelog no corpo e APK release anexado",
+          "Issue [submission] <applicationId> aberta em Xposed-Modules-Repo/submission",
+          "Links, hashes e assinatura conferidos"
+        ],
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K12",
+      "title": "Limpar rascunho antigo v1.9.10",
+      "state": "TO DO",
+      "impact": "low",
+      "dependencies": [
+        {
+          "id": "K10",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Nunca publicado; apagar rascunho para evitar confusao. Execucao/run-test exige gh autenticado e rede.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K12-clean-draft",
+        "criteria": [
+          "Rascunho v1.9.10 removido ou confirmado inexistente",
+          "v1.9.11 permanece publicada como Latest"
+        ],
+        "command": "! gh release view v1.9.10 -R camillanapoles/AllTrans-Next >/dev/null 2>&1 && gh release view v1.9.11 -R camillanapoles/AllTrans-Next --json isDraft --jq .isDraft | grep -qx false",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K16",
+      "title": "Migrar para libxposed API 102 (opcional; recomendacao: nao executar)",
+      "state": "TO DO",
+      "impact": "optional",
+      "dependencies": [
+        {
+          "id": "K01",
+          "min_state": "TEST-DONE"
+        },
+        {
+          "id": "K13",
+          "min_state": "TEST-DONE"
+        }
+      ],
+      "notes": "Sem ganho de velocidade e risco de regressao; manter API legada no Vector 2.2. So executar com requisito tecnico especifico.",
+      "verification": {
+        "mode": "manual",
+        "test_id": "K16-libxposed-migration",
+        "criteria": [
+          "Justificativa tecnica registrada (nao ha ganho de velocidade esperado)",
+          "Testes de regressao completos em Vector/LSPosed aprovados",
+          "Plano de rollback documentado"
+        ],
+        "requires_task": null,
+        "timeout_seconds": 60
+      }
+    }
+  ]
+}
