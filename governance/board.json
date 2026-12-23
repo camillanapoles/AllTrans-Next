@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T21:36:46Z",
+  "updated_at": "2026-12-23T21:41:21Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T21:36:46Z",
-    "last_reason": "K15 default AzureRegion blank/Global sem westus3 e docs Global x regional",
-    "snapshot_tree_sha256": "af327c0d1abf95ee9a5d955a366e7e8a178d9af1f8f02bdb4751073d319a1e6b",
+    "last_validated_at": "2026-12-23T21:41:21Z",
+    "last_reason": "K15 + pipeline handler exit 78 blocked manual; build-check run 51443868280 validado",
+    "snapshot_tree_sha256": "089a187104d322dedd7ce2a8035ad9601e511898f2b01a79446980d50ad76310",
     "file_count": 297,
     "topological_order": [
       "K01",
