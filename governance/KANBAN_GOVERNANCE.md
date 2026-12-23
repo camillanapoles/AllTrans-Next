@@ -289,7 +289,12 @@ check (snapshot clean) + gate
         merge somente se phase=CI_PASSED e HEAD inalterado:
           gh pr merge -> git fetch/merge --ff-only no worktree base
           -> check/gate no worktree base
-          -> retorno {"status":"success","direction":{"execution_mode":"new_session_or_subagent", "next_gate": ...}}
+          -> auto_start_next (padrao ligado): se gate=START Kxx, cria worktree/branch
+             ../AllTrans-Next-kxx / chore/kxx, revalida gate, executa event --event start
+             (TO DO -> DOING), commita a transicao no novo worktree e grava state NEXT_STARTED
+          -> retorno {"status":"success","direction":{"action":"NEXT_TASK_STARTED", "worktree": ..., "next_gate": {"action":"SUBMIT_TEST", ...}}}
+          -> (se gate nao for START ou --no-auto-start-next: DISPATCH_NEXT com next_gate)
+          -> falha no auto-start: phase=MERGED_NEXT_START_FAILED, direction=NEXT_START_MANUAL_REQUIRED, worktree base preservado
   -> FAILURE/TIMEOUT:
         mantém worktree/branch (nada é mesclado)
         registra evento falsificável `ci_fail` -> task TEST-ERROR -> gate RETRY
@@ -304,7 +309,8 @@ Contrato de retorno persistido em `governance/pipeline_state.json` e eventos em 
 
 - `status`: `pending` (CI aguardando), `success` (CI verde + merge + base sincronizada), `error` (falha de CI/merge/retry; worktree mantido).
 - `direction.action`: `WAIT_CI`, `MERGE_APPROVED_CI`, `RECTIFY_IN_KEPT_WORKTREE`, `SYNC_BASE_WORKTREE`, `DISPATCH_NEXT`, `REVALIDATE_BEFORE_NEXT`, `REVALIDATE`.
-- Para sucesso: `direction.execution_mode = new_session_or_subagent_in_new_worktree`, `next_gate` calculado no worktree base, `suggested_worktree`, `suggested_branch` e `cleanup_worktree_command` (limpeza é opt-in).
+- Para sucesso com `auto_start_next=true` (padrão): `direction.action = NEXT_TASK_STARTED`, `start_executed=true`, `next_gate` já aponta para `SUBMIT_TEST` da tarefa iniciada (estado `DOING`) no novo worktree/branch; o novo worktree contém o commit `chore(governance): start Kxx` e o state `NEXT_STARTED`. A sessão seguinte roda `pipeline_ctl.py next`/`gate` dentro do novo worktree e continua a implementação. Com `--no-auto-start-next` ou gate diferente de `START`, retorna `DISPATCH_NEXT` + `suggested_worktree`/`suggested_branch`.
+- Em falha de CI/merge, o loop com `--rectify-command` executa a retificação e reenvia até sucesso; em sucesso o auto-start já inicializa `START` da próxima tarefa, ou seja o fluxo continua sem comando manual de `event start`. `cleanup_worktree_command` da tarefa anterior é retornado e a limpeza continua opt-in.
 - Para erro: `worktree_kept=true`, `failure_preview` sanitizado, `next_gate` (normalmente `RETRY Kxx`) e comandos de retificação/reenvio.
 - Uma nova sessão/subagente deve executar `pipeline_ctl.py next` no worktree atual/base e seguir somente `direction` + `gate`.
 
@@ -319,6 +325,7 @@ python3 governance/pipeline_ctl.py wait --task KNN
 python3 governance/pipeline_ctl.py merge --task KNN
 python3 governance/pipeline_ctl.py loop --task KNN
 python3 governance/pipeline_ctl.py loop --task KNN --rectify-command "<comando deterministico de correcao>"
+python3 governance/pipeline_ctl.py loop --task KNN --no-auto-start-next   # desliga o START automatico
 ```
 
 Códigos de saída do pipeline: `0` sucesso/CI aprovado/merge; `1` CI/merge/retry falhou (worktree mantido); `2` snapshot dirty exige `revalidate` antes do submit; `3` estado/configuração/comando inválido.

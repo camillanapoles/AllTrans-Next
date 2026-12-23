@@ -324,11 +324,34 @@ class PipelineTest(unittest.TestCase):
         self.assertTrue(data["ok"], raw)
         self.assertEqual(data["phase"], "MERGED")
         self.assertEqual(data["status"], "success")
-        self.assertEqual(data["next_gate"]["action"], "START")
+        self.assertEqual(data["next_gate"]["action"], "SUBMIT_TEST")
         self.assertEqual(data["next_gate"]["task_id"], "K02")
-        self.assertEqual(data["direction"]["execution_mode"], "new_session_or_subagent_in_new_worktree")
+        self.assertEqual(data["direction"]["action"], "NEXT_TASK_STARTED")
+        self.assertEqual(data["direction"]["execution_mode"], "current_worktree_implementation")
+        self.assertTrue(data["direction"]["start_executed"])
+        self.assertEqual(data["direction"]["next_gate"]["action"], "SUBMIT_TEST")
         self.assertIn("cleanup_worktree_command", data["direction"])
         self.assertFalse(data["worktree_kept"])
+        started = data["next_task_started"]
+        self.assertEqual(started["task_id"], "K02")
+        self.assertEqual(started["branch"], "chore/k02")
+        self.assertEqual(started["state_after_start"], "DOING")
+        next_wt = Path(started["worktree"])
+        self.assertTrue(next_wt.is_dir())
+        next_board = json.loads((next_wt / "governance" / "board.json").read_text(encoding="utf-8"))
+        k02 = [t for t in next_board["tasks"] if t["id"] == "K02"][0]
+        self.assertEqual(k02["state"], "DOING")
+        next_check = run([sys.executable, str(KANBAN_SCRIPT), "--root", str(next_wt), "check"], next_wt, check=False)
+        self.assertEqual(next_check.returncode, 0, next_check.stdout + next_check.stderr)
+        git_log = git(next_wt, "log", "--oneline", "-1").stdout
+        self.assertIn("start K02", git_log)
+        # New task worktree reports NEXT_STARTED / ready with gate SUBMIT_TEST
+        ncode, ndata, nraw = self.pipe(fx, "next", root=next_wt)
+        self.assertEqual(ncode, 0, nraw)
+        self.assertEqual(ndata["phase"], "NEXT_STARTED")
+        self.assertEqual(ndata["status"], "ready")
+        self.assertEqual(ndata["direction"]["action"], "CONTINUE_STARTED_TASK")
+        self.assertEqual(ndata["gate"]["action"], "SUBMIT_TEST")
         # base worktree was fast-forwarded and contains the task change
         self.assertEqual(git(fx["base"], "rev-parse", "HEAD").stdout.strip(), data["base_head"])
         self.assertTrue((fx["base"] / "src" / "change.txt").is_file())
@@ -343,7 +366,8 @@ class PipelineTest(unittest.TestCase):
         code2, data2, raw2 = self.pipe(fx, "next", root=fx["base"])
         self.assertEqual(code2, 0, raw2)
         self.assertEqual(data2["status"], "success")
-        self.assertEqual(data2["direction"]["gate_action"], "START")
+        self.assertEqual(data2["direction"]["action"], "NEXT_TASK_STARTED")
+        self.assertEqual(data2["direction"]["gate_action"], "SUBMIT_TEST")
 
     def test_loop_failure_marks_test_error_keeps_worktree_and_rectifies_to_success(self):
         fx = self.make_fixture(["failure", "success"], max_attempts=3)
@@ -370,8 +394,10 @@ class PipelineTest(unittest.TestCase):
         self.assertTrue(data["ok"], raw)
         self.assertEqual(data["phase"], "MERGED")
         self.assertEqual(data["attempt"], 2)
-        self.assertEqual(data["next_gate"]["action"], "START")
+        self.assertEqual(data["next_gate"]["action"], "SUBMIT_TEST")
         self.assertEqual(data["next_gate"]["task_id"], "K02")
+        self.assertEqual(data["next_task_started"]["task_id"], "K02")
+        self.assertTrue(Path(data["next_task_started"]["worktree"]).is_dir())
         # secrets from failed log must not leak anywhere in returned JSON/state/events
         for leaked in ("abcdefgh12345678", "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"):
             self.assertNotIn(leaked, raw)
@@ -448,8 +474,10 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(code2, 0, raw2)
         self.assertEqual(data2["phase"], "MERGED")
         self.assertEqual(data2["attempt"], 2)
-        self.assertEqual(data2["next_gate"]["action"], "START")
+        self.assertEqual(data2["next_gate"]["action"], "SUBMIT_TEST")
         self.assertEqual(data2["next_gate"]["task_id"], "K02")
+        self.assertEqual(data2["next_task_started"]["task_id"], "K02")
+        self.assertTrue(Path(data2["next_task_started"]["worktree"]).is_dir())
 
     def test_loop_max_attempts_keeps_worktree_without_merge(self):
         fx = self.make_fixture(["failure", "failure"], max_attempts=2)
@@ -461,6 +489,17 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(data["attempt"], 2)
         self.assertEqual(git(fx["base"], "rev-parse", "HEAD").stdout.strip(), before_base)
         self.assertTrue(fx["task"].is_dir())
+
+    def test_loop_can_disable_auto_start_next(self):
+        fx = self.make_fixture(["success"])
+        code, data, raw = self.pipe(fx, "loop", "--task", "K01", "--no-auto-start-next")
+        self.assertEqual(code, 0, raw)
+        self.assertEqual(data["phase"], "MERGED")
+        self.assertEqual(data["next_gate"]["action"], "START")
+        self.assertEqual(data["next_gate"]["task_id"], "K02")
+        self.assertEqual(data["direction"]["action"], "DISPATCH_NEXT")
+        self.assertIsNone(data["next_task_started"])
+        self.assertFalse((self.tmp / "AllTrans-Next-k02").exists())
 
     def test_submit_requires_clean_snapshot(self):
         fx = self.make_fixture(["success"])

@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:44:28Z",
+  "updated_at": "2026-12-23T18:54:49Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:44:21Z",
-    "last_reason": "K20 finalizar workflow build-check apenas workflow_dispatch apos validacao bem-sucedida",
-    "snapshot_tree_sha256": "64ec4a54500bdab6f4931e020618e6abf7ae6a3d62f9c0ea2454bf11f989bfd5",
+    "last_validated_at": "2026-12-23T18:54:49Z",
+    "last_reason": "pipeline gate-driven auto-start da proxima tarefa START em novo worktree apos merge e retificacao em loop",
+    "snapshot_tree_sha256": "2b970ecbe58f932106c3add2e02e0cd3841280ccf098b9263cd58b1912a6bd80",
     "file_count": 297,
     "topological_order": [
       "K01",
