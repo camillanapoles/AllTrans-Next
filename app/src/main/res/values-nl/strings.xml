@@ -70,9 +70,6 @@
 	<string name="scroll">"Lang vertaalde tekst schuiven"</string>
 	<string name="scroll_summary_off">"Niet scrollen vertaalde tekst als het te lang is. Tekst kan worden afgekapt, maar zal niet interfereren met het scrollen / klikken van de app. Schakel lange vertalingen in om te scrollen."</string>
 	<string name="scroll_summary_on">"Scrollen vertaalde tekst als deze te lang is. Dit kan het scrollen/klikken van de app verstoren. Schakel dit scrollen uit om dit te schakelen."</string>
-	<string name="analytics">"Anonieme crash- en gebruiksgegevens verzenden"</string>
-	<string name="analytics_summary_off">"Het verzenden van anonieme crash- en gebruiksgegevens. Het verzenden van anonieme crashgegevens helpt de ontwikkelaar de app beter te maken."</string>
-	<string name="analytics_summary_on">"Het verzenden van anonieme crash- en gebruiksgegevens. Er worden geen persoonlijke gegevens verzonden. Anonieme crashgegevens helpen de ontwikkelaar de app beter te maken"</string>
 	<string name="debug">"Geavanceerd: Foutopsporingsmodus inschakelen."</string>
 	<string name="debug_summary_off">"Foutopsporingsmodus is uitgeschakeld. Niet schrijven debug gegevens om logcat. Dit inschakelen voordat foutrapporten worden verzonden"</string>
 	<string name="debug_summary_on">"De foutopsporingsmodus is ingeschakeld. Het schrijven van logboeken aan logcat. Dit vermindert de prestaties - uit te schakelen indien niet nodig."</string>

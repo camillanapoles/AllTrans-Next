@@ -70,9 +70,6 @@
 	<string name="scroll">"Kliži dugi prevedeni tekst"</string>
 	<string name="scroll_summary_off">"Ne prešuljati prevedene poruke ako je preduga. Tekst može biti skranjen, ali neće ometati sa klikanjem aplikacije u aplikaciji. Uključi duge prijeme."</string>
 	<string name="scroll_summary_on">"Prevrni prevedeni tekst ako je preduga. Ovo će se možda omesti sa klikanjem u aplikaciji aplikacije. Isključite da onemogućite ovo."</string>
-	<string name="analytics">"Pošalji anonimne nesrece i podatke o upotrebi"</string>
-	<string name="analytics_summary_off">"Ne saljem anonimne nesrece i podatke o upotrebi. Slanje podataka anonimnih nesreća pomaže programerima da bolje napravi aplikaciju."</string>
-	<string name="analytics_summary_on">"Saljem anonimne nesrece i podatke o upotrebi. Ne prenosi se lične informacije. Anonimni podaci o nesreći pomažu programerima da bolje napravi aplikaciju"</string>
 	<string name="debug">"Napredno: uključi režim Debug-a."</string>
 	<string name="debug_summary_off">"Režim debag je isključen. Ne pisanje debager podataka o lomacu. Uključite ovo prije slanja izvještaja o greškama"</string>
 	<string name="debug_summary_on">"Režim debag je uključen. Pisanje zapisa lomacu. Ovo smanjuje performanse-isključi ako nije potrebno."</string>

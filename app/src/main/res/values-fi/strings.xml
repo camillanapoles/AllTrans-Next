@@ -70,9 +70,6 @@
 	<string name="scroll">"Vieritä pitkää käännettyä tekstiä"</string>
 	<string name="scroll_summary_off">"Ei vieritä käännettyä tekstiä, jos se on liian pitkä. Teksti voidaan katkaista, mutta se ei häiritse sovelluksen vieritystä/napsauttamista. Vierittää pitkiä käännöksiä vierittääksesi."</string>
 	<string name="scroll_summary_on">"Vierittäminen käännettyä tekstiä, jos se on liian pitkä. Tämä saattaa häiritä sovelluksen vieritystä/napsauttamista. Poista vieritys käytöstä poistamalla käytöstä."</string>
-	<string name="analytics">"Lähetä anonyymit kaatumis- ja käyttötiedot"</string>
-	<string name="analytics_summary_off">"Ei lähetä anonyymejä kaatumis- ja käyttötietoja. Anonyymien kaatumistietojen lähettäminen auttaa kehittäjää parantamaan sovellusta."</string>
-	<string name="analytics_summary_on">"Lähetän anonyymejä kaatumis- ja käyttötietoja. Henkilökohtaisia tietoja ei lähetetä. Anonyymit kaatumistiedot auttavat kehittäjää parantamaan sovellusta"</string>
 	<string name="debug">"Lisäasetukset: Ota virheenkorjaustila käyttöön."</string>
 	<string name="debug_summary_off">"Virheenkorjaustila ei ole käytössä. Ei kirjoita virheenkorjaustietoja logcat. Ota tämä käyttöön ennen virheraporttien lähettämistä"</string>
 	<string name="debug_summary_on">"Virheenkorjaustila on käytössä. Kirjoitan lokit logcat. Tämä vähentää suorituskykyä - poista käytöstä, jos sitä ei tarvita."</string>

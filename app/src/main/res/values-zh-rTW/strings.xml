@@ -70,9 +70,6 @@
 	<string name="scroll">"滾動長已翻譯文本"</string>
 	<string name="scroll_summary_off">"如果翻譯文本太長，則不滾動。文本可能會被截斷，但不會干擾應用程式的滾動/按兩下。打開以滾動長翻譯。"</string>
 	<string name="scroll_summary_on">"如果翻譯文本太長，則滾動文本。這可能會干擾應用程式的滾動/按兩下。關閉以禁用此滾動。"</string>
-	<string name="analytics">"發送匿名崩潰和使用情況數據"</string>
-	<string name="analytics_summary_off">"不發送匿名崩潰和使用情況數據。發送匿名崩潰數據有助於開發人員使應用程式變得更好。"</string>
-	<string name="analytics_summary_on">"發送匿名崩潰和使用情況數據。不會傳輸任何個人資訊。匿名崩潰數據可幫助開發者改進應用"</string>
 	<string name="debug">"高級 ：打開調試模式。"</string>
 	<string name="debug_summary_off">"調試模式已關閉。未將調試數據寫入logcat。在發送錯誤報告之前啟用此功能"</string>
 	<string name="debug_summary_on">"調試模式已打開。將日誌寫入logcat。這會降低性能 - 如果不需要，請關閉。"</string>

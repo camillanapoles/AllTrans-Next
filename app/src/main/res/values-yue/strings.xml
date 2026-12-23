@@ -70,9 +70,6 @@
 	<string name="scroll">"碌長翻譯文本"</string>
 	<string name="scroll_summary_off">"如果翻譯的文本太長, 則唔碌。 文本可能會被截斷, 但唔會煩應用嘅轆/单击。 打開以碌長翻譯。"</string>
 	<string name="scroll_summary_on">"如果翻譯的文本太長, 則碌佢。 可能會干擾應用程序的轆/单击。 關閉以禁用此滾動。"</string>
-	<string name="analytics">"發送匿名崩潰和使用數據"</string>
-	<string name="analytics_summary_off">"唔發送匿名崩潰和使用數據。 發送匿名崩潰數據可幫助開發人員令應用變得更加好。"</string>
-	<string name="analytics_summary_on">"發送匿名崩潰和使用數據。 唔會傳輸任何個人信息。 匿名崩潰數據幫助開發人員令應用程序變得更加好"</string>
 	<string name="debug">"高級: 打開調試模式。"</string>
 	<string name="debug_summary_off">"調試模式已經關閉。 唔將調試數據寫入日誌。 在發送錯誤報告之前打開此選項"</string>
 	<string name="debug_summary_on">"調試模式已經打開。 將日誌寫入日誌。 會降低性能-如果需要, 請關閉。"</string>

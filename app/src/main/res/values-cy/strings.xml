@@ -70,9 +70,6 @@
 	<string name="scroll">"Sgrolio testun wedi&apos;i gyfieithu&apos;n hir"</string>
 	<string name="scroll_summary_off">"Ddim yn sgrolio testun wedi&apos;i gyfieithu os yw&apos;n rhy hir. Efallai y bydd y testun yn cael ei chwtogi, ond ni fydd yn ymyrryd â sgrolio/clicio&apos;r app. Trowch ymlaen i sgrolio cyfieithiadau hir."</string>
 	<string name="scroll_summary_on">"Sgrolio testun cyfieithu os yw&apos;n rhy hir. Gall hyn amharu ar sgrolio/clicio&apos;r ap. Diffoddwch nhw i analluogi&apos;r sgrolio hwn."</string>
-	<string name="analytics">"Anfon data am chwalfa a defnydd dienw"</string>
-	<string name="analytics_summary_off">"Ddim yn anfon data am chwalfa a defnydd dienw. Mae anfon data crash dienw yn helpu&apos;r datblygwr i wneud yr ap yn well."</string>
-	<string name="analytics_summary_on">"Anfon data am chwalfa a defnydd dienw. Ni chaiff unrhyw wybodaeth bersonol ei throsglwyddo. Mae data crash dienw yn helpu&apos;r datblygwr i wneud yr ap yn well"</string>
 	<string name="debug">"Uwch: Trowch ar y modd dadfygio."</string>
 	<string name="debug_summary_off">"Modd difa chwilod. Peidio ag ysgrifennu data datnamu i logcat. Galluogi hyn ymlaen cyn anfon adroddiadau gwall"</string>
 	<string name="debug_summary_on">"Mae&apos;r modd difa chwilod ymlaen. Ysgrifennu logiau i logcat. Mae hyn yn lleihau&apos;r perfformiad-diffodd os nad oes ei angen."</string>

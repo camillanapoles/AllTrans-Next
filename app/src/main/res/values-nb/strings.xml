@@ -70,9 +70,6 @@
 	<string name="scroll">"Bla lang oversatt tekst"</string>
 	<string name="scroll_summary_off">"Ikke rulle oversatt tekst hvis det er for lenge. Tekst kan bli avkortet, men vil ikke forstyrre appens rulling /klikke. Slå på for å rulle lange oversettelser."</string>
 	<string name="scroll_summary_on">"Rulling oversatt tekst hvis det er for lenge. Dette kan forstyrre appens rulling/klikking. Slå av for å deaktivere denne rullingen."</string>
-	<string name="analytics">"Sende anonyme krasj- og bruksdata"</string>
-	<string name="analytics_summary_off">"Sender ikke anonyme krasj- og bruksdata. Hvis du sender anonyme krasjdata, gjør utvikleren appen bedre."</string>
-	<string name="analytics_summary_on">"Sende anonyme krasj- og bruksdata. Ingen personopplysninger overføres. Anonyme krasjdata hjelper utvikleren med å gjøre appen bedre"</string>
 	<string name="debug">"Avansert : Slå på feilsøkingsmodus."</string>
 	<string name="debug_summary_off">"Feilsøkingsmodus er av. Ikke skrive feilsøkingsdata til logcat. Slå på dette før du sender feilrapporter"</string>
 	<string name="debug_summary_on">"Feilsøkingsmodus er på. Skrive logger til logcat. Dette reduserer ytelsen - slå av hvis det ikke er nødvendig."</string>

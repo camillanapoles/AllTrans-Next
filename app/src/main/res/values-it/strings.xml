@@ -70,9 +70,6 @@
 	<string name="scroll">"Scorri testo tradotto a lungo"</string>
 	<string name="scroll_summary_off">"Non scorrendo il testo tradotto se è troppo lungo. Il testo potrebbe essere troncato, ma non interferisce con lo scorrimento o il clic dell&apos;app. Attiva per scorrere le traduzioni lunghe."</string>
 	<string name="scroll_summary_on">"Scorrimento del testo tradotto se è troppo lungo. Ciò potrebbe interferire con lo scorrimento o il clic dell&apos;app. Disattivare per disattivare questo scorrimento."</string>
-	<string name="analytics">"Invia dati di utilizzo e arresto anomalo del sistema"</string>
-	<string name="analytics_summary_off">"Non inviare arresti anomali anonimi e dati di utilizzo. L&apos;invio di dati di arresto anomalo in caso di arresto anomalo del sistema consente allo sviluppatore di migliorare l&apos;app."</string>
-	<string name="analytics_summary_on">"Invio di dati di utilizzo e arresto anomalo in caso di arresto anomalo del sistema. Non vengono trasmesse informazioni personali. I dati di arresto anomalo degli arresti anomali aiutano lo sviluppatore a migliorare l&apos;app"</string>
 	<string name="debug">"Avanzate : Attivare la modalità debug."</string>
 	<string name="debug_summary_off">"La modalità di debug è disattivata. Impossibile scrivere i dati di debug in logcat. Attivare questa opzione prima di inviare le segnalazioni errori"</string>
 	<string name="debug_summary_on">"La modalità di debug è attiva. Scrittura di registri in logcat. In questo modo si riducono le prestazioni, disattivare se non è necessario."</string>

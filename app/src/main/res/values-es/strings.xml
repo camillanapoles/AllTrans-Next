@@ -70,9 +70,6 @@
 	<string name="scroll">"Desplazar texto largo traducido"</string>
 	<string name="scroll_summary_off">"No desplazar el texto traducido si es demasiado largo. El texto puede truncarse, pero no interferirá con el desplazamiento/clic de la aplicación. Activa esta activación para desplazar traducciones largas."</string>
 	<string name="scroll_summary_on">"Desplazamiento del texto traducido si es demasiado largo. Esto puede interferir con el desplazamiento/clic de la aplicación. Desactive esta opción para deshabilitar este desplazamiento."</string>
-	<string name="analytics">"Enviar datos anónimos de uso y bloqueos"</string>
-	<string name="analytics_summary_off">"No enviar datos anónimos de bloqueo y uso. El envío de datos de bloqueo anónimos ayuda al desarrollador a mejorar la aplicación."</string>
-	<string name="analytics_summary_on">"Envío de datos anónimos de uso y bloqueo. No se transmite información personal. Los datos de bloqueo anónimos ayudan al desarrollador a mejorar la aplicación"</string>
 	<string name="debug">"Avanzado: Activa el modo Depurar."</string>
 	<string name="debug_summary_off">"El modo de depuración está desactivado. No escribir datos de depuración en logcat. Active esta activación antes de enviar informes de errores"</string>
 	<string name="debug_summary_on">"El modo de depuración está activado. Escribir registros en logcat. Esto disminuye el rendimiento: desactive si no es necesario."</string>

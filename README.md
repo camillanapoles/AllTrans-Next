@@ -10,11 +10,13 @@ replaces text, hints, notifications, web views and drawn text directly in the ta
 
 > **AllTrans Next** is the successor of the original **AllTrans** Xposed module created by
 > [Akhil Kedia](https://github.com/akhilkedia). It is a separate project with a new package name
-> (`akhil.alltrans.next`) and a Material 3 UI, so it can be installed side-by-side with the
+> (`io.github.cnmfs.alltransnext`) and a Material 3 UI, so it can be installed side-by-side with the
 > original AllTrans. This repository is maintained by
 > [@rushiranpise](https://github.com/rushiranpise); this fork
 > ([camillanapoles/AllTrans-Next](https://github.com/camillanapoles/AllTrans-Next)) adds
-> regional Azure support, backup/restore, the in-app Doctor and public-release hardening.
+> regional Azure support, backup/restore, the in-app Doctor and public-release hardening, and
+> publishes the public identity **cnmfs** under the package
+> `io.github.cnmfs.alltransnext`.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-green.svg)](https://www.gnu.org/licenses/gpl-3.0)
 ![GitHub downloads](https://img.shields.io/github/downloads/camillanapoles/AllTrans-Next/total?style=social)
@@ -44,7 +46,7 @@ Download the latest APK from the [GitHub releases](https://github.com/camillanap
 ## Installation
 
 1. Download the latest release APK from the [releases page](https://github.com/camillanapoles/AllTrans-Next/releases). Public releases publish only the signed release APK (no debug APK).
-2. Install it. The package is `akhil.alltrans.next`, so it can coexist with the original AllTrans.
+2. Install it. The package is `io.github.cnmfs.alltransnext`, so it can coexist with the original AllTrans.
 3. Open **LSPosed** and enable the **AllTrans Next** module (it appears as a new module, separate
    from the original AllTrans).
 4. Add these to the module's scope:
@@ -140,6 +142,8 @@ release. Never commit a keystore, `client_secrets.json`, API keys or `google-ser
 - Original **AllTrans** created by [Akhil Kedia](https://github.com/akhilkedia) (2017).
 - **AllTrans Next** maintained by [@rushiranpise](https://github.com/rushiranpise), with a
   Material 3 redesign, updated ML Kit and a working CI pipeline.
+- Public identity/hardening fork **cnmfs** (`io.github.cnmfs.alltransnext`), repository at
+  [camillanapoles/AllTrans-Next](https://github.com/camillanapoles/AllTrans-Next).
 
 ## Support
 

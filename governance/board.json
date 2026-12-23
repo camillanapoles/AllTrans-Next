@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:06:36Z",
+  "updated_at": "2026-12-23T18:44:28Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:06:29Z",
-    "last_reason": "K18 hardening publico: allowBackup off, remover segredos/feedback legado, docs privacidade e release so APK release",
-    "snapshot_tree_sha256": "fc402a20c7ded94a4ae9d39ad186b14f58a4d94ee7aef8f0b6ea85c66274a522",
-    "file_count": 296,
+    "last_validated_at": "2026-12-23T18:44:21Z",
+    "last_reason": "K20 finalizar workflow build-check apenas workflow_dispatch apos validacao bem-sucedida",
+    "snapshot_tree_sha256": "64ec4a54500bdab6f4931e020618e6abf7ae6a3d62f9c0ea2454bf11f989bfd5",
+    "file_count": 297,
     "topological_order": [
       "K01",
       "K02",
@@ -484,7 +484,7 @@
     {
       "id": "K20",
       "title": "Definir identidade publica: novo app ID + keystore + authorities OU consentimento/merge upstream",
-      "state": "TO DO",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -504,6 +504,15 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T18:44:22Z",
+        "test_id": "K20-public-identity",
+        "evidence_file": "governance/evidence/K20-20261223T184422Z-4d5c2db7.json",
+        "evidence_sha256": "4d5c2db7ee71c287aeae38bb9b8591d04ef11f3adaad127f3b8b07f23ed6a876",
+        "checks": 4
       }
     },
     {

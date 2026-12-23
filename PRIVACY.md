@@ -1,8 +1,8 @@
 # Privacy and data safety — AllTrans Next (public fork)
 
 This document describes what AllTrans Next stores, sends over the network and excludes from
-backup. It applies to the hardened public-release line (`AllTrans Next` fork
-`camillanapoles/AllTrans-Next`).
+backup. It applies to the hardened public-release line (public identity **cnmfs**, package
+`io.github.cnmfs.alltransnext`, repository `camillanapoles/AllTrans-Next`).
 
 ## No developer telemetry
 

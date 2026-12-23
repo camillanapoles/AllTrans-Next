@@ -70,9 +70,6 @@
 	<string name="scroll">"Scroll Long Translated Text"</string>
 	<string name="scroll_summary_off">"Ne pas faire défiler le texte traduit s’il est trop long. Le texte peut être tronqué, mais n’interférera pas avec le défilement/clic de l’application. Activez pour faire défiler de longues traductions."</string>
 	<string name="scroll_summary_on">"Défilement du texte traduit s’il est trop long. Cela peut interférer avec le défilement/clic de l’application. Désactivez pour désactiver ce défilement."</string>
-	<string name="analytics">"Envoyer des données anonymes sur le crash et l’utilisation"</string>
-	<string name="analytics_summary_off">"Ne pas envoyer de données anonymes sur le crash et l’utilisation. L’envoi de données de crash anonymes aide le développeur à améliorer l’application."</string>
-	<string name="analytics_summary_on">"Envoi de données anonymes de crash et d’utilisation. Aucune information personnelle n’est transmise. Les données de crash anonymes aident le développeur à améliorer l’application"</string>
 	<string name="debug">"Avancé : activer le mode débogage."</string>
 	<string name="debug_summary_off">"Le mode débogage est éteint. Ne pas écrire de données de débogage pour logcat. Activez cette situation avant d’envoyer des rapports d’erreur"</string>
 	<string name="debug_summary_on">"Le mode débogage est allumé. Écriture de journaux pour logcat. Cela diminue les performances - désactiver si ce n’est pas nécessaire."</string>

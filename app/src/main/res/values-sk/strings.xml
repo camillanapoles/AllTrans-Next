@@ -70,9 +70,6 @@
 	<string name="scroll">"Posunúť dlhý preložený text"</string>
 	<string name="scroll_summary_off">"Nie posúvanie preloženého textu, ak je príliš dlhý. Text môže byť skrátený, ale nebude zasahovať do posúvania alebo kliknutia aplikácie. Zapnutím posúvania dlhých prekladov."</string>
 	<string name="scroll_summary_on">"Posúvanie preloženého textu, ak je príliš dlhý. Môže to rušiť posúvanie alebo klikanie aplikácie. Ak chcete vypnúť posúvanie, vypnite túto možnosť."</string>
-	<string name="analytics">"Odoslať anonymné údaje o zlyhaní a používaní"</string>
-	<string name="analytics_summary_off">"Neodosiela anonymné zlyhanie a použitie údajov. Odosielanie anonymných údajov o zlyhaní pomáha vývojárovi zlepšiť aplikáciu."</string>
-	<string name="analytics_summary_on">"Odosielanie anonymných údajov o zlyhaní a používaní. Neprenášajú sa žiadne osobné údaje. Anonymné údaje o zlyhaní pomáhajú vývojárovi zlepšiť aplikáciu"</string>
 	<string name="debug">"Rozšírené : Zapnite režim ladenia."</string>
 	<string name="debug_summary_off">"Režim ladenia je vypnutý. Nezapisuje sa ladiace údaje do logcat. Zapnite to pred odoslaním správ o chybách"</string>
 	<string name="debug_summary_on">"Režim ladenia je zapnutý. Zapisovanie denníkov logcat. Tým sa znižuje výkon - v prípade potreby sa vypne."</string>

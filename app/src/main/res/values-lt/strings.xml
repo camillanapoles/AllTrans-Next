@@ -70,9 +70,6 @@
 	<string name="scroll">"Slinkti ilgą išverstą tekstą"</string>
 	<string name="scroll_summary_off">"Ne slinkimo išverstą tekstą, jei jis yra per ilgas. Tekstas gali būti sutrumpintas, bet netrukdys programos slinkimui / spustelėjimui. Įjunkite, kad slinktumėte ilgus vertimus."</string>
 	<string name="scroll_summary_on">"Perslinkti išverstą tekstą, jei jis yra per ilgas. Tai gali trukdyti programos slinkimui / spustelėjimui. Išjunkite, kad išjungtumėte šį slinkimą."</string>
-	<string name="analytics">"Siųsti anoniminius gedimo ir naudojimo duomenis"</string>
-	<string name="analytics_summary_off">"Nesiunčia anoniminių gedimų ir naudojimo duomenų. Anoniminių strigčių duomenų siuntimas padeda kūrėjui patobulinti programą."</string>
-	<string name="analytics_summary_on">"Anoniminių gedimų ir naudojimo duomenų siuntimas. Jokia asmeninė informacija neperduodama. Anoniminiai strigčių duomenys padeda kūrėjui patobulinti programą"</string>
 	<string name="debug">"Išplėstinis: įjunkite derinimo režimą."</string>
 	<string name="debug_summary_off">"Derinimo režimas išjungtas. Nerašote duomenų į logcat. Įjunkite tai prieš siųsdami klaidų ataskaitas"</string>
 	<string name="debug_summary_on">"Derinimo režimas įjungtas. Rašoma žurnalų logcat. Tai sumažina našumą - išjunkite, jei nereikia."</string>

@@ -70,9 +70,6 @@
 	<string name="scroll">"Keri pika tõlgitud teksti ga"</string>
 	<string name="scroll_summary_off">"Tõlgitud teksti mittekerimine, kui see on liiga pikk. Teksti võib kärbida, kuid see ei häiri rakenduse kerimist/klõpsamist. Pikkade tõlgete kerimiseks lülitage sisse."</string>
 	<string name="scroll_summary_on">"Tõlgitud teksti kerimine, kui see on liiga pikk. See võib häirida rakenduse kerimist/klõpsamist. Kerimise keelamiseks lülitage see välja."</string>
-	<string name="analytics">"Anonüümsete krahhi- ja kasutusandmete saatmine"</string>
-	<string name="analytics_summary_off">"Anonüümseid krahhi- ja kasutusandmeid ei saadeta. Anonüümsete krahhiandmete saatmine aitab arendajal rakendust paremaks muuta."</string>
-	<string name="analytics_summary_on">"Anonüümsete krahhi- ja kasutusandmete saatmine. Isikuandmeid ei edastata. Anonüümsed krahhiandmed aitavad arendajal rakendust paremaks muuta"</string>
 	<string name="debug">"Täpsem : Lülitage sisse silumisrežiim."</string>
 	<string name="debug_summary_off">"Silumisrežiim on välja lülitatud. Silumisandmete kirjutamist logisse ei kirjutata. Lülita see sisse enne tõrkearuannete saatmist"</string>
 	<string name="debug_summary_on">"Silumisrežiim on sisse lülitatud. Logide kirjutamine logisse. See vähendab jõudlust - lülitage välja, kui seda ei ole vaja."</string>

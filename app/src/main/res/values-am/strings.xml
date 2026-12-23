@@ -70,9 +70,6 @@
 	<string name="scroll">"ጥቅሉ ረጅም ትርጉም ያለው ጽሑፍ"</string>
 	<string name="scroll_summary_off">"በጣም ረጅም ከሆነ የተተረጎመውን ጽሑፍ አለመዘዋወት። ጽሑፉ ሊቆረጥ ቢችልም የአፕሊኬሽኑን መሽከርከር/መጫን ግን አያደናቅፍም። ለረጅም ጊዜ የተተረጎሙ የመጽሐፍ ቅዱስ ትርጉሞችን አዙሪ።"</string>
 	<string name="scroll_summary_on">"በጣም ረጅም ከሆነ የተተረጎመውን ጽሑፍ መሽከርከር። ይህ ደግሞ የመተግበሪያው መሽከርከሪያ/ክሊክ ላይ እንቅፋት ሊሆን ይችላል። ይህን ጥቅልል ለማስወገድ ጥረት ማድረግ።"</string>
-	<string name="analytics">"ስማቸው ያልተጠቀሰ ቅስቀሳ እና አጠቃቀም መረጃ መላክ"</string>
-	<string name="analytics_summary_off">"ስማቸው ያልታወቀ አደጋ እና የአጠቃቀም መረጃዎችን አለመላክ። ስማቸው ያልተጠቀሰ የመኪና አደጋ መረጃዎችን መላክ አዳዳሪው አፕሊኬሽኑን እንዲሻሽል ይረዳዋል።"</string>
-	<string name="analytics_summary_on">"ስማቸው ያልተጠቀሰ አደጋ እና የአጠቃቀም መረጃዎችን መላክ። ምንም የግል መረጃ አይተላለፍም. ስማቸው ያልተጠቀሰ የመኪና አደጋ መረጃ አዳዳሪው መተግበሪያው የተሻለ እንዲሆን ይረዳዋል"</string>
 	<string name="debug">"እድገት ፦ ዲቡግ ሞድ ይኑርህ ።"</string>
 	<string name="debug_summary_off">"ዲቡግ ሞድ ተቋረጠ። ወደ logcat debug data መጻፍ አይደለም. ስህተት ሪፖርቶችን ከመላኩ በፊት ይሄንን ይመልከቱ"</string>
 	<string name="debug_summary_on">"Debug mode ላይ ነው. Logcat መጻፍ. ይህም አስፈላጊ ካልሆነ የሥራ ውጤትን ይቀንሳል ።"</string>

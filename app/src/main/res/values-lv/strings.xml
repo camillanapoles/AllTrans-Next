@@ -70,9 +70,6 @@
 	<string name="scroll">"Ritināt garu tulkoto tekstu"</string>
 	<string name="scroll_summary_off">"Nav ritināšanu tulkots teksts, ja tas ir pārāk garš. Teksts var tikt apcirsts, bet netraucēs lietotnes ritināšanu/noklikšķināšanu. Ieslēdziet, lai ritinātu garus tulkojumus."</string>
 	<string name="scroll_summary_on">"Ritinot tulkoto tekstu, ja tas ir pārāk garš. Tas var traucēt lietotnes ritināšanu/noklikšķināšanu. Izslēdziet, lai atspējotu šo ritināšanu."</string>
-	<string name="analytics">"Anonīmas avārijas un lietojuma datu sūtīšana"</string>
-	<string name="analytics_summary_off">"Anonīmas avārijas un lietojuma datu nesūtīšana. Anonīmu avāriju datu nosūtīšana palīdz izstrādātājam uzlabot lietotni."</string>
-	<string name="analytics_summary_on">"Anonīmas avārijas un lietojuma datu nosūtīšana. Personas informācija netiek pārsūtīta. Anonīmi avāriju dati palīdz izstrādātājam uzlabot lietotni"</string>
 	<string name="debug">"Papildu: ieslēdziet atkļūdošanas režīmu."</string>
 	<string name="debug_summary_off">"Atkļūdošanas režīms ir izslēgts. Neraksta atkļūdošanas datus, lai logcat. Ieslēdziet šo pirms kļūdu ziņojumu nosūtīšanas"</string>
 	<string name="debug_summary_on">"Atkļūdošanas režīms ir ieslēgts. Notiek žurnālu rakstīšana žurnālā. Tas samazina veiktspēju - izslēdziet, ja tas nav nepieciešams."</string>

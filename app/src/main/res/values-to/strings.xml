@@ -70,9 +70,6 @@
 	<string name="scroll">"Scroll loloa e fakamatala kuo liliu"</string>
 	<string name="scroll_summary_off">"ʻikai ʻasi ʻa e fakalea ʻo e liliu kapau ʻoku fuʻu loloa. ʻe lava pe ke truncated ʻa e text, ka he ʻikai kaunoa ia ʻi he scroll/lomiʻi ʻa e app. Fakamoʻui ke scroll fuoloa e ngaahi liliu."</string>
 	<string name="scroll_summary_on">"ʻasi ʻa e fakalea kuo liliu kapau ʻoku fuʻu loloa. ʻe ala fakaheleleu ʻeni ʻi he scroll/lomiʻi ʻa e app. Tamateʻi ke tamateʻi ʻa e scroll ko ʻeni."</string>
-	<string name="analytics">"ʻave ʻa e Tamatei ʻoku ʻikai ʻilo"</string>
-	<string name="analytics_summary_off">"ʻoua ʻe ʻave ʻa e tamateʻi pea mo e fakamatala ʻoku ʻikai ʻilo. ʻoku tokoni ʻa hono ʻave ʻo e fakamatala ʻoku ʻikai ke ʻilo ki he tokotaha faʻu ne ʻai e polokalama ke lelei ange."</string>
-	<string name="analytics_summary_on">"ʻave ʻa e fakamatala ʻoku ʻikai ʻilo mo hono fakaʻaongaʻi. ʻoku ʻikai ʻave ha fakamatala fakafoʻituitui. ʻoku tokoni e fakamatala ke ʻoua ʻe ʻiloʻi ki he tokotaha fokotuʻutuʻu ke lelei ange e polokalama"</string>
 	<string name="debug">"Taukei: Fakamoʻui ʻa e Debug Mode."</string>
 	<string name="debug_summary_off">"Ko e Debug Info. ʻoua ʻe hiki ʻa e fakamatala ki he Debug logcat. Fulihi ʻeni kimuʻa pea toki ʻave ʻa e ngaahi lipooti ʻo e fehalaaki"</string>
 	<string name="debug_summary_on">"Ko e Debug Info ʻoku ʻi he. Tohi ke logcat. ʻoku ʻikai fie maʻu ke tamateʻi ʻa e ngaue ko ʻeni kapau ʻoku ʻikai fiemaʻu."</string>

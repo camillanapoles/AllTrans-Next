@@ -70,9 +70,6 @@
 	<string name="scroll">"滚动长翻译文本"</string>
 	<string name="scroll_summary_off">"如果翻译的文本太长，则不滚动。文本可能会被截断，但不会干扰应用的滚动/单击。打开以滚动长翻译。"</string>
 	<string name="scroll_summary_on">"如果翻译的文本太长，则滚动它。这可能会干扰应用程序的滚动/单击。关闭以禁用此滚动。"</string>
-	<string name="analytics">"发送匿名崩溃和使用数据"</string>
-	<string name="analytics_summary_off">"不发送匿名崩溃和使用数据。发送匿名崩溃数据可帮助开发人员使应用变得更好。"</string>
-	<string name="analytics_summary_on">"发送匿名崩溃和使用数据。不会传输任何个人信息。匿名崩溃数据帮助开发人员使应用程序变得更好"</string>
 	<string name="debug">"高级 ：打开调试模式。"</string>
 	<string name="debug_summary_off">"调试模式已关闭。不将调试数据写入日志。在发送错误报告之前打开此选项"</string>
 	<string name="debug_summary_on">"调试模式已打开。将日志写入日志。这会降低性能 - 如果需要，请关闭。"</string>

@@ -70,9 +70,6 @@
 	<string name="scroll">"Bläddra lång översatt text"</string>
 	<string name="scroll_summary_off">"Inte rulla översatt text om den är för lång. Texten kan trunkeras, men påverkar inte appens rullning/klickning. Aktivera för att rulla långa översättningar."</string>
 	<string name="scroll_summary_on">"Rullande översatt text om den är för lång. Detta kan störa appens rullning/klickning. Inaktivera för att inaktivera den här rullningen."</string>
-	<string name="analytics">"Skicka anonyma krasch- och användningsdata"</string>
-	<string name="analytics_summary_off">"Skickar inte anonyma krasch- och användningsdata. Att skicka anonyma kraschdata hjälper utvecklaren att göra appen bättre."</string>
-	<string name="analytics_summary_on">"Skickar anonyma krasch- och användningsdata. Ingen personlig information överförs. Anonyma kraschdata hjälper utvecklaren att göra appen bättre"</string>
 	<string name="debug">"Avancerat : Aktivera felsökningsläge."</string>
 	<string name="debug_summary_off">"Felsökningsläget är inaktiverat. Inte skriva felsökningsdata till logcat. Aktivera detta innan du skickar felrapporter"</string>
 	<string name="debug_summary_on">"Felsökningsläget är aktiverat. Skriva loggar till logcat. Detta minskar prestanda - stäng av om det inte behövs."</string>
