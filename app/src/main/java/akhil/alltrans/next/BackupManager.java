@@ -194,6 +194,39 @@ class BackupManager {
         return out;
     }
 
+    private static boolean writePrefs(SharedPreferences prefs, Map<String, Object> values) {
+        SharedPreferences.Editor editor = prefs.edit().clear();
+        for (Map.Entry<String, Object> entry : values.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            if (key == null || value == null) {
+                continue;
+            }
+            if (value instanceof Boolean) {
+                editor.putBoolean(key, (Boolean) value);
+            } else if (value instanceof String) {
+                editor.putString(key, (String) value);
+            } else if (value instanceof Integer) {
+                editor.putInt(key, (Integer) value);
+            } else if (value instanceof Long) {
+                editor.putLong(key, (Long) value);
+            } else if (value instanceof Float) {
+                editor.putFloat(key, (Float) value);
+            } else if (value instanceof Set) {
+                Set<String> strings = new HashSet<>();
+                for (Object item : (Set<?>) value) {
+                    if (item != null) {
+                        strings.add(String.valueOf(item));
+                    }
+                }
+                editor.putStringSet(key, strings);
+            } else {
+                editor.putString(key, String.valueOf(value));
+            }
+        }
+        return editor.commit();
+    }
+
     private static boolean isPerAppPref(String name, SharedPreferences prefs) {
         if (prefs.contains("LocalEnabled")) {
             return true;
@@ -370,7 +403,7 @@ class BackupManager {
         Map<String, SharedPreferences> existingPerApp = existingPerAppPrefs(context);
 
         SharedPreferences global = sharedPrefUtils.getSharedPreferences(context, GLOBAL_PREFS);
-        if (!global.edit().clear().putAll(globalValues).commit()) {
+        if (!writePrefs(global, globalValues)) {
             throw new IOException("Could not write global preferences");
         }
         if (!globalValues.containsKey("AzureRegion")) {
@@ -380,7 +413,7 @@ class BackupManager {
         for (Map.Entry<String, Map<String, Object>> entry : perAppValues.entrySet()) {
             SharedPreferences prefs =
                     sharedPrefUtils.getSharedPreferences(context, entry.getKey());
-            if (!prefs.edit().clear().putAll(entry.getValue()).commit()) {
+            if (!writePrefs(prefs, entry.getValue())) {
                 throw new IOException("Could not write preferences for " + entry.getKey());
             }
             sharedPrefUtils.makeWorldReadable(context, entry.getKey());
