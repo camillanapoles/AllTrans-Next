@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "sha256",
   "created_at": "2026-12-23T15:22:42Z",
-  "updated_at": "2026-12-23T18:54:49Z",
+  "updated_at": "2026-12-23T21:19:22Z",
   "files": {
     ".github/workflows/android-build-check.yml": "13127a5881d74bad8452956532065cf5db15d1856d644cb9645f6f3bda181b27",
     ".github/workflows/build.yml": "3cbf7459970abec7718ec4a7a4dd6c96610d4d4405bf8f1df4375367c382c702",
@@ -273,14 +273,14 @@
     "docs/_config.yml": "0961495ebf0a8974de03983485a268252dfdc440b2798e01a451aacedf3d7d19",
     "docs/favicon.ico": "7906adf03498e1cbd1bcfa3abc11d75fb7e68aa20e250ffaa0c822448aae02d0",
     "docs/index.markdown": "210dbb4f9f151950bfc33da44a3b52d9c267877c0d1763f2d684ce841c9d4187",
-    "governance/AGENTS.md": "58ef528a589dd3bb0b92678246ed8cb760c8d17697f45b8d79e979387240823e",
-    "governance/KANBAN_GOVERNANCE.md": "6c4237228880e1f1f120f86fc0d6f92aa72447db87463c8b74fb33006cd3d984",
+    "governance/AGENTS.md": "83107ea8619dff2233d30810e15d56959f4b2d4d8edf674076bf5a16cc20d622",
+    "governance/KANBAN_GOVERNANCE.md": "348eacb96a645d9a3049568ea2dc4fc45020a4027d951558938a4f0914c1f753",
     "governance/config.json": "103018aa703d4a8fbcbf7390e47748c7e7855b310a6797484759db1c880d9eb9",
     "governance/kanban_ctl.py": "6128515c754fe8ea6715de3996896013dd8c6ff49dbd2037ee02125c38605e52",
-    "governance/pipeline_config.json": "8fb8595d88f9fb1972562932b7830171daa1195088c5c6bf5c2750f1d3f910b6",
-    "governance/pipeline_ctl.py": "60c7ba412ba28b82660f3ab40371df69d94d74610536dde977544f730beb5589",
+    "governance/pipeline_config.json": "76d747723643c6b4c34852d306fc510d5e41256b8fa0ec5493b2bb05780d4d67",
+    "governance/pipeline_ctl.py": "c67671a296980df9614e595524964d995682f3cc3232f6abbfae62710f64281b",
     "governance/tests/test_kanban_ctl.py": "6d1c59d97b17ee93e28c7273f4c622155b5ada86afca5b81460b5be18ceeaa05",
-    "governance/tests/test_pipeline_ctl.py": "61279b2345b6b0e72c28ea9a97184113f7abdb3c0a8cbf6d8096c86f5ac913eb",
+    "governance/tests/test_pipeline_ctl.py": "71a70bbd75b0499c4f84c46ee38ab9e8572f254d61f3e77d15dd5d49c0650ab5",
     "gradle.properties": "718ef2837611bba730c3d5b842a534f2a730864eaa1cee2d957778cafeb77582",
     "gradle/wrapper/gradle-wrapper.properties": "ef02d8fe6df48d7e49abb80fea9caa3eb0fc562ee361380a480dabbba0ef07c5",
     "gradlew": "f96a757581fe5292465e3f3393380bd11fd8086d450b92e7c693da6513f583fe",
@@ -302,6 +302,6 @@
     "screenshots/Screen3S.png": "8c5d08386ec833c0e9b68d15557291834e246089eaa1515528a171ee2472ff3a",
     "settings.gradle": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
   },
-  "tree_sha256": "2b970ecbe58f932106c3add2e02e0cd3841280ccf098b9263cd58b1912a6bd80",
-  "board_sha256": "dd86697c1d5e62ca8ca1e5fe2b27d20487ad82dddfecc4ac40e7eacfbd2a47d8"
+  "tree_sha256": "66c994141c5694cbfa71c971d9eb579d475770b78e2c3077ddbb8377ecb9a011",
+  "board_sha256": "36671b2328bd722273a56fb1e5dc81bd910658a71c5ff5ca5d16f776c826d16b"
 }

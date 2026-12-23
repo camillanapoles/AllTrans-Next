@@ -18,6 +18,7 @@ All commands print a single JSON object. Exit codes:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as _dt
 import fcntl
 import json
@@ -58,6 +59,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "merge_sync_retries": 3,
     "merge_sync_delay_seconds": 1,
     "auto_start_next": True,
+    "continuous_max_cycles": 50,
+    "handler_timeout_seconds": 600,
     "cleanup_worktree_on_success": False,
 }
 
@@ -814,6 +817,40 @@ def _next_session_direction(base_root: Path, gate: Dict[str, Any], state: Dict[s
     return direction
 
 
+def _started_task_direction(
+    task_id: str,
+    branch: str,
+    worktree: Path,
+    gate_after: Dict[str, Any],
+    state: Dict[str, Any],
+) -> Dict[str, Any]:
+    return {
+        "action": "NEXT_TASK_STARTED",
+        "execution_mode": "current_worktree_implementation",
+        "task_id": task_id,
+        "branch": branch,
+        "worktree": str(worktree),
+        "worktree_kept": True,
+        "start_executed": True,
+        "next_gate": gate_after,
+        "gate_action": gate_after.get("action"),
+        "reason": "CI verde, PR mergeado e START da proxima tarefa executado automaticamente.",
+        "instruction": (
+            "START %s ja aplicado (TO DO -> DOING) no worktree %s. Implementar a tarefa e seguir o gate; "
+            "proximo passo esperado: %s %s."
+            % (task_id, worktree, gate_after.get("action"), gate_after.get("task_id") or "")
+        ).strip(),
+        "commands": [
+            "cd %s" % shlex.quote(str(worktree)),
+            "python3 governance/kanban_ctl.py check",
+            "python3 governance/kanban_ctl.py gate",
+        ] + ([str(gate_after["command"])] if gate_after.get("command") else []),
+        "merged_task": state.get("task_id"),
+        "merged_branch": state.get("branch"),
+        "merged_head_sha": state.get("head_sha"),
+    }
+
+
 def _auto_start_next(
     base_root: Path,
     cfg: Dict[str, Any],
@@ -824,17 +861,48 @@ def _auto_start_next(
 
     Returns (info, None) on success or (None, error) on failure. The new
     worktree commits the governance transition so the next agent/session
-    starts from a clean snapshot with state DOING.
+    starts from a clean snapshot with state DOING. Idempotent when the task
+    worktree/branch already exists in DOING/SUBMIT_TEST state.
     """
     task_id = gate.get("task_id")
     if gate.get("action") != "START" or not task_id:
         return None, None
     branch = "chore/%s" % str(task_id).lower()
     worktree = (base_root.parent / ("AllTrans-Next-%s" % str(task_id).lower())).resolve()
+    rc_branch, _, _ = git(base_root, cfg, "rev-parse", "--verify", "--quiet", "refs/heads/%s" % branch)
     if worktree.exists():
-        return None, "next worktree already exists: %s" % worktree
-    rc, out, err = git(base_root, cfg, "rev-parse", "--verify", "--quiet", "refs/heads/%s" % branch)
-    if rc == 0:
+        if rc_branch != 0:
+            return None, "next worktree exists without branch %s: %s" % (branch, worktree)
+        rc_g, gate_data, raw_g = kanban(worktree, "gate")
+        if rc_g == 0 and gate_data.get("action") == "SUBMIT_TEST" and gate_data.get("task_id") == task_id:
+            rc_chk, _, raw_chk = kanban(worktree, "check")
+            if rc_chk == 0:
+                existing_state = load_state(worktree)
+                existing_state["phase"] = "NEXT_STARTED"
+                existing_state["status"] = "ready"
+                existing_state["task_id"] = task_id
+                existing_state["branch"] = branch
+                existing_state["worktree"] = str(worktree)
+                direction = _started_task_direction(task_id, branch, worktree, gate_data, state)
+                existing_state["next_gate"] = gate_data
+                existing_state["direction"] = direction
+                save_state(worktree, existing_state)
+                return {
+                    "task_id": task_id,
+                    "branch": branch,
+                    "worktree": str(worktree),
+                    "state_after_start": "DOING",
+                    "already_started": True,
+                    "commit": "already started",
+                    "event": {},
+                    "next_gate": gate_data,
+                    "direction": direction,
+                }, None
+            return None, "next worktree exists but snapshot dirty: %s" % sanitize(raw_chk, 300)
+        return None, "next worktree exists but gate is %s %s: %s" % (
+            gate_data.get("action"), gate_data.get("task_id"), sanitize(raw_g, 300)
+        )
+    if rc_branch == 0:
         return None, "next branch already exists: %s" % branch
     rc, out, err = git(base_root, cfg, "worktree", "add", str(worktree), "-b", branch, str(cfg.get("base_branch")))
     if rc != 0:
@@ -878,31 +946,7 @@ def _auto_start_next(
         if rc_chk != 0:
             raise PipelineError("new worktree snapshot not clean: %s" % sanitize(raw_chk, 400), 3)
         gate_after = gate_of(worktree)
-        started_direction = {
-            "action": "NEXT_TASK_STARTED",
-            "execution_mode": "current_worktree_implementation",
-            "task_id": task_id,
-            "branch": branch,
-            "worktree": str(worktree),
-            "worktree_kept": True,
-            "start_executed": True,
-            "next_gate": gate_after,
-            "gate_action": gate_after.get("action"),
-            "reason": "CI verde, PR mergeado e START da proxima tarefa executado automaticamente.",
-            "instruction": (
-                "START %s ja aplicado (TO DO -> DOING) no worktree %s. Implementar a tarefa e seguir o gate; "
-                "proximo passo esperado: %s %s."
-                % (task_id, worktree, gate_after.get("action"), gate_after.get("task_id") or "")
-            ).strip(),
-            "commands": [
-                "cd %s" % shlex.quote(str(worktree)),
-                "python3 governance/kanban_ctl.py check",
-                "python3 governance/kanban_ctl.py gate",
-            ] + ([str(gate_after["command"])] if gate_after.get("command") else []),
-            "merged_task": state.get("task_id"),
-            "merged_branch": state.get("branch"),
-            "merged_head_sha": state.get("head_sha"),
-        }
+        started_direction = _started_task_direction(task_id, branch, worktree, gate_after, state)
         next_state = default_state()
         next_state.update({
             "task_id": task_id,
@@ -1231,6 +1275,355 @@ def _execute_shell(command: str, cwd: Path, timeout: float) -> Tuple[int, str, s
     return _run([shell or "sh", "-c", command], cwd, timeout)
 
 
+def _current_branch(worktree: Path, cfg: Dict[str, Any]) -> str:
+    rc, out, _ = git(worktree, cfg, "rev-parse", "--abbrev-ref", "HEAD")
+    return out.strip() if rc == 0 else ""
+
+
+def _make_trigger(
+    kind: str,
+    gate: Dict[str, Any],
+    state: Dict[str, Any],
+    worktree: Path,
+    branch: str,
+    action_executed: str = "",
+    reason: Optional[str] = None,
+    extra: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    gate_task = gate.get("task_id")
+    trigger: Dict[str, Any] = {
+        "schema_version": 1,
+        "at": utcnow(),
+        "type": kind,
+        "gate_action": gate.get("action"),
+        "gate_number": gate_task,
+        "next_gate": {
+            "number": gate_task,
+            "task_id": gate_task,
+            "action": gate.get("action"),
+            "command": gate.get("command"),
+        },
+        "task_id": gate_task or state.get("task_id"),
+        "worktree": str(worktree),
+        "branch": branch,
+        "attempt": state.get("attempt", 0),
+        "action_executed": action_executed,
+        "reason": reason,
+    }
+    if extra:
+        trigger.update(extra)
+    return trigger
+
+
+def _invoke_handler(
+    command: str,
+    worktree: Path,
+    trigger: Dict[str, Any],
+    cfg: Dict[str, Any],
+    evidence_file: Optional[Path] = None,
+) -> Tuple[int, str, str]:
+    shell = "/bin/sh" if Path("/bin/sh").exists() else None
+    env = dict(os.environ)
+    env.update({
+        "PIPELINE_ACTION": str(trigger.get("gate_action") or trigger.get("action") or ""),
+        "PIPELINE_TASK": str(trigger.get("task_id") or ""),
+        "PIPELINE_WORKTREE": str(worktree),
+        "PIPELINE_TRIGGER": json.dumps(trigger, ensure_ascii=False),
+    })
+    if evidence_file is not None:
+        env["PIPELINE_EVIDENCE_FILE"] = str(evidence_file)
+    payload = json.dumps(trigger, ensure_ascii=False)
+    try:
+        proc = subprocess.run(
+            [shell or "sh", "-c", command],
+            cwd=str(worktree),
+            input=payload,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=float(cfg.get("handler_timeout_seconds", 600)),
+            env=env,
+        )
+        return proc.returncode, proc.stdout or "", proc.stderr or ""
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
+        err = exc.stderr if isinstance(exc.stderr, str) else (exc.stderr or b"").decode("utf-8", "replace")
+        return 124, out, (err + "\nhandler timeout").strip()
+    except OSError as exc:
+        return 127, "", "%s: %s" % (type(exc).__name__, exc)
+
+
+def _continuous_ready(worktree: Path, cfg: Dict[str, Any], task: Optional[str], message: str) -> Optional[str]:
+    rc, _, raw = kanban(worktree, "check")
+    if rc == 2:
+        rc_r, _, raw_r = kanban(worktree, "revalidate", "--reason", message)
+        if rc_r != 0:
+            return "revalidate failed: %s" % sanitize(raw_r, 400)
+        rc, _, raw = kanban(worktree, "check")
+    if rc != 0:
+        return "check invalid: %s" % sanitize(raw, 400)
+    rc_s, out_s, err_s = git(worktree, cfg, "status", "--porcelain")
+    if rc_s != 0:
+        return "git status failed: %s" % sanitize(out_s + err_s, 400)
+    if out_s.strip():
+        rc_a, out_a, err_a = git(worktree, cfg, "add", "-A")
+        if rc_a != 0:
+            return "git add failed: %s" % sanitize(out_a + err_a, 400)
+        rc_d, _, _ = git(worktree, cfg, "diff", "--cached", "--quiet")
+        if rc_d == 1:
+            rc_c, out_c, err_c = git(worktree, cfg, "commit", "-m", message)
+            if rc_c != 0:
+                return "git commit failed: %s" % sanitize(out_c + err_c, 400)
+    rc, _, raw = kanban(worktree, "check")
+    if rc != 0:
+        return "snapshot invalid after commit: %s" % sanitize(raw, 400)
+    return None
+
+
+def continuous_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[str, Any]]:
+    """Continuous gate-trigger loop until COMPLETE or a blocked/error gate.
+
+    Trigger return values drive the next action:
+      - next    -> execute the next gate action automatically;
+      - rectify -> RETRY/rectify/retest/CI-resubmit with the handler;
+      - blocked -> needs a human or --handler-command/evidence;
+      - complete -> every board task is DONE.
+    """
+    cfg = load_pipeline_config(root)
+    handler_cmd = getattr(args, "handler_command", None) or str(cfg.get("handler_command") or "")
+    max_cycles = int(getattr(args, "max_cycles", None) or cfg.get("continuous_max_cycles", 50))
+    max_attempts = int(getattr(args, "max_attempts", None) or cfg.get("max_attempts", 5))
+    if max_cycles <= 0:
+        raise PipelineError("max_cycles must be positive", 3)
+    if max_attempts <= 0:
+        raise PipelineError("max_attempts must be positive", 3)
+    if getattr(args, "no_auto_start_next", False):
+        cfg["auto_start_next"] = False
+
+    wt = root
+    state = load_state(root)
+    # If invoked in the base/integration worktree after an auto-START, attach to that task worktree.
+    if state.get("phase") == "MERGED" and isinstance(state.get("next_task_started"), dict):
+        cand_raw = str(state["next_task_started"].get("worktree") or "")
+        cand = Path(cand_raw) if cand_raw else Path()
+        if cand.is_dir() and (cand / "governance").is_dir():
+            rc_g, gate_cand, _ = kanban(cand, "gate")
+            if rc_g == 0 and gate_cand.get("action") == "SUBMIT_TEST" and gate_cand.get("task_id") == state["next_task_started"].get("task_id"):
+                wt = cand.resolve()
+                state = load_state(wt)
+
+    triggers: List[Dict[str, Any]] = []
+    cycles = 0
+    local_failures = 0
+
+    def _emit(kind: str, gate: Dict[str, Any], action_executed: str, reason: Optional[str] = None, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        branch = _current_branch(wt, cfg)
+        trig = _make_trigger(kind, gate, state, wt, branch, action_executed=action_executed, reason=reason, extra=extra)
+        triggers.append(trig)
+        state["last_trigger"] = trig
+        save_state(wt, state)
+        append_pipeline_event(wt, {
+            "type": "pipeline_trigger",
+            "cycle": cycles,
+            "trigger": trig,
+        })
+        return trig
+
+    def _finish(code: int, status: str, gate: Dict[str, Any], action_executed: str, kind: str, reason: Optional[str] = None, extra: Optional[Dict[str, Any]] = None) -> Tuple[int, Dict[str, Any]]:
+        trig = _emit(kind, gate, action_executed, reason=reason, extra=extra)
+        state["phase"] = "COMPLETE" if status == "complete" else ("BLOCKED" if status == "blocked" else state.get("phase"))
+        state["status"] = status
+        save_state(wt, state)
+        payload = {
+            "ok": code == 0,
+            "action": "PIPELINE_CONTINUOUS_COMPLETE" if status == "complete" else ("PIPELINE_CONTINUOUS_BLOCKED" if status == "blocked" else "PIPELINE_CONTINUOUS_ERROR"),
+            "status": status,
+            "phase": state.get("phase"),
+            "cycles": cycles,
+            "worktree": str(wt),
+            "branch": _current_branch(wt, cfg),
+            "gate": gate,
+            "final_trigger": trig,
+            "triggers": triggers[-60:],
+            "state": state,
+        }
+        if code != 0:
+            payload["errors"] = [reason or ("gate %s %s" % (gate.get("action"), gate.get("task_id")))]
+        return code, payload
+
+    while cycles < max_cycles:
+        cycles += 1
+        gate = gate_of(wt)
+        action = gate.get("action")
+        task = gate.get("task_id")
+        branch = _current_branch(wt, cfg)
+
+        if action == "COMPLETE":
+            return _finish(0, "complete", gate, "noop", "complete", reason="COMPLETE: todas as tarefas DONE")
+
+        if action == "FIX_BOARD":
+            return _finish(3, "blocked", gate, "noop", "blocked", reason="FIX_BOARD: board invalido")
+
+        if action in ("WAIT_BLOCKED", "BLOCKED"):
+            return _finish(1, "blocked", gate, "noop", "blocked", reason="gate %s sem acao automatica" % action)
+
+        if action == "REVALIDATE":
+            rc_r, _, raw_r = kanban(wt, "revalidate", "--reason", "continuous trigger auto revalidation")
+            if rc_r != 0:
+                return _finish(1, "error", gate, "revalidate", "rectify", reason="revalidate failed: %s" % sanitize(raw_r, 400))
+            _emit("next", gate_of(wt), "revalidate")
+            continue
+
+        if action == "START":
+            if not bool(cfg.get("auto_start_next", True)):
+                return _finish(1, "blocked", gate, "noop", "blocked", reason="START requer auto_start_next habilitado", extra={"required_handler": "START"})
+            base = wt if branch == cfg.get("base_branch") else (resolve_base_worktree(wt, cfg) or wt)
+            info, err = _auto_start_next(base, cfg, state, gate)
+            if err or info is None:
+                return _finish(1, "error", gate, "start", "rectify", reason="auto START falhou: %s" % (err or "sem info"))
+            wt = Path(info["worktree"]).resolve()
+            state = load_state(wt)
+            local_failures = 0
+            _emit("next", gate_of(wt), "start", extra={"started": info})
+            continue
+
+        if action == "RETRY":
+            rc_e, _, raw_e = kanban(wt, "event", "--task", task, "--event", "retry")
+            if rc_e != 0:
+                return _finish(1, "error", gate, "retry", "rectify", reason="retry failed: %s" % sanitize(raw_e, 400))
+            state = load_state(wt)
+            _emit("rectify", gate_of(wt), "retry", reason="retificacao apos falha (TEST-ERROR -> DOING)")
+            continue
+
+        if action == "SUBMIT_TEST":
+            if not handler_cmd:
+                return _finish(
+                    1, "blocked", gate, "noop", "blocked",
+                    reason="SUBMIT_TEST %s requer --handler-command no worktree %s" % (task, wt),
+                    extra={"required_handler": "SUBMIT_TEST", "command": gate.get("command")},
+                )
+            trig_in = _make_trigger("next", gate, state, wt, branch, action_executed="handler", reason="implementar tarefa")
+            rc_h, out_h, err_h = _invoke_handler(handler_cmd, wt, trig_in, cfg)
+            state["last_handler_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
+            state["last_handler_exit"] = rc_h
+            save_state(wt, state)
+            if rc_h != 0:
+                local_failures += 1
+                _emit("rectify", gate, "handler", reason="handler exit %d: %s" % (rc_h, sanitize(err_h or out_h, 400)))
+                if local_failures >= max_attempts:
+                    return _finish(1, "error", gate, "handler", "rectify", reason="handler falhou %d vezes" % local_failures)
+                continue
+            prep_err = _continuous_ready(wt, cfg, task, "implement %s via continuous handler" % task)
+            if prep_err:
+                return _finish(1, "error", gate, "prepare", "rectify", reason=prep_err)
+            rc_s, _, raw_s = kanban(wt, "event", "--task", task, "--event", "submit_test")
+            if rc_s != 0:
+                return _finish(1, "error", gate, "submit_test", "rectify", reason="submit_test falhou: %s" % sanitize(raw_s, 400))
+            state = load_state(wt)
+            _emit("next", gate_of(wt), "submit_test")
+            continue
+
+        if action in ("RUN_TEST_AUTO", "RUN_TEST_MANUAL"):
+            evidence_path: Optional[Path] = None
+            try:
+                if action == "RUN_TEST_MANUAL":
+                    if not handler_cmd:
+                        return _finish(
+                            1, "blocked", gate, "noop", "blocked",
+                            reason="RUN_TEST_MANUAL %s requer --handler-command (deve escrever PIPELINE_EVIDENCE_FILE)" % task,
+                            extra={"required_handler": "RUN_TEST_MANUAL", "command": gate.get("command")},
+                        )
+                    evidence_path = (wt.parent / (".continuous-evidence-%s-%d.json" % (task, cycles))).resolve()
+                    with contextlib.suppress(OSError):
+                        if evidence_path.exists():
+                            evidence_path.unlink()
+                    trig_in = _make_trigger("next", gate, state, wt, branch, action_executed="handler", reason="produzir evidencia manual")
+                    rc_h, out_h, err_h = _invoke_handler(handler_cmd, wt, trig_in, cfg, evidence_file=evidence_path)
+                    state["last_handler_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
+                    state["last_handler_exit"] = rc_h
+                    save_state(wt, state)
+                    if rc_h != 0 or not evidence_path.is_file():
+                        local_failures += 1
+                        _emit("rectify", gate, "handler", reason="handler manual rc=%d evidence=%s" % (rc_h, evidence_path.is_file()))
+                        if local_failures >= max_attempts:
+                            return _finish(1, "error", gate, "handler", "rectify", reason="falha ao gerar evidencia manual")
+                        continue
+                    rc_t, test_data, raw_t = kanban(wt, "run-test", "--task", task, "--evidence", str(evidence_path))
+                else:
+                    rc_t, test_data, raw_t = kanban(wt, "run-test", "--task", task)
+            finally:
+                if evidence_path is not None:
+                    with contextlib.suppress(OSError):
+                        if evidence_path.exists():
+                            evidence_path.unlink()
+            if rc_t not in (0, 1):
+                return _finish(1, "error", gate, "run-test", "rectify", reason="run-test erro: %s" % sanitize(raw_t, 400))
+            state = load_state(wt)
+            if rc_t == 1:
+                local_failures += 1
+                gate_fail = gate_of(wt)
+                _emit("rectify", gate_fail, "run-test", reason="teste falsiavel falhou -> TEST-ERROR/RETRY")
+                if local_failures >= max_attempts:
+                    return _finish(1, "error", gate_fail, "run-test", "rectify", reason="max_attempts de teste atingido")
+                continue
+            gate_pass = gate_of(wt)
+            _emit("next", gate_pass, "run-test")
+            rc_a, _, raw_a = kanban(wt, "event", "--task", task, "--event", "accept")
+            if rc_a != 0:
+                return _finish(1, "error", gate_pass, "accept", "rectify", reason="accept falhou: %s" % sanitize(raw_a, 400))
+            state = load_state(wt)
+            prep_err = _continuous_ready(wt, cfg, task, "close %s via continuous pipeline" % task)
+            if prep_err:
+                return _finish(1, "error", gate_of(wt), "accept", "rectify", reason=prep_err)
+            _emit("next", gate_of(wt), "accept")
+            branch = _current_branch(wt, cfg)
+            try:
+                state = submit_attempt(wt, cfg, state, task, branch, None, None)
+                ok_ci, state = wait_for_ci(wt, cfg, state, task, str(state.get("head_sha")), branch)
+            except PipelineError as exc:
+                return _finish(1, "error", gate_of(wt), "submit", "rectify", reason="submit/wait falhou: %s" % exc)
+            if not ok_ci:
+                local_failures += 1
+                state = load_state(wt)
+                gate_fail = gate_of(wt)
+                _emit("rectify", gate_fail, "ci", reason="CI falhou; worktree mantido para retificacao")
+                if int(state.get("attempt", 0)) >= max_attempts or local_failures >= max_attempts:
+                    state["phase"] = "MAX_ATTEMPTS"
+                    state["status"] = "error"
+                    save_state(wt, state)
+                    return _finish(1, "error", gate_fail, "ci", "rectify", reason="max_attempts de CI atingido")
+                continue
+            merged_ok, state = merge_approved(wt, cfg, state, task)
+            if not merged_ok:
+                return _finish(1, "error", gate_of(wt), "merge", "rectify", reason="merge falhou: %s" % (state.get("auto_start_error") or state.get("phase")))
+            started = state.get("next_task_started")
+            if isinstance(started, dict) and started.get("worktree") and Path(str(started["worktree"])).is_dir():
+                wt = Path(str(started["worktree"])).resolve()
+                state = load_state(wt)
+                local_failures = 0
+                _emit("next", gate_of(wt), "merge_auto_start", extra={"started": started})
+                continue
+            gate_after = state.get("next_gate") or gate_of(wt)
+            local_failures = 0
+            _emit("next", gate_after, "merge")
+            continue
+
+        if action == "ACCEPT":
+            rc_a, _, raw_a = kanban(wt, "event", "--task", task, "--event", "accept")
+            if rc_a != 0:
+                return _finish(1, "error", gate, "accept", "rectify", reason="accept falhou: %s" % sanitize(raw_a, 400))
+            state = load_state(wt)
+            prep_err = _continuous_ready(wt, cfg, task, "accept %s via continuous pipeline" % task)
+            if prep_err:
+                return _finish(1, "error", gate_of(wt), "accept", "rectify", reason=prep_err)
+            _emit("next", gate_of(wt), "accept")
+            continue
+
+        return _finish(1, "blocked", gate, "noop", "blocked", reason="acao de gate nao suportada: %s" % action)
+
+    return _finish(1, "blocked", gate_of(wt), "noop", "blocked", reason="max_cycles atingido (%d)" % max_cycles)
+
+
 def loop_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[str, Any]]:
     cfg = load_pipeline_config(root)
     state = load_state(root)
@@ -1494,6 +1887,7 @@ def audit_report(root: Path) -> Dict[str, Any]:
         "CI failure -> ci_fail event -> task TEST-ERROR -> gate RETRY; worktree kept",
         "CI success -> gh pr merge -> base fast-forward sync -> automatic gate START of next task in new worktree/branch (auto_start_next)",
         "bounded retry loop with --rectify-command and attempt cap",
+        "continuous gate-trigger loop (continuous command): START -> handler -> test -> accept -> GitOps merge -> auto-START next; error -> RETRY/rectify; COMPLETE ends; --handler-command for implementation/manual evidence",
         "pipeline state/events ignored by git/snapshot (no secret/state pollution)",
     ]
     required_repo_checks = (
@@ -1548,6 +1942,8 @@ def audit_report(root: Path) -> Dict[str, Any]:
             "required_events": cfg.get("required_events"),
             "max_attempts": cfg.get("max_attempts"),
             "auto_start_next": cfg.get("auto_start_next"),
+            "continuous_max_cycles": cfg.get("continuous_max_cycles"),
+            "handler_timeout_seconds": cfg.get("handler_timeout_seconds"),
         },
         "gate": gate,
         "state": state,
@@ -1587,6 +1983,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_loop.add_argument("--auto-commit", action="store_true")
     p_loop.add_argument("--cleanup-worktree", action="store_true")
     p_loop.add_argument("--no-auto-start-next", action="store_true")
+
+    p_cont = sub.add_parser("continuous", help="Continuous gate-trigger loop until COMPLETE/blocked (START->handler->test->accept->GitOps merge->auto-START next; errors rectify)")
+    p_cont.add_argument("--handler-command", default=None, help="Shell command for SUBMIT_TEST/RUN_TEST_MANUAL; receives trigger JSON on stdin and env PIPELINE_*")
+    p_cont.add_argument("--max-cycles", type=int, default=None)
+    p_cont.add_argument("--max-attempts", type=int, default=None)
+    p_cont.add_argument("--no-auto-start-next", action="store_true")
     return parser
 
 
@@ -1600,6 +2002,23 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
         if args.command in ("status", "next"):
             report = next_direction(root)
+            gate_rep = report.get("gate") or {}
+            if report.get("status") == "error":
+                trig_kind = "rectify"
+            elif gate_rep.get("action") == "COMPLETE":
+                trig_kind = "complete"
+            elif gate_rep.get("action") in ("BLOCKED", "WAIT_BLOCKED", "FIX_BOARD"):
+                trig_kind = "blocked"
+            else:
+                trig_kind = "next"
+            trig_state = report.get("state") or {}
+            report["trigger"] = _make_trigger(
+                trig_kind, gate_rep, trig_state,
+                Path(str(trig_state.get("worktree") or root)),
+                str(trig_state.get("branch") or ""),
+                action_executed="next",
+                reason=report.get("direction", {}).get("reason") if isinstance(report.get("direction"), dict) else None,
+            )
             if args.command == "status":
                 report = {
                     "ok": True,
@@ -1679,6 +2098,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             }
             print(json.dumps(payload, ensure_ascii=False, indent=2))
             return 0 if ok else 1
+        if args.command == "continuous":
+            code, payload = continuous_command(args, root)
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+            return code
         if args.command == "loop":
             code, state = loop_command(args, root)
             errors: List[str] = []
@@ -1708,6 +2131,19 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "next_gate": state.get("next_gate"),
                 "next_task_started": state.get("next_task_started"),
                 "direction": state.get("direction"),
+                "trigger": (lambda: (
+                    {
+                        "type": "next" if code == 0 and (state.get("next_gate") or {}).get("action") not in ("BLOCKED", "WAIT_BLOCKED", "FIX_BOARD") else ("complete" if code == 0 and (state.get("next_gate") or {}).get("action") == "COMPLETE" else ("rectify" if code != 0 else "blocked")),
+                        "gate_action": (state.get("next_gate") or {}).get("action"),
+                        "gate_number": (state.get("next_gate") or {}).get("task_id"),
+                        "next_gate": state.get("next_gate") or {},
+                        "task_id": (state.get("next_task_started") or {}).get("task_id") or state.get("task_id"),
+                        "worktree": (state.get("next_task_started") or {}).get("worktree") or state.get("worktree"),
+                        "branch": (state.get("next_task_started") or {}).get("branch") or state.get("branch"),
+                        "attempt": state.get("attempt", 0),
+                        "reason": (state.get("direction") or {}).get("reason") if isinstance(state.get("direction"), dict) else None,
+                    }
+                ))(),
                 "state": state,
             }, ensure_ascii=False, indent=2))
             return code

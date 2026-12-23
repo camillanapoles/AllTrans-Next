@@ -5,7 +5,7 @@
 - **Governança:** [KANBAN_GOVERNANCE.md](KANBAN_GOVERNANCE.md)
 - **Instruções para agentes:** [AGENTS.md](AGENTS.md)
 - **Validação:** híbrida (Pydantic quando disponível + camada determinística sempre ativa)
-- **Snapshot SHA-256:** `clean` (tree `2b970ecbe58f9321`)
+- **Snapshot SHA-256:** `clean` (tree `66c994141c5694cb`)
 - **Gate atual:** `START` `K15` — Primeira tarefa TO DO pronta na ordem topologica (impacto/prioridade).
 - **Próximo comando:** `python3 governance/kanban_ctl.py event --task K15 --event start`
 
