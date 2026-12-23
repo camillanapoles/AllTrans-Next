@@ -326,7 +326,39 @@ python3 governance/pipeline_ctl.py merge --task KNN
 python3 governance/pipeline_ctl.py loop --task KNN
 python3 governance/pipeline_ctl.py loop --task KNN --rectify-command "<comando deterministico de correcao>"
 python3 governance/pipeline_ctl.py loop --task KNN --no-auto-start-next   # desliga o START automatico
+python3 governance/pipeline_ctl.py continuous --handler-command "<comando do agente>"
 ```
+
+### 8.2 Submissão contínua até completude (`continuous`) — retorno é trigger de ação
+
+`pipeline_ctl.py continuous` encadeia os gates sem parar manualmente. Cada retorno é um **trigger estruturado** que dispara a próxima ação:
+
+```json
+{
+  "type": "next | rectify | blocked | complete",
+  "gate_action": "START | SUBMIT_TEST | RUN_TEST_AUTO | RUN_TEST_MANUAL | RETRY | ACCEPT | COMPLETE | ...",
+  "gate_number": "KNN",
+  "task_id": "KNN",
+  "worktree": "...",
+  "branch": "chore/knn",
+  "attempt": 1,
+  "action_executed": "start | handler | submit_test | run-test | accept | ci | merge_auto_start",
+  "next_gate": {"number": "KNN", "action": "..."},
+  "reason": "..."
+}
+```
+
+Ciclo contínuo (`auto_start_next=true`, `continuous_max_cycles`, `handler_timeout_seconds`, `max_attempts`):
+
+- `next`: em sucesso, executa a próxima ação do gate automaticamente — `START` cria worktree/branch e aplica `event start`; `SUBMIT_TEST` chama `--handler-command` para implementar, revalida/commita e aplica `event submit_test`; `RUN_TEST_AUTO` roda `run-test`; `RUN_TEST_MANUAL` chama `--handler-command` que deve escrever o JSON em `PIPELINE_EVIDENCE_FILE` e aplica `run-test --evidence`; `ACCEPT` aceita e commita; após teste passa + `accept`, faz commit, `submit` (push/PR), aguarda CI, faz merge e o auto-START do próximo gate `START`, seguindo sem intervenção.
+- `rectify`: em falha de teste/CI ou handler com erro, o gate vira `RETRY`; o loop executa `event retry`, chama o handler de novo para retificar, faz `submit_test`, retesta e reenvia o CI, repetindo até sucesso ou `max_attempts`; o worktree/branch é mantido.
+- `blocked`: falta `--handler-command` (SUBMIT_TEST/RUN_TEST_MANUAL), `WAIT_BLOCKED`/`BLOCKED`/`FIX_BOARD`, `max_cycles` ou `max_attempts` esgotado — retorna trigger `blocked` com `required_handler`/`command` para a sessão seguinte.
+- `complete`: gate `COMPLETE` (todas as tarefas `DONE`), retorno final com todos os triggers da execução.
+
+Contrato do `--handler-command`:
+- Executa com `cwd` no worktree da tarefa, recebe o trigger JSON via **stdin** e `PIPELINE_TRIGGER` (JSON), além de `PIPELINE_ACTION`, `PIPELINE_TASK`, `PIPELINE_WORKTREE` e, em `RUN_TEST_MANUAL`, `PIPELINE_EVIDENCE_FILE`.
+- Deve apenas implementar a tarefa/editar arquivos ou escrever a evidência no caminho informado; **não** deve chamar transições de status (o pipeline executa `revalidate`/`check`/commit/`submit_test`/`run-test`/`accept`/`submit`/`merge`/auto-START). Saída é sanitizada em `last_handler_preview`; nunca imprimir chaves/segredos.
+- Sem handler, o loop para em `blocked` com trigger da ação requerida, sem alterar status indevidamente.
 
 Códigos de saída do pipeline: `0` sucesso/CI aprovado/merge; `1` CI/merge/retry falhou (worktree mantido); `2` snapshot dirty exige `revalidate` antes do submit; `3` estado/configuração/comando inválido.
 

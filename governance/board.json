@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:54:49Z",
+  "updated_at": "2026-12-23T21:19:22Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:54:49Z",
-    "last_reason": "pipeline gate-driven auto-start da proxima tarefa START em novo worktree apos merge e retificacao em loop",
-    "snapshot_tree_sha256": "2b970ecbe58f932106c3add2e02e0cd3841280ccf098b9263cd58b1912a6bd80",
+    "last_validated_at": "2026-12-23T21:19:22Z",
+    "last_reason": "continuous gate-trigger loop ate completude com handler, retry/retificacao e auto-start idempotente",
+    "snapshot_tree_sha256": "66c994141c5694cbfa71c971d9eb579d475770b78e2c3077ddbb8377ecb9a011",
     "file_count": 297,
     "topological_order": [
       "K01",

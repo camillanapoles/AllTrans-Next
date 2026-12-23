@@ -184,7 +184,7 @@ class PipelineTest(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def make_fixture(self, outcomes, *, pending_polls=0, max_attempts=3, required_events=None):
+    def make_fixture(self, outcomes, *, pending_polls=0, max_attempts=3, required_events=None, k02_manual=False):
         required_events = required_events or ["push", "pull_request"]
         bare = self.tmp / "remote.git"
         run(["git", "init", "--bare", str(bare)], self.tmp)
@@ -197,6 +197,7 @@ class PipelineTest(unittest.TestCase):
         git(base, "remote", "add", "fork", str(bare))
         (base / "src").mkdir()
         (base / "src" / "feature.txt").write_text("v1\n", encoding="utf-8")
+        (base / ".gitignore").write_text((REPO_ROOT / ".gitignore").read_text(encoding="utf-8"), encoding="utf-8")
         gov = base / "governance"
         gov.mkdir()
         config = json.loads((REPO_ROOT / "governance" / "config.json").read_text(encoding="utf-8"))
@@ -231,15 +232,25 @@ class PipelineTest(unittest.TestCase):
                     "impact": "medium",
                     "dependencies": [{"id": "K01", "min_state": "DONE"}],
                     "notes": "fixture",
-                    "verification": {
-                        "mode": "command",
-                        "test_id": "K02-cmd",
-                        "criteria": ["always ok"],
-                        "command": "true",
-                        "expected_exit": 0,
-                        "requires_task": None,
-                        "timeout_seconds": 20,
-                    },
+                    "verification": (
+                        {
+                            "mode": "manual",
+                            "test_id": "K02-cmd",
+                            "criteria": ["auto check"],
+                            "requires_task": None,
+                            "timeout_seconds": 20,
+                        }
+                        if k02_manual
+                        else {
+                            "mode": "command",
+                            "test_id": "K02-cmd",
+                            "criteria": ["always ok"],
+                            "command": "true",
+                            "expected_exit": 0,
+                            "requires_task": None,
+                            "timeout_seconds": 20,
+                        }
+                    ),
                 },
             ],
         }
@@ -500,6 +511,96 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(data["direction"]["action"], "DISPATCH_NEXT")
         self.assertIsNone(data["next_task_started"])
         self.assertFalse((self.tmp / "AllTrans-Next-k02").exists())
+
+    def _write_continuous_handler(self, name="continuous_handler.py", manual=False):
+        script = self.tmp / name
+        counter = self.tmp / (name + ".count")
+        script.write_text(textwrap.dedent("""
+            import json, os, sys
+            from pathlib import Path
+            root = Path(os.environ["PIPELINE_WORKTREE"])
+            action = os.environ.get("PIPELINE_ACTION", "")
+            task = os.environ.get("PIPELINE_TASK", "")
+            trigger = json.loads(sys.stdin.read() or "{}")
+            counter = Path(sys.argv[1])
+            n = int(counter.read_text()) if counter.exists() else 0
+            counter.write_text(str(n + 1))
+            ev = os.environ.get("PIPELINE_EVIDENCE_FILE")
+            manual = sys.argv[2] == "manual"
+            if action == "SUBMIT_TEST":
+                (root / "src" / "impl.txt").write_text("attempt %d\\n" % (n + 1))
+            elif action == "RUN_TEST_MANUAL" and ev:
+                Path(ev).write_text(json.dumps({
+                    "task_id": task,
+                    "test_id": "K02-cmd",
+                    "result": "pass",
+                    "tested_at": "2026-12-23T18:00:00Z",
+                    "tester": "continuous-handler",
+                    "checks": [{"criterion": "auto check", "expected": "ok", "observed": "ok via continuous handler", "passed": True}],
+                    "artifacts": [],
+                }))
+        """).lstrip(), encoding="utf-8")
+        cmd = "%s %s %s %s" % (sys.executable, script, counter, "manual" if manual else "command")
+        return cmd, counter
+
+    def test_continuous_until_complete_auto_starts_next_task(self):
+        fx = self.make_fixture(["success"], max_attempts=3)
+        handler_cmd, counter = self._write_continuous_handler()
+        code, data, raw = self.pipe(fx, "continuous", "--handler-command", handler_cmd, "--max-cycles", "20")
+        self.assertEqual(code, 0, raw)
+        self.assertTrue(data["ok"], raw)
+        self.assertEqual(data["status"], "complete")
+        self.assertEqual(data["gate"]["action"], "COMPLETE")
+        self.assertEqual(data["final_trigger"]["type"], "complete")
+        self.assertEqual(counter.read_text(), "1")
+        # auto-started K02, handler implemented, G02 merged, base complete and clean
+        self.assertTrue((fx["base"] / "src" / "impl.txt").is_file())
+        self.assertEqual((fx["base"] / "src" / "impl.txt").read_text(), "attempt 1\n")
+        board = json.loads((fx["base"] / "governance" / "board.json").read_text(encoding="utf-8"))
+        self.assertEqual([t["state"] for t in board["tasks"] if t["id"] == "K02"][0], "DONE")
+        check = run([sys.executable, str(KANBAN_SCRIPT), "--root", str(fx["base"]), "check"], fx["base"], check=False)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        types = [t["type"] for t in data["triggers"]]
+        self.assertIn("next", types)
+        self.assertIn("complete", types)
+        self.assertTrue(any(t.get("action_executed") == "merge_auto_start" or t.get("action_executed") == "merge" for t in data["triggers"]))
+
+    def test_continuous_error_rectifies_and_resubmits_until_success(self):
+        fx = self.make_fixture(["failure", "success"], max_attempts=3)
+        handler_cmd, counter = self._write_continuous_handler(name="rectify_handler.py")
+        code, data, raw = self.pipe(fx, "continuous", "--handler-command", handler_cmd, "--max-cycles", "30")
+        self.assertEqual(code, 0, raw)
+        self.assertEqual(data["status"], "complete")
+        self.assertEqual(data["gate"]["action"], "COMPLETE")
+        self.assertEqual(counter.read_text(), "2")
+        self.assertEqual((fx["base"] / "src" / "impl.txt").read_text(), "attempt 2\n")
+        self.assertGreaterEqual(int(data["state"].get("attempt", 0)), 2)
+        types = [t["type"] for t in data["triggers"]]
+        self.assertIn("rectify", types)
+        self.assertEqual(types[-1], "complete")
+        check = run([sys.executable, str(KANBAN_SCRIPT), "--root", str(fx["base"]), "check"], fx["base"], check=False)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_continuous_manual_evidence_handler_completes(self):
+        fx = self.make_fixture(["success"], max_attempts=3, k02_manual=True)
+        handler_cmd, counter = self._write_continuous_handler(name="manual_handler.py", manual=True)
+        code, data, raw = self.pipe(fx, "continuous", "--handler-command", handler_cmd, "--max-cycles", "20")
+        self.assertEqual(code, 0, raw)
+        self.assertEqual(data["status"], "complete")
+        self.assertEqual(counter.read_text(), "2")  # SUBMIT_TEST + RUN_TEST_MANUAL
+        ev = list((fx["base"] / "governance" / "evidence").glob("K02-*.json"))
+        self.assertTrue(ev, "manual evidence should be committed/merged")
+        board = json.loads((fx["base"] / "governance" / "board.json").read_text(encoding="utf-8"))
+        self.assertEqual([t["state"] for t in board["tasks"] if t["id"] == "K02"][0], "DONE")
+
+    def test_continuous_blocks_without_handler(self):
+        fx = self.make_fixture(["success"], max_attempts=3)
+        code, data, raw = self.pipe(fx, "continuous", "--max-cycles", "5")
+        self.assertEqual(code, 1, raw)
+        self.assertEqual(data["status"], "blocked")
+        self.assertEqual(data["final_trigger"]["type"], "blocked")
+        self.assertEqual(data["gate"]["action"], "SUBMIT_TEST")
+        self.assertEqual(data["gate"]["task_id"], "K02")
 
     def test_submit_requires_clean_snapshot(self):
         fx = self.make_fixture(["success"])
