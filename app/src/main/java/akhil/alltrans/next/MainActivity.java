@@ -25,16 +25,9 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.RatingBar;
+import android.widget.Toast;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.gson.Gson;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 import androidx.appcompat.widget.Toolbar;
 
@@ -49,18 +42,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.multidex.MultiDex;
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
 
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
     //public static String TAG = "alltrans";
-    private static String uniqueID = null;
 
     private Toolbar toolbar;
     private BottomNavigationView bottomNavigationView;
@@ -209,55 +194,15 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                     CharSequence text = feedback.getText();
                     if (ratingBar.getRating() >= 4 && text != null
                             && text.toString().trim().length() > 0) {
-                        sendFeedback(text.toString());
+                        // Legacy feedback used a hardcoded GitHub gist endpoint and a UUID.
+                        // Public hardening removes that network path; feedback stays local.
+                        Toast.makeText(this, R.string.feedback_local_only, Toast.LENGTH_LONG).show();
                     }
                 })
                 .setNegativeButton(R.string.feedback_positiveButtonText, null)
                 .setNeutralButton(R.string.feedback_negativeButtonText, (dialog, which) ->
                         prefs.edit().putBoolean("rating_never", true).apply())
                 .show();
-    }
-
-    private void sendFeedback(String feedback) {
-        try {
-            if (uniqueID == null) {
-                SharedPreferences sharedPrefs = sharedPrefUtils.getSharedPreferences(
-                        getApplicationContext(), "PREF_UNIQUE_ID");
-                uniqueID = sharedPrefs.getString("PREF_UNIQUE_ID", null);
-                if (uniqueID == null) {
-                    uniqueID = UUID.randomUUID().toString();
-                    SharedPreferences.Editor editor = sharedPrefs.edit();
-                    editor.putString("PREF_UNIQUE_ID", uniqueID);
-                    editor.apply();
-                }
-            }
-
-            OkHttpClient client = new OkHttpClient().newBuilder().build();
-            MediaType mediaType = MediaType.parse("application/json");
-            Gson gson = new Gson();
-            Map<String, String> map = new HashMap<>();
-            map.put("body", uniqueID + " ---- " + feedback);
-            String resquestBody = gson.toJson(map);
-
-            RequestBody body = RequestBody.create(resquestBody, mediaType);
-            Request request = new Request.Builder()
-                    .url("https://api.github.com/gists/fbe99628496b1d349347d3212c837d8d/comments")
-                    .method("POST", body)
-                    .addHeader("Authorization", "token " + getString(R.string.github_key))
-                    .addHeader("Content-Type", "application/json")
-                    .addHeader("accept", "*/*")
-                    .build();
-            client.newCall(request).enqueue(new Callback() {
-                @Override
-                public void onFailure(@NotNull Call call, @NotNull IOException e) {
-                }
-
-                @Override
-                public void onResponse(@NotNull Call call, @NotNull Response response) {
-                }
-            });
-        } catch (Throwable ignored) {
-        }
     }
 
     @Override

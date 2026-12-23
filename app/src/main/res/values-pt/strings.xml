@@ -18,6 +18,7 @@
 	<string name="feedback_formHint">"Diga-nos onde podemos melhorar"</string>
 	<string name="feedback_formSubmitText">"Enviar"</string>
 	<string name="feedback_formCancelText">"Cancelar"</string>
+	<string name="feedback_local_only">"O feedback não é enviado automaticamente. Abra uma issue na página do GitHub do projeto e não inclua chaves de API ou dados pessoais."</string>
 	<string name="pref_cat_translate_settings">"Traduzir Definições"</string>
 	<string name="pref_cat_troubleshooting_info">"Traduzir definições para corrigir apps que se despenham ou não traduzem"</string>
 	<string name="pref_cat_advanced_settings">"Definições Avançadas"</string>

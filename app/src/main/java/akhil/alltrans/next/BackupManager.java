@@ -250,7 +250,7 @@ class BackupManager {
             }
             String name = fileName.substring(0, fileName.length() - 4);
             if (name.equals(GLOBAL_PREFS) || name.equals(META_PREFS)
-                    || name.equals("PREF_UNIQUE_ID") || name.equals(ownPackage)) {
+                    || name.equals(ownPackage)) {
                 continue;
             }
             SharedPreferences prefs = sharedPrefUtils.getSharedPreferences(context, name);
