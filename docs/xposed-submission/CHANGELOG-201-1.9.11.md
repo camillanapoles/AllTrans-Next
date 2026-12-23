@@ -35,7 +35,7 @@ original AllTrans). Changes below are relative to the previous public release.
 - Works with legacy Xposed frameworks including LSPosed/Vector, EdXposed, VirtualXposed and Taichi.
 - 16 KB page-size compatible native ML Kit libraries on arm64-v8a and x86_64.
 - Release APK: `AllTrans-1.9.11-release.apk`
-  - SHA-256: `4c1bd87951a99db39c59c04330b7da0332fa96468edebe64e9d55f8c4a6f6ba7`
+  - SHA-256: `94283b763525da339d5f4b6dc0b23ca2ea4dafdafc23aca186076e46ed4db8c2`
   - Signer certificate SHA-256: `14:44:FD:25:11:71:B0:81:68:E7:7F:AD:35:F2:E7:58:9E:9B:06:99:47:8E:89:94:76:D8:28:75:8C:03:E5:DF`
 - Only the signed release APK is published in this module repository; source code is not hosted
   here. GPLv3 source: https://github.com/camillanapoles/AllTrans-Next

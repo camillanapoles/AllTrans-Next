@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T23:00:40Z",
+  "updated_at": "2026-12-23T23:08:14Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T23:00:40Z",
-    "last_reason": "K17 alinhar identidade ao owner GitHub camillanapoles (XposedBot exige io.github.<login>) e docs iniciais",
-    "snapshot_tree_sha256": "bf8aadb2e47aea2d3049d252b4f88fed0e8fefb99e99bd9f241eb72d5776ecc6",
+    "last_validated_at": "2026-12-23T23:08:14Z",
+    "last_reason": "K17 docs alinhados io.github.camillanapoles.alltransnext, build 51458991856 hash 94283b76",
+    "snapshot_tree_sha256": "f6d9c32517087bed231a0ed38caf4c01c0b44c61e6cebb5a9e7bae2bbcdbebac",
     "file_count": 303,
     "topological_order": [
       "K01",

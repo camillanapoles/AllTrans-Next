@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "sha256",
   "created_at": "2026-12-23T15:22:42Z",
-  "updated_at": "2026-12-23T23:00:40Z",
+  "updated_at": "2026-12-23T23:08:14Z",
   "files": {
     ".github/workflows/android-build-check.yml": "002cdcbbfb1a9ac4a71b20c2d619ce2ec14d656abab4bdc4dc1b4a428997004c",
     ".github/workflows/build.yml": "3cbf7459970abec7718ec4a7a4dd6c96610d4d4405bf8f1df4375367c382c702",
@@ -273,10 +273,10 @@
     "docs/_config.yml": "0961495ebf0a8974de03983485a268252dfdc440b2798e01a451aacedf3d7d19",
     "docs/favicon.ico": "7906adf03498e1cbd1bcfa3abc11d75fb7e68aa20e250ffaa0c822448aae02d0",
     "docs/index.markdown": "210dbb4f9f151950bfc33da44a3b52d9c267877c0d1763f2d684ce841c9d4187",
-    "docs/release-verification-1.9.11-public.md": "5524d9c1f5997acba87ee6eb205121ea067c2c12cdc198b3b9b0f8bbaa61a196",
-    "docs/xposed-submission/CHANGELOG-201-1.9.11.md": "bafb598d433b8a1ccc5ddfb885b780491983066bb5df96ef046f221ed1863b3d",
+    "docs/release-verification-1.9.11-public.md": "ffc45605523a1cf832d8555a802101b98d375ee368ed61eb5c9ce4648469303e",
+    "docs/xposed-submission/CHANGELOG-201-1.9.11.md": "53d39bdbab433a22ceec9e618a9262cdd62d975a82300aa7148d2963bdcd0be6",
     "docs/xposed-submission/README.md": "e47950a341bebd8123700337c52b2a639345645167814b14403cae7c9c3a0d88",
-    "docs/xposed-submission/SUBMISSION.md": "c3832d3884b0fa4d4e1c72b2af868c3fe92abc9cd300ced64c89ea0df4bc26c0",
+    "docs/xposed-submission/SUBMISSION.md": "e7da6bd9c72489ebd317bb3b66b1e9dcb02e00da0cda59c009bb50e29be812df",
     "docs/xposed-submission/SUMMARY.md": "0b8e42800b04aac579f19e76c68f7b2114a99bb1a89d983a65f62deff484ae18",
     "governance/AGENTS.md": "90a6635e7656a4804c954bd407dc501aba29a8c1a35cf79ea121e06eab79dc88",
     "governance/KANBAN_GOVERNANCE.md": "422338012894f7f4448e10b50d41919c3c0732b45073f8309518f64855525801",
@@ -308,6 +308,6 @@
     "screenshots/Screen3S.png": "8c5d08386ec833c0e9b68d15557291834e246089eaa1515528a171ee2472ff3a",
     "settings.gradle": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
   },
-  "tree_sha256": "bf8aadb2e47aea2d3049d252b4f88fed0e8fefb99e99bd9f241eb72d5776ecc6",
-  "board_sha256": "88c0cdd3f9a25510ecf08fdbc25a02fcf87ee9417f6bf43d1b8662229e33a05a"
+  "tree_sha256": "f6d9c32517087bed231a0ed38caf4c01c0b44c61e6cebb5a9e7bae2bbcdbebac",
+  "board_sha256": "69ec891ce53e59cccfd8196ab6e9a818496479cf63dade3ffc10fc4ed86738ec"
 }
