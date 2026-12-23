@@ -62,8 +62,8 @@ jobs:
             exit 1
           fi
           cat "$RUNNER_TEMP/apksigner.txt"
-          grep -F "Signer #1 certificate DN:" "$RUNNER_TEMP/apksigner.txt"
-          grep -F "Signer #1 certificate SHA-256 digest:" "$RUNNER_TEMP/apksigner.txt"
+          grep -F "certificate DN: CN=cnmfs, OU=AllTrans Next, O=cnmfs, C=BR" "$RUNNER_TEMP/apksigner.txt"
+          grep -F "certificate SHA-256 digest: 1444fd251171b08168e77fad35f2e7589e9b0699478e899476d828758c03e5df" "$RUNNER_TEMP/apksigner.txt"
 
       - name: Upload Release Check APK
         uses: actions/upload-artifact@v6

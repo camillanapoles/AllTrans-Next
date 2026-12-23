@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:39:24Z",
+  "updated_at": "2026-12-23T18:41:53Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:39:24Z",
-    "last_reason": "K20 tornar verificacao de assinatura do build-check explicita e diagnostica",
-    "snapshot_tree_sha256": "43cc0e43de73c70390eaeaa599da7cdeb679d9fede3035db147fa691bb2c35b5",
+    "last_validated_at": "2026-12-23T18:41:53Z",
+    "last_reason": "K20 build-check valida DN e fingerprint SHA-256 da nova assinatura",
+    "snapshot_tree_sha256": "4a96620e6119b9b99c343b1ba74c1a5a619cb0e81b4d256a35cc587f8498d917",
     "file_count": 297,
     "topological_order": [
       "K01",
