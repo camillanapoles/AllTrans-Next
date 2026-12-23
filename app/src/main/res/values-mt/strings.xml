@@ -70,9 +70,6 @@
 	<string name="scroll">"Skrollja Test Twil Tradott"</string>
 	<string name="scroll_summary_off">"Mhux scrolling test tradott jekk ikun twil wisq. It-test jista&apos; jinqered, iżda ma jinterferixxix mal-iscroll/tikklikkja tal-applikazzjoni. Ixgħel biex tiskrollja traduzzjonijiet twal."</string>
 	<string name="scroll_summary_on">"Skrolljar test tradott jekk ikun twil wisq. Dan jista&apos; jinterferixxi mal-iscroll/tikklikkja tal-applikazzjoni. Itfi biex tiddiżattiva dan l-iscrolling."</string>
-	<string name="analytics">"Ibgħat Data anonima dwar il-Kraxx u l-Użu"</string>
-	<string name="analytics_summary_off">"Ma tibgħatx data anonima dwar il-ħabta u l-Użu. Il-bgħit ta&apos; data anonima tal-kraxx jgħin lill-iżviluppatur jagħmel l-applikazzjoni aħjar."</string>
-	<string name="analytics_summary_on">"Bgħit ta&apos; data anonima dwar il-ħabta u l-użu. L-ebda informazzjoni personali ma tiġi trażmessa. Id-data anonima tal-ħabta tgħin lill-iżviluppatur jagħmel l-applikazzjoni aħjar"</string>
 	<string name="debug">"Avvanzat: Ixgħel il-Modalità Debug."</string>
 	<string name="debug_summary_off">"Il-modalità Debug mitfija. Ma tiktebx data tal-iddukkjat għal logcat. Ixgħel dan qabel ma tibgħat rapporti ta&apos; żball"</string>
 	<string name="debug_summary_on">"Il-modalità Debug mixgħula. Kitba ta &apos;zkuk għal logcat. Dan inaqqas il-prestazzjoni - itfi jekk mhux meħtieġ."</string>

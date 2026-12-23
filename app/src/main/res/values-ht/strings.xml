@@ -70,9 +70,6 @@
 	<string name="scroll">"Scroll long tradui teks"</string>
 	<string name="scroll_summary_off">"Pa defile tradui teks si li two lontan. Teks ka tronkonik, men yo pa pral entefere ak defile app a/klike. Vire sou nan woulo liv tradiksyon lontan."</string>
 	<string name="scroll_summary_on">"Defile tradui teks si li two lontan. Sa a ka entefere ak defile app a/klike sou. Femen nan enfim sa a defile."</string>
-	<string name="analytics">"Voye anonim aksidan ak done li"</string>
-	<string name="analytics_summary_off">"Pa voye aksidan anonim ak done li &apos;. Voye anonim aksidan done ede pwomote a fe app a pi byen."</string>
-	<string name="analytics_summary_on">"Voye aksidan anonim ak done li &apos;. Pa gen enfomasyon pesonel transmet. Anonim aksidan done ede pwomote a fe app a pi byen"</string>
 	<string name="debug">"Avanse: vire sou Dbug mode."</string>
 	<string name="debug_summary_off">"Dbug mod se koupe. Pa ekri done dbug logcat. Vire sa a sou anvan ou voye rapo ere"</string>
 	<string name="debug_summary_on">"Dbug mod se sou. Ekri moso bwa yo logcat. Sa a diminye pefomans-femen si pa nesese."</string>

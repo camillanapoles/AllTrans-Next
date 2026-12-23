@@ -70,9 +70,6 @@
 	<string name="scroll">"Nivîsa Wergerandî ya Dirêj Bişkojke"</string>
 	<string name="scroll_summary_off">"Heke pir dirêj be nivîsa wergerandî nanivîse. Nivîs dibe ku were jêbirin, lê wê dest wernede tomarkirin/tikandina vê appê. Wergerên dirêj veke."</string>
 	<string name="scroll_summary_on">"Heke pir dirêj be, nivîsa wergerandî digerîne. Ev dikare bibe mudaxaleya tomarkirin/tikandina vê appê. Ji bo neçalakkirina vê tomarkirinê veke."</string>
-	<string name="analytics">"Daneyên Qeza û Bikaranînê yên Anonymous bişînin"</string>
-	<string name="analytics_summary_off">"Ne şandina daneyên qeza û bikaranîna anonîm. Şandina daneyên qezayê yên anonîm, alîkariya pêşvebiran dike ku pêveber baştir bibe."</string>
-	<string name="analytics_summary_on">"Daneyên qezayê û bikaranînê yên bênav dişînin. Agahiyên şexsî nehate veguheztin. Daneyên qezayê anonymous alîkariya pêşvebiran dike ku pêveber baştir bibe"</string>
 	<string name="debug">"Pêşketî: Moda Debug veke."</string>
 	<string name="debug_summary_off">"Moda neqandina neqşkirî ye. Ji bo logcat daneyên debug nayê nivîsandin. Berî şandina raporên çewtiyê vê veke"</string>
 	<string name="debug_summary_on">"Moda debug tê de ye. Ji bo logcatê tênivîsandin. Ev performansê kêm dike - heke ne hewce be veke."</string>

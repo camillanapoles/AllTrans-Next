@@ -70,9 +70,6 @@
 	<string name="scroll">"Mag-scroll Long isinalin na teksto"</string>
 	<string name="scroll_summary_off">"Hindi scroll isinalin na teksto kung ito ay masyadong mahaba. Ang teksto ay maaaring pinutol, ngunit hindi makagambala sa mga scroll ng app/pag-click. Turn sa scroll Long pagsasalin."</string>
 	<string name="scroll_summary_on">"Sa scroll isinalin text kung ito ay masyadong mahaba. Ito ay maaaring makagambala sa ang mga scroll ng app/pag-click. Magpatay ng hindi paganahin ang scroll na ito."</string>
-	<string name="analytics">"Magpadala ng Anonymous crash at paggamit ng data"</string>
-	<string name="analytics_summary_off">"Hindi nagpapadala ng Anonymous crash at paggamit ng data. Pagpapadala ng Anonymous crash data ay tumutulong sa developer gumawa ng mas mahusay na app."</string>
-	<string name="analytics_summary_on">"Nagpapadala ng Anonymous crash at paggamit ng data. Walang personal na impormasyon ang ipinadala. Anonymous crash data ay tumutulong sa developer gumawa ng mas mahusay na app"</string>
 	<string name="debug">"Nauna: I-on ang Debug mode."</string>
 	<string name="debug_summary_off">"Debug mode ay off. Hindi nagsusulat ng Debug data sa logcat. I-on ito bago magpadala ng mga ulat error"</string>
 	<string name="debug_summary_on">"Debug mode ay sa. Pagsulat ng mga log sa logcat. Ito nababawasan ng pagganap-i-off kung hindi kailangan."</string>

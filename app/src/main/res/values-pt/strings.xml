@@ -93,9 +93,6 @@
 	<string name="scroll">"Rolar texto traduzido longo"</string>
 	<string name="scroll_summary_off">"Não deslocar texto traduzido se for muito longo. O texto pode ser truncado, mas não interferirá com o scrolling/click da aplicação. Ligue para rolar longas traduções."</string>
 	<string name="scroll_summary_on">"Desloque o texto traduzido se for muito longo. Isto pode interferir com o scrolling/click da aplicação. Desligue para desativar este deslocamento."</string>
-	<string name="analytics">"Enviar dados de crash e uso anónimos"</string>
-	<string name="analytics_summary_off">"Não enviar dados anónimos de acidente e utilização. O envio de dados anónimos de falhas ajuda o desenvolvedor a melhorar a aplicação."</string>
-	<string name="analytics_summary_on">"A enviar dados anónimos de acidente e utilização. Nenhuma informação pessoal é transmitida. Dados anónimos de crash ajudam o desenvolvedor a melhorar a app"</string>
 	<string name="debug">"Avançado : Ligue o modo Debug."</string>
 	<string name="debug_summary_off">"O modo Debug está desligado. Não escrever dados de depuração para registar. Ligue isto antes de enviar relatórios de erro"</string>
 	<string name="debug_summary_on">"O modo Debug está ligado. Escrever registos para registar. Isto diminui o desempenho - desligue se não for necessário."</string>

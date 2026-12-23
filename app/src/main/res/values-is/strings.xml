@@ -70,9 +70,6 @@
 	<string name="scroll">"Fletta löngum þýddum texta"</string>
 	<string name="scroll_summary_off">"Ekki fletta þýddum texta ef hann er of langur. Texti getur verið stytt en mun ekki trufla skrif/smelli forritsins. Kveikja á til að fletta löngum þýðingum."</string>
 	<string name="scroll_summary_on">"Flettir þýddur texti ef hann er of langur. Þetta getur truflað skrunað/smelli forritsins. Slökkva á til að gera þessa skrunað óvirka."</string>
-	<string name="analytics">"Senda nafnlaus hrun og notkunargögn"</string>
-	<string name="analytics_summary_off">"Ekki að senda nafnlaust hrun og notkunargögn. Að senda nafnlaus hrun gögn hjálpar verktaki að gera App betra."</string>
-	<string name="analytics_summary_on">"Að senda nafnlaust hrun og notkunargögn. Engar persónulegar upplýsingar eru sendar. Nafnlaus hrun gögn hjálpa verktaki að gera App betri"</string>
 	<string name="debug">"Ítarlegt: kveikja á kembiham."</string>
 	<string name="debug_summary_off">"Kembihamur er slökkt. Ekki er verið að skrifa kembigögn í logcat. Kveiktu á þessu áður en villuskýrslur eru sendar"</string>
 	<string name="debug_summary_on">"Kembihamur er á. Ritun logs að logcat. Þetta minnkar afköst-slökkva ef ekki þörf."</string>

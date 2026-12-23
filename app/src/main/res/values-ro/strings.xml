@@ -70,9 +70,6 @@
 	<string name="scroll">"Defilare text tradus lung"</string>
 	<string name="scroll_summary_off">"Nu defilați textul tradus dacă este prea lung. Textul poate fi trunchiat, dar nu va interfera cu defilarea/clicul aplicației. Activați pentru a defila traduceri lungi."</string>
 	<string name="scroll_summary_on">"Defilarea textului tradus dacă este prea lung. Acest lucru poate interfera cu defilarea/clicul aplicației. Dezactivați pentru a dezactiva această defilare."</string>
-	<string name="analytics">"Trimitere date de cădere și utilizare anonime"</string>
-	<string name="analytics_summary_off">"Nu se trimit date de cădere anonime și de utilizare. Trimiterea datelor anonime privind avariile ajută dezvoltatorul să facă aplicația mai bună."</string>
-	<string name="analytics_summary_on">"Trimiterea datelor anonime de cădere și utilizare. Nu se transmit informații personale. Datele anonime privind avariile ajută dezvoltatorul să facă aplicația mai bună"</string>
 	<string name="debug">"Complex : Activați Modul depanare."</string>
 	<string name="debug_summary_off">"Modul depanare este dezactivat. Nu se scrie date de depanare în logcat. Activați această activitate înainte de a trimite rapoarte de eroare"</string>
 	<string name="debug_summary_on">"Modul depanare este activat. Scrierea jurnalelor pentru logcat. Acest lucru scade performanța - dezactivați dacă nu este necesar."</string>

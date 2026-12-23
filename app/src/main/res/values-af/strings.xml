@@ -70,9 +70,6 @@
 	<string name="scroll">"Rol lank vertaalde teks"</string>
 	<string name="scroll_summary_off">"Moenie die vertaalde teks Blaai as dit te lank is nie. Teks kan dalk afgesny wees, maar sal nie inmeng met die program se Blaai/klik nie. Skakel aan om lang vertalings te rol."</string>
 	<string name="scroll_summary_on">"Blaai vertaal teks as dit te lank is. Dit kan inmeng met die program se rol/klik. Skakel af om hierdie Blaai te versper."</string>
-	<string name="analytics">"Stuur anonieme crash en gebruikdata"</string>
-	<string name="analytics_summary_off">"Nie anonieme crash en gebruikdata gestuur nie. Stuur van anonieme omvaldata help dat die ontwikkelaar die program beter maak."</string>
-	<string name="analytics_summary_on">"Stuur tans anonieme crash-en gebruiksdata. Geen persoonlike inligting word oorgedra nie. Anonieme omvaldata help die ontwikkelaar die program beter maak"</string>
 	<string name="debug">"Gevorderd: skakel ontfout-modus aan."</string>
 	<string name="debug_summary_off">"Ontfout-modus is af. Moenie ontfout-data na logcat skryf nie. Skakel hierdie aan voordat foutverslae gestuur word"</string>
 	<string name="debug_summary_on">"Ontfout-modus is aan. Skryf logs om logkat. Dit verminder prestasie-skakel af indien nie nodig nie."</string>

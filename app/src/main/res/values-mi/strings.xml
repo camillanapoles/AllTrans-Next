@@ -70,9 +70,6 @@
 	<string name="scroll">"Panuku i Ngā Kuputuhi i Whakamāoritia"</string>
 	<string name="scroll_summary_off">"Kāore i te panuku ngā kupu i whakamāoritia mēnā he roa rawa. Ka popore pea te kupu, engari kāore e auwaha ki te panuku o te taupānga/pāwhiri. Whakakā hei panuku tuhinga roa."</string>
 	<string name="scroll_summary_on">"Ngā kuputuhi i whakamāoritia panuku mēnā he roa rawa. Ka auwaha pea tēnei ki te panuku o te taupānga/pāwhiri. Whakaweto hei mono i tēnei panuku."</string>
-	<string name="analytics">"Tuku i te Puna Ingoamuna me te Whakamahi Raraunga"</string>
-	<string name="analytics_summary_off">"Kāore i te tuku i te puna ingoamuna me te Whakamahi raraunga. Mā te tuku i te raraunga hinga o te ingoamuna ka āwhina te taupānga kia pai ake te mahi."</string>
-	<string name="analytics_summary_on">"Kei te tuku i te puna ingoamuna me te whakamahi raraunga. Kāore he mōhiohio whaiaro e tarea ana. I hinga te raraunga o te ingoamuna i te kaiwhakawhanake kia pai ake te taupānga"</string>
 	<string name="debug">"Arā atu anō: Whakakāngia te Aratau Patuiro."</string>
 	<string name="debug_summary_off">"Kua weto te aratau patuiro. Kāore i te tuhi i ngā raraunga patuiro hei logcat. Whakakāngia tēnei i mua i te tuku pūrongo hapa"</string>
 	<string name="debug_summary_on">"Kei te kā te aratau patuiro. Tuhi rangitaki ki te logcat. Mā tēnei e whakaiti i te mahinga, whakawetohia mēnā kāore i te hiahiatia."</string>

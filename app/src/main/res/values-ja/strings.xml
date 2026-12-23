@@ -70,9 +70,6 @@
 	<string name="scroll">"長い翻訳済みテキストをスクロールする"</string>
 	<string name="scroll_summary_off">"翻訳済みのテキストが長すぎる場合はスクロールしません。テキストは切り捨てられる可能性がありますが、アプリのスクロール/クリックの妨げになることはありません。長い翻訳をスクロールするには、オンにします。"</string>
 	<string name="scroll_summary_on">"翻訳済みのテキストを長すぎる場合にスクロールします。これは、アプリのスクロール/クリックに干渉する可能性があります。このスクロールを無効にするには、オフにします。"</string>
-	<string name="analytics">"匿名のクラッシュと使用状況データの送信"</string>
-	<string name="analytics_summary_off">"匿名クラッシュと使用状況データを送信しません。匿名のクラッシュ データを送信すると、開発者はアプリをより良くすることができます。"</string>
-	<string name="analytics_summary_on">"匿名のクラッシュと使用状況データを送信しています。個人情報は送信されません。匿名のクラッシュ データは、開発者がアプリをより良くするのに役立ちます"</string>
 	<string name="debug">"詳細 : デバッグモードをオンにします。"</string>
 	<string name="debug_summary_off">"デバッグ モードがオフです。デバッグ データを logcat に書き込まない。エラーレポートを送信する前にこれを有効にする"</string>
 	<string name="debug_summary_on">"デバッグ モードがオンになっています。ログをログに書き込む。これにより、パフォーマンスが低下します - 必要でない場合はオフにします。"</string>

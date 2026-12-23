@@ -70,9 +70,6 @@
 	<string name="scroll">"Desplaça el text traduït a llarg"</string>
 	<string name="scroll_summary_off">"No es desplaça el text traduït si és massa llarg. El text pot ser truncat, però no interferirà amb el desplaçament/clic de l&apos;aplicació. Activeu aquesta opció per desplaçar les traduccions llargues."</string>
 	<string name="scroll_summary_on">"Desplaçant el text traduït si és massa llarg. Això pot interferir amb el desplaçament/clic de l&apos;aplicació. Desactiveu aquesta opció per inhabilitar aquest desplaçament."</string>
-	<string name="analytics">"Enviar dades d&apos;ús i bloquejos anònims"</string>
-	<string name="analytics_summary_off">"No enviar dades d&apos;ús i bloquejos anònims. L&apos;enviament de dades de bloquejos anònims ajuda al desenvolupador a fer que l&apos;aplicació sigui millor."</string>
-	<string name="analytics_summary_on">"Enviament de dades d&apos;ús i bloquejos anònims. No es transmet cap informació personal. Les dades de xoc anònimes ajuden el desenvolupador a fer que l&apos;aplicació sigui millor"</string>
 	<string name="debug">"Avançat: activeu el mode de depuració."</string>
 	<string name="debug_summary_off">"El mode de depuració està desactivat. No escriure dades de depuració a logcat. Activa-ho abans d&apos;enviar informes d&apos;error"</string>
 	<string name="debug_summary_on">"El mode de depuració està en. Escriure els registres a logcat. Això disminueix el rendiment si no és necessari."</string>

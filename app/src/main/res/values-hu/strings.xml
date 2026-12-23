@@ -70,9 +70,6 @@
 	<string name="scroll">"Hosszú lefordított szöveg görgetése"</string>
 	<string name="scroll_summary_off">"Nem görgetés lefordított szöveget, ha túl hosszú. Előfordulhat, hogy a szöveg csonkolva van, de nem zavarja az alkalmazás görgetését/kattintását. Kapcsolja be a hosszú fordítások görgetéséhez."</string>
 	<string name="scroll_summary_on">"Ha túl hosszú, a lefordított szöveg görgetése. Ez zavarhatja az alkalmazás görgetését/kattintását. Kapcsolja ki a görgetés letiltásához."</string>
-	<string name="analytics">"Névtelen összeomlási és használati adatok küldése"</string>
-	<string name="analytics_summary_off">"Nem küld névtelen összeomlási és használati adatokat. A névtelen összeomlási adatok küldése segít a fejlesztőnek az alkalmazás jobbá tévá."</string>
-	<string name="analytics_summary_on">"Névtelen összeomlási és használati adatok küldése. A rendszer nem küld személyes adatokat. A névtelen összeomlási adatok segítenek a fejlesztőnek az alkalmazás jobbá tévá"</string>
 	<string name="debug">"Speciális : Kapcsolja be a Debug módot."</string>
 	<string name="debug_summary_off">"A hibakeresési mód ki van kapcsolva. Nem ír hibakeresési adatokat a logcat számára. Kapcsolja be ezt a hibajelentések küldése előtt"</string>
 	<string name="debug_summary_on">"A hibakeresési mód be van kapcsolva. Naplók írása a logcat ba. Ez csökkenti a teljesítményt - kapcsolja ki, ha nem szükséges."</string>

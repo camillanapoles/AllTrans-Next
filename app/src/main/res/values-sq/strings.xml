@@ -70,9 +70,6 @@
 	<string name="scroll">"Rrotullo tekstin e përkthyer gjatë"</string>
 	<string name="scroll_summary_off">"Nëse është shumë i gjatë, nuk bën rrotullimin e tekstit të përkthyer. Teksti mund të jetë i bllokuar, por nuk do të ndërhyjë në rrotullimin/klikimin e app. Ndizni për të rrotulluar përkthime të gjata."</string>
 	<string name="scroll_summary_on">"Nëse është tepër i gjatë, bëj rrotullimin e tekstit të përkthyer. Kjo mund të ndërhyjë në rrotullimin/klikimin e app. Fike për të çaktivizuar këtë rrotullim."</string>
-	<string name="analytics">"Dërgo të dhëna anonime të përplasjes dhe përdorimit"</string>
-	<string name="analytics_summary_off">"Duke mos dërguar të dhëna anonime të përplasjes dhe përdorimit. Dërgimin e të dhënave anonime crash ndihmon zhvilluesin për ta bërë më të mirë këtë app."</string>
-	<string name="analytics_summary_on">"Duke dërguar të dhëna anonime të përplasjes dhe përdorimit. Asnjë informacion personal nuk transmetohet. Të dhënat e përplasjes anonime ndihmojnë zhvilluesin të bëjë më të mirë app"</string>
 	<string name="debug">"I avancuar : Ndiz modalitetin Debug."</string>
 	<string name="debug_summary_off">"Debug mode është jashtë. Nuk shkruaj të dhënat e debug tek logcat. Ndize këtë përpara se të dërgosh raportet e gabimeve"</string>
 	<string name="debug_summary_on">"Moda e debugit është në linjë. Duke shkruar trungje tek logcat. Kjo zvogëlon performancën - fikeni nëse nuk është e nevojshme."</string>

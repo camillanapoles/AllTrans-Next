@@ -70,9 +70,6 @@
 	<string name="scroll">"Przewijanie długiego przetłumaczonego tekstu"</string>
 	<string name="scroll_summary_off">"Nie przewijanie przetłumaczonego tekstu, jeśli jest zbyt długi. Tekst może zostać obcięty, ale nie będzie kolidował z przewijaniem/klikaniem aplikacji. Włącz, aby przewijać długie tłumaczenia."</string>
 	<string name="scroll_summary_on">"Przewijanie przetłumaczonego tekstu, jeśli jest zbyt długi. Może to kolidować z przewijaniem/klikaniem aplikacji. Wyłącz, aby wyłączyć to przewijanie."</string>
-	<string name="analytics">"Wyślij anonimowe dane awarii i użycia"</string>
-	<string name="analytics_summary_off">"Nie wysyłanie anonimowych awarii i dane użycia. Wysyłanie anonimowych danych o awariach pomaga deweloperowi ulewelować aplikację."</string>
-	<string name="analytics_summary_on">"Wysyłanie anonimowych danych o awariach i użytkowaniu. Nie są przekazywane żadne dane osobowe. Anonimowe dane o awariach pomagają deweloperowi ulepszać aplikację"</string>
 	<string name="debug">"Zaawansowane: Włącz tryb debugowania."</string>
 	<string name="debug_summary_off">"Tryb debugowania jest wyłączony. Nie zapisuje danych debugowania do logcat. Włącz tę funkcję przed wysłaniem raportów o błędach"</string>
 	<string name="debug_summary_on">"Tryb debugowania jest włączony. Pisanie dzienników do logcat. Zmniejsza to wydajność - wyłącz, jeśli nie jest to konieczne."</string>

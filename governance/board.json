@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:33:40Z",
+  "updated_at": "2026-12-23T18:36:00Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:33:40Z",
-    "last_reason": "K20 corrigir string debug ausente detectada pelo build-check",
-    "snapshot_tree_sha256": "59f0e9bb331fb48dd65da93c02803809e6f59d2c1f382d7f4be694bc4fae3d93",
+    "last_validated_at": "2026-12-23T18:36:00Z",
+    "last_reason": "K20 remover traducoes orfas de analytics apontadas pelo lint do build-check",
+    "snapshot_tree_sha256": "3980c4b22985484a09201e0b0a533ae23fa6d4819e1c191e260a3cf3578227c9",
     "file_count": 297,
     "topological_order": [
       "K01",

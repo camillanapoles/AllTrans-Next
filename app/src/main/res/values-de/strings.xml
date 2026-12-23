@@ -70,9 +70,6 @@
 	<string name="scroll">"Scrollen Lang übersetzter Text"</string>
 	<string name="scroll_summary_off">"Nicht scrollen übersetzten Text, wenn es zu lang ist. Text kann abgeschnitten werden, stört jedoch nicht das Scrollen/Klicken der App. Schalten Sie ein, um lange Übersetzungen zu scrollen."</string>
 	<string name="scroll_summary_on">"Scrollen von übersetztem Text, wenn er zu lang ist. Dies kann das Scrollen/Klicken der App beeinträchtigen. Deaktivieren Sie diese Option, um diesen Bildlauf zu deaktivieren."</string>
-	<string name="analytics">"Anonyme Absturz- und Nutzungsdaten senden"</string>
-	<string name="analytics_summary_off">"Es werden keine anonymen Absturz- und Nutzungsdaten gesendet. Das Senden anonymer Absturzdaten hilft dem Entwickler, die App besser zu machen."</string>
-	<string name="analytics_summary_on">"Senden anonymer Absturz- und Nutzungsdaten. Es werden keine personenbezogenen Daten übermittelt. Anonyme Absturzdaten helfen dem Entwickler, die App besser zu machen"</string>
 	<string name="debug">"Erweitert : Aktivieren Sie den Debug-Modus."</string>
 	<string name="debug_summary_off">"Der Debugmodus ist deaktiviert. Nicht schreiben Debugdaten in logcat. Aktivieren Sie diese Einschalt- und -nach-Fehlerberichte"</string>
 	<string name="debug_summary_on">"Der Debugmodus ist aktiviert. Schreiben von Protokollen in logcat. Dies verringert die Leistung - schalten Sie aus, wenn nicht benötigt."</string>

@@ -70,9 +70,6 @@
 	<string name="scroll">"Biringiza matini kwa muda mrefu kutafsiriwa"</string>
 	<string name="scroll_summary_off">"Haikuvingiriza matini kutafsiriwa kama ni refu sana. Nakala inaweza kuwa na katwa, lakini si kuingilia kati na kubonyeza na programu. Washa ili kuvingiriza tafsiri ndefu."</string>
 	<string name="scroll_summary_on">"Kuvingiriza matini yakitafsiriwa kama ni refu sana. Hii inaweza kuingilia kati na kubonyeza kwa programu. Zima ili kulemaza kupiga picha."</string>
-	<string name="analytics">"Tuma ajali na data ya matumizi isiyojulikana"</string>
-	<string name="analytics_summary_off">"Si kutuma ajali isiyojulikana na data matumizi. Kutuma data ya ajali isiyojulikana husaidia mtengenezaji kufanya programu kuwa bora."</string>
-	<string name="analytics_summary_on">"Kutuma ajali na data ya matumizi isiyojulikana. Hakuna taarifa za kibinafsi ambazo ni zinaa. Data ya ajali isiyojulikana husaidia mtengenezaji kufanya programu vizuri"</string>
 	<string name="debug">"Ya juu: washa hali ya kufuta."</string>
 	<string name="debug_summary_off">"Hali ya Rekebisha imezimwa. Sio kuandika data ya kufuta kwenye logcat. Washa hii kabla ya kutuma taarifa za kosa"</string>
 	<string name="debug_summary_on">"Hali ya Rekebisha imewashwa. Kuandika magogo ya logcat. Hii inapunguza utendaji-kuzima kama inahitajika."</string>

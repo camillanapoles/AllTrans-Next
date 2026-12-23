@@ -70,9 +70,6 @@
 	<string name="scroll">"Drsenje dolgo prevedeno besedilo"</string>
 	<string name="scroll_summary_off">"Ne pomikati prevedenega besedila, če je predolgo. Besedilo je morda odrezano, vendar ne bo vplivalo na drsenje/klikanje aplikacije. Vklopite, če želite premakniti dolge prevode."</string>
 	<string name="scroll_summary_on">"Pomikanjem prevedenega besedila, če je predolgo. To lahko vpliva na drsenje/klikanje aplikacije. Izklopite, da onemogočite to drsenje."</string>
-	<string name="analytics">"Pošlji anonimne podatke o zrušitvi in uporabi"</string>
-	<string name="analytics_summary_off">"Ne pošiljaš anonimnih podatkov o zrušitvi in uporabi. Pošiljanje anonimnih podatkov o zrušitvi pomaga razvijalcu izboljšati aplikacijo."</string>
-	<string name="analytics_summary_on">"Pošiljanje anonimnih podatkov o zrušitvi in uporabi. Osebni podatki se ne prenašajo. Anonimni podatki o zrušitvah pomagajo razvijalcu izboljšati aplikacijo"</string>
 	<string name="debug">"Napredno: vklopite način odpravljanja napak."</string>
 	<string name="debug_summary_off">"Način odpravljanja napak je izklopljen. Ne pisati debug podatkov logcat. Vklopite to, preden pošljete poročila o napakah"</string>
 	<string name="debug_summary_on">"Način odpravljanja napak je na voljo. Pisanje dnevnikov za logcat. To zmanjša učinkovitost-izklopi, če ni potrebno."</string>
