@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:06:36Z",
+  "updated_at": "2026-12-23T18:31:42Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:06:29Z",
-    "last_reason": "K18 hardening publico: allowBackup off, remover segredos/feedback legado, docs privacidade e release so APK release",
-    "snapshot_tree_sha256": "fc402a20c7ded94a4ae9d39ad186b14f58a4d94ee7aef8f0b6ea85c66274a522",
-    "file_count": 296,
+    "last_validated_at": "2026-12-23T18:31:42Z",
+    "last_reason": "K20 nova identidade publica io.github.cnmfs.alltransnext, nova keystore fora do repo e workflow build-check",
+    "snapshot_tree_sha256": "5ed9a5d69bbdc4f8a0ae5c2e9726d4ba4fb6cf1d0d05a921b585b4d955398a43",
+    "file_count": 297,
     "topological_order": [
       "K01",
       "K02",
@@ -484,7 +484,7 @@
     {
       "id": "K20",
       "title": "Definir identidade publica: novo app ID + keystore + authorities OU consentimento/merge upstream",
-      "state": "TO DO",
+      "state": "DOING",
       "impact": "high",
       "dependencies": [
         {

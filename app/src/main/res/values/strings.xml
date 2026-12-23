@@ -480,7 +480,7 @@
     <string name="doctor_check_version_ok">"AllTrans Next v%1$s (code %2$d) • targetSdk %3$d • Xposed metadata present"</string>
     <string name="doctor_check_version_bad">"Xposed module metadata is missing from the installed APK."</string>
     <string name="doctor_fix_version_bad">"Reinstall the release APK and enable the module again in LSPosed/Vector."</string>
-    <string name="doctor_termux_version_check">"su -c &apos;pm dump akhil.alltrans.next | grep -E \"versionName|versionCode|targetSdk\"&apos;"</string>
+    <string name="doctor_termux_version_check">"su -c &apos;pm dump io.github.cnmfs.alltransnext | grep -E \"versionName|versionCode|targetSdk\"&apos;"</string>
     <string name="doctor_check_enabled_title">"Master switch (Enabled)"</string>
     <string name="doctor_check_enabled_ok">"Enabled=true — the module is allowed to translate."</string>
     <string name="doctor_check_enabled_off">"Enabled=false — no app will be translated."</string>
@@ -490,7 +490,7 @@
     <string name="doctor_check_prefs_missing">"AllTransPref.xml does not exist yet; it will be created when settings are saved."</string>
     <string name="doctor_check_prefs_bad">"AllTransPref.xml or shared_prefs has restrictive permissions (file=%1$s, dir=%2$s). Hooked apps falling back to XSharedPreferences may read defaults."</string>
     <string name="doctor_fix_prefs_bad">"Run the Termux command below, then reopen Global Settings once."</string>
-    <string name="doctor_cmd_prefs_permissions">"su -c &apos;chmod 644 /data/data/akhil.alltrans.next/shared_prefs/AllTransPref.xml &amp;&amp; chmod 755 /data/data/akhil.alltrans.next/shared_prefs&apos;"</string>
+    <string name="doctor_cmd_prefs_permissions">"su -c &apos;chmod 644 /data/data/io.github.cnmfs.alltransnext/shared_prefs/AllTransPref.xml &amp;&amp; chmod 755 /data/data/io.github.cnmfs.alltransnext/shared_prefs&apos;"</string>
     <string name="doctor_check_debug_title">"Debug logging"</string>
     <string name="doctor_check_debug_on">"Debug=true — detailed logs are written to logcat. Turn it off after diagnosing."</string>
     <string name="doctor_check_debug_off">"Debug=false — normal. Turn it on temporarily in Global Settings to see per-translation logs."</string>
@@ -498,8 +498,8 @@
     <string name="doctor_check_framework_ok">"Bridge active; required scopes android and com.android.providers.settings are present."</string>
     <string name="doctor_check_framework_missing">"Required scopes missing from the active list: %1$s."</string>
     <string name="doctor_check_framework_unknown">"The legacy bridge cannot list scopes on this framework (Vector 2.x). Verify/enable the module and both required scopes in Termux."</string>
-    <string name="doctor_fix_framework">"Run the commands below. akhil.alltrans.next must be enabled and the scope must include android and com.android.providers.settings. Reboot or reopen the target app after changing scopes."</string>
-    <string name="doctor_cmd_framework_verify_fix">"su -c &apos;/data/adb/lspd/cli --json modules ls&apos;\nsu -c &apos;/data/adb/lspd/cli modules enable akhil.alltrans.next&apos;\nsu -c &apos;/data/adb/lspd/cli scope add akhil.alltrans.next android/0&apos;\nsu -c &apos;/data/adb/lspd/cli scope add akhil.alltrans.next com.android.providers.settings/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls akhil.alltrans.next&apos;"</string>
+    <string name="doctor_fix_framework">"Run the commands below. io.github.cnmfs.alltransnext must be enabled and the scope must include android and com.android.providers.settings. Reboot or reopen the target app after changing scopes."</string>
+    <string name="doctor_cmd_framework_verify_fix">"su -c &apos;/data/adb/lspd/cli --json modules ls&apos;\nsu -c &apos;/data/adb/lspd/cli modules enable io.github.cnmfs.alltransnext&apos;\nsu -c &apos;/data/adb/lspd/cli scope add io.github.cnmfs.alltransnext android/0&apos;\nsu -c &apos;/data/adb/lspd/cli scope add io.github.cnmfs.alltransnext com.android.providers.settings/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls io.github.cnmfs.alltransnext&apos;"</string>
 
     <string name="doctor_check_provider_title">"Translation provider"</string>
     <string name="doctor_check_provider_ok">"Provider: %1$s (%2$s)."</string>
@@ -550,13 +550,13 @@
     <string name="doctor_check_target_prefs_mismatch">"LocalEnabled in the app&apos;s preference file is %1$s but the global value is true. The hook uses the global value; reopening the app settings or toggling &apos;Translate This App&apos; rewrites the local file."</string>
     <string name="doctor_check_target_prefs_perm">"The app&apos;s preference file is not world-readable (mode %1$s) while LocalEnabled=true."</string>
     <string name="doctor_fix_target_prefs_mismatch">"Open the app&apos;s per-app screen from Apps to Translate and toggle &apos;Translate This App&apos; off/on, or toggle OverRide. Fix file permissions with the Termux command if needed."</string>
-    <string name="doctor_cmd_target_prefs_permissions">"su -c &apos;chmod 644 /data/data/akhil.alltrans.next/shared_prefs/%1$s.xml &amp;&amp; chmod 755 /data/data/akhil.alltrans.next/shared_prefs&apos;"</string>
+    <string name="doctor_cmd_target_prefs_permissions">"su -c &apos;chmod 644 /data/data/io.github.cnmfs.alltransnext/shared_prefs/%1$s.xml &amp;&amp; chmod 755 /data/data/io.github.cnmfs.alltransnext/shared_prefs&apos;"</string>
     <string name="doctor_check_target_scope_title">"Target app in LSPosed/Vector scope"</string>
     <string name="doctor_check_target_scope_ok">"%1$s is in the active scope list."</string>
     <string name="doctor_check_target_scope_missing">"%1$s is NOT in the active scope list."</string>
     <string name="doctor_check_target_scope_unknown">"Cannot verify scopes in-app on this framework (Vector 2.x). Confirm/add the target app in Termux with the commands below."</string>
     <string name="doctor_fix_target_scope">"Add the target app to the module scope, then force-stop and reopen the app."</string>
-    <string name="doctor_cmd_target_scope">"su -c &apos;/data/adb/lspd/cli scope add akhil.alltrans.next %1$s/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls akhil.alltrans.next&apos;"</string>
+    <string name="doctor_cmd_target_scope">"su -c &apos;/data/adb/lspd/cli scope add io.github.cnmfs.alltransnext %1$s/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls io.github.cnmfs.alltransnext&apos;"</string>
     <string name="doctor_check_enabled_apps_title">"Apps enabled in AllTrans"</string>
     <string name="doctor_check_enabled_apps_ok">"%1$d app(s) enabled: %2$s"</string>
     <string name="doctor_check_enabled_apps_none">"No app is enabled in AllTrans, so no app will be translated."</string>

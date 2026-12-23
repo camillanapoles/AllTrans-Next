@@ -64,13 +64,13 @@
             </intent-filter>
         </activity>
         <provider
-            android:authorities="akhil.alltrans.next.sharedPrefProvider"
-            android:name="akhil.alltrans.next.sharedPrefProvider"
+            android:authorities="io.github.cnmfs.alltransnext.sharedPrefProvider"
+            android:name="io.github.cnmfs.alltransnext.sharedPrefProvider"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
         <provider
-            android:authorities="akhil.alltrans.next.gtransProvider"
-            android:name="akhil.alltrans.next.gtransProvider"
+            android:authorities="io.github.cnmfs.alltransnext.gtransProvider"
+            android:name="io.github.cnmfs.alltransnext.gtransProvider"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
     </application>
