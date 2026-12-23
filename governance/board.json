@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T21:19:22Z",
+  "updated_at": "2026-12-23T21:22:26Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T21:19:22Z",
     "last_reason": "continuous gate-trigger loop ate completude com handler, retry/retificacao e auto-start idempotente",
@@ -518,7 +518,7 @@
     {
       "id": "K15",
       "title": "Ajustar default de AzureRegion para branco/Global e textos para lancamento publico",
-      "state": "TO DO",
+      "state": "DOING",
       "impact": "medium",
       "dependencies": [
         {

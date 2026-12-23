@@ -6,21 +6,21 @@
 - **Instruções para agentes:** [AGENTS.md](AGENTS.md)
 - **Validação:** híbrida (Pydantic quando disponível + camada determinística sempre ativa)
 - **Snapshot SHA-256:** `clean` (tree `66c994141c5694cb`)
-- **Gate atual:** `START` `K15` — Primeira tarefa TO DO pronta na ordem topologica (impacto/prioridade).
-- **Próximo comando:** `python3 governance/kanban_ctl.py event --task K15 --event start`
+- **Gate atual:** `SUBMIT_TEST` `K15` — Tarefa em DOING; concluir implementacao e declarar pronta para teste.
+- **Próximo comando:** `python3 governance/kanban_ctl.py event --task K15 --event submit_test`
 
 ## Agrupamento por estado (Kanban)
 
 | Estado | Qtd | Tarefas |
 |---|---:|---|
-| `[TO DO]` | 6 | K15, K21, K17, K12, K14, K16 |
-| `[DOING]` | 0 | — |
+| `[TO DO]` | 5 | K21, K17, K12, K14, K16 |
+| `[DOING]` | 1 | K15 |
 | `[DO-TEST]` | 0 | — |
 | `[TEST-DONE]` | 2 | K09, K11 |
 | `[TEST-ERROR]` | 0 | — |
 | `[DONE]` | 14 | K01, K02, K03, K04, K05, K06, K07, K08, K10, K13, K18, K20, K22, K19 |
 
-Resumo: [TO DO]=6, [DOING]=0, [DO-TEST]=0, [TEST-DONE]=2, [TEST-ERROR]=0, [DONE]=14
+Resumo: [TO DO]=5, [DOING]=1, [DO-TEST]=0, [TEST-DONE]=2, [TEST-ERROR]=0, [DONE]=14
 
 ## Ordem topológica sequencial (dependências + impacto)
 
@@ -41,7 +41,7 @@ Resumo: [TO DO]=6, [DOING]=0, [DO-TEST]=0, [TEST-DONE]=2, [TEST-ERROR]=0, [DONE]
 | 13 | K18 | Hardening publico: allowBackup, feedback legado, README/privacidade, publicar so APK release, GPLv3 | `[DONE]` | high | K10, K13 | `manual` |
 | 14 | K20 | Definir identidade publica: novo app ID + keystore + authorities OU consentimento/merge upstream | `[DONE]` | high | K13 | `manual` |
 | 15 | K22 | Pipeline automático GitHub Actions -> retorno local -> merge/retry -> próximo gate | `[DONE]` | high | K01(DONE), K10(DONE) | `command` |
-| 16 | K15 | Ajustar default de AzureRegion para branco/Global e textos para lancamento publico | `[TO DO]` | medium | K02, K13 | `manual` |
+| 16 | K15 | Ajustar default de AzureRegion para branco/Global e textos para lancamento publico | `[DOING]` | medium | K02, K13 | `manual` |
 | 17 | K21 | Build CI + verificacao do candidato publico (novo versionCode/assinatura) + reteste runtime | `[TO DO]` | high | K15, K18, K20, K13, K11 | `manual` |
 | 18 | K17 | Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId> | `[TO DO]` | high | K20, K21, K18 | `manual` |
 | 19 | K12 | Limpar rascunho antigo v1.9.10 | `[TO DO]` | low | K10 | `command` |
