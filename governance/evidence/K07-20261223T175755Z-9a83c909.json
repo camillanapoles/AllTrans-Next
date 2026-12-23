@@ -1,0 +1,35 @@
+{
+  "task_id": "K07",
+  "test_id": "K07-target-app-doctor",
+  "result": "pass",
+  "tested_at": "2026-12-23T17:57:55Z",
+  "tester": "agente+adb/uiautomator",
+  "checks": [
+    {
+      "criterion": "Na tela de um app, tocar Test this app with Doctor e selecionar um app alvo instalado",
+      "expected": "Test this app with Doctor e app alvo instalado",
+      "observed": "Na tela do app flymd (com.flymd), o botao Testar este app no Doctor abriu o Doctor com App alvo do teste flymd (com.flymd) v0.1.6 e o check App alvo selecionado aprovado.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar verificacao de instalado/habilitado/prefs por app/escopo e oferta de abrir o app",
+      "expected": "verificacoes de app alvo e oferta de abrir app",
+      "observed": "Doctor exibiu App alvo selecionado (flymd v0.1.6 instalado), Ativado no AllTrans (LocalEnabled=true), Preferencias por app, Apps ativados no AllTrans (1 app: flymd) e aviso coerente de escopo nao verificavel pela ponte legada Vector 2.x; a acao Abrir app alvo e verificar traducao ofereceu instrucoes e botao Abrir app, e o FlyMD abriu traduzido para pt-BR ('Criar novo documento 1', 'Gerenciar', 'Biblioteca local', 'Arvore').",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar roteiro de verificacao de logs (logcat -s AllTrans e CLI Vector/LSPosed) sem gravar chave",
+      "expected": "roteiro de logs/CLI copiavel sem chave",
+      "observed": "O dialogo de teste do app alvo apresentou roteiro de logs/CLI e botao Copiar comandos; o detalhe do check de escopo mostrou comandos Termux com vector-cli scope add/ls; o logcat -s AllTrans foi usado para confirmar 'Azure Translator test succeeded HTTP 200' sem gravar a chave.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar que o resultado e copiavel e nao contem segredos",
+      "expected": "resultado copiavel sem segredos",
+      "observed": "O resultado do Doctor e copiavel pelo botao Copiar relatorio completo; a UI dump, o logcat AllTrans e os logs Vector foram verificados programaticamente e a confirmacao booleana de ausencia da chave foi verdadeira; nenhum segredo no resultado.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "Alvo real flymd (com.flymd) com traducao ao vivo para pt-BR; sem segredos."
+}

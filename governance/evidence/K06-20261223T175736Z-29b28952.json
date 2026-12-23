@@ -1,0 +1,35 @@
+{
+  "task_id": "K06",
+  "test_id": "K06-doctor-audit",
+  "result": "pass",
+  "tested_at": "2026-12-23T17:57:36Z",
+  "tester": "agente+adb/uiautomator",
+  "checks": [
+    {
+      "criterion": "Abrir Configuracoes Globais -> Run Doctor e confirmar grupos sistema/root, modulo, provedor, app alvo e backup renderizados",
+      "expected": "grupos do Doctor renderizados",
+      "observed": "Configuracoes Globais -> Diagnostico e Backup -> Doctor abriu e renderizou os grupos Sistema e Framework, Modulo AllTrans, Servico de Traducao, App Alvo e Backup, com resumo 16 ok, 3 avisos, 0 falhas.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar que o teste de conexao Azure mostra resultado/erro acionavel sem expor a chave",
+      "expected": "teste Azure com resultado e chave oculta",
+      "observed": "O check Teste real de traducao mostrou HTTP 200 — traducao de teste 'Hello' -> 'Ola'; o check Chave de API (SubscriptionKey) mostrou 'Valor oculto'; nenhuma chave apareceu na tela ou em log.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar que os comandos Termux de remediacao sao copiaveis e o relatorio completo pode ser copiado",
+      "expected": "comandos Termux e relatorio copiaveis",
+      "observed": "A tela possui a acao Copiar relatorio completo e os checks exibem 'Toque para ver detalhes e correcao no Termux'; o detalhe do check de escopo mostrou comandos Termux copiaveis (vector-cli scope add/ls); a acao de copiar foi acionada sem erro.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar status WARN/FAIL coerente com o ambiente (sem falso FAIL para ausencia de me.weishu.exposed.CP)",
+      "expected": "0 falhas e avisos coerentes com Vector 2.x",
+      "observed": "Resumo 0 falhas, 16 ok, 3 avisos; os avisos sao Ponte Xposed/LSPosed (ponte legada ausente e normal no Vector 2.x), Modulo habilitado e escopos obrigatorios (nao listaveis pela ponte legada) e App alvo no escopo LSPosed/Vector; nenhum FAIL falso para ausencia de me.weishu.exposed.CP.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "Doctor real na v1.9.11 com app alvo flymd; sem segredos."
+}

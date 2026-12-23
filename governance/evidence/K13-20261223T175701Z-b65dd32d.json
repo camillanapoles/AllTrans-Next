@@ -1,0 +1,35 @@
+{
+  "task_id": "K13",
+  "test_id": "K13-device-runtime-gate",
+  "result": "pass",
+  "tested_at": "2026-12-23T17:56:52Z",
+  "tester": "agente+adb/uiautomator (runtime real no aparelho)",
+  "checks": [
+    {
+      "criterion": "Fazer backup das prefs/export antes de desinstalar; confirmar que nenhum segredo foi exposto",
+      "expected": "backup das prefs antes de desinstalar sem expor segredos",
+      "observed": "Backup privado das prefs antes da desinstalacao em ~/.config/alltrans-next-device (fora do repo, modo 600), 19 entradas, chave presente com valor oculto (len 84), provider=m, region=westus3; nenhum segredo copiado para chat, log, evidencia ou repositorio.",
+      "passed": true
+    },
+    {
+      "criterion": "Instalar AllTrans-1.9.11-release.apk no aparelho (desinstalando 1.9.8 oficial se assinatura diferente) e confirmar versionName 1.9.11/versionCode 201",
+      "expected": "versionName 1.9.11 e versionCode 201 instalados",
+      "observed": "pm dump pos-instalacao: versionName=1.9.11, versionCode=201, targetSdk=35, signatures=[9ffdcc8c]; APK release local AllTrans-1.9.11-release.apk instalado apos backup e uninstall do 1.9.10 debug; prefs restauradas com owner/contexto do novo UID e app operante.",
+      "passed": true
+    },
+    {
+      "criterion": "Configurar provedor Microsoft (m), regiao westus3 e chave atual; validar traducao real e ausencia de 401 (sem expor a chave; rotacao fica para K14 depois do teste)",
+      "expected": "HTTP 200 em traducao real com provider m/regiao westus3 e sem 401, sem expor a chave",
+      "observed": "Prefs restauradas: TranslatorProvider=m, AzureRegion=westus3, chave salva (valor oculto); UI Configuracoes Globais -> Testar conexao com Azure Translator: dialogo 'Conexao bem-sucedida', HTTP 200, traducao de teste 'Ola' -> 'Hello'; Doctor: HTTP 200; traducao real no app alvo FlyMD (com.flymd) de textos chineses/ingleses para pt-BR; sem 401; chave ausente de UI dump, logcat AllTrans e logs Vector.",
+      "passed": true
+    },
+    {
+      "criterion": "Executar Doctor, teste de app alvo e round-trip export/restore; anexar evidencias por tarefa K05-K08 sem chaves",
+      "expected": "Doctor, app alvo e round-trip export/restore executados com 0 falhas e evidencias sem chaves",
+      "observed": "Doctor executado em Configuracoes Globais com app alvo flymd: 16 ok, 3 avisos (ponte legada Vector 2.x/escopos nao listaveis) e 0 falhas; alvo instalado/ativado no AllTrans com LocalEnabled=true e prefs por app; exportacao SAF: 19 configuracoes globais e 0 por app, app v1.9.11, aviso de chave em texto puro; restauracao SAF: 19 globais e 0 por app; arquivo exportado movido para diretorio privado fora do repo e removido de Download; Vector CLI: modulo enabled com escopos android, com.android.providers.settings, com.android.settings, com.flymd, com.termux; evidencias de K05-K08 sem chaves.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "Evidencia manual runtime; nenhuma chave ou segredo incluido. Rotacao da chave exposta permanece em K14 (optional, ultima prioridade)."
+}

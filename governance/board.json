@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T17:27:18Z",
+  "updated_at": "2026-12-23T17:58:12Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T17:27:18Z",
     "last_reason": "pipeline automatico CI/PR/merge/retry, evento ci_fail, K22, testes e docs atualizados",
@@ -133,7 +133,7 @@
     {
       "id": "K08",
       "title": "UX Azure: resumos, botao Test Azure Translator Connection e pt-BR",
-      "state": "DO-TEST",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -157,12 +157,21 @@
         ],
         "requires_task": "K13",
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T17:58:03Z",
+        "test_id": "K08-azure-ux",
+        "evidence_file": "governance/evidence/K08-20261223T175803Z-11a06854.json",
+        "evidence_sha256": "11a06854179b8d807aad5e7987742ac60a5dfd6b494afd62cddf866581e8bdb0",
+        "checks": 4
       }
     },
     {
       "id": "K05",
       "title": "Backup/restore JSON versionado via SAF (global + por app, aviso de chave plaintext)",
-      "state": "DO-TEST",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -182,12 +191,21 @@
         ],
         "requires_task": "K13",
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T17:57:19Z",
+        "test_id": "K05-backup-roundtrip",
+        "evidence_file": "governance/evidence/K05-20261223T175719Z-75d3b0e4.json",
+        "evidence_sha256": "75d3b0e44d347245cac808a6d346db9bfac7d3352e6883b212db64ec0a8e0f45",
+        "checks": 4
       }
     },
     {
       "id": "K06",
       "title": "Doctor in-app agrupado (sistema/root, modulo, provedor, app alvo, backup) + remediacao copiavel",
-      "state": "DO-TEST",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -219,12 +237,21 @@
         ],
         "requires_task": "K13",
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T17:57:36Z",
+        "test_id": "K06-doctor-audit",
+        "evidence_file": "governance/evidence/K06-20261223T175736Z-29b28952.json",
+        "evidence_sha256": "29b28952976ab5452f148ac917144d97e52069ab1a6ed02a2817ebb0684b503b",
+        "checks": 4
       }
     },
     {
       "id": "K07",
       "title": "Teste de app alvo via Doctor (instalado/habilitado/prefs/escopo + abrir app + logs/CLI)",
-      "state": "DO-TEST",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -248,6 +275,15 @@
         ],
         "requires_task": "K13",
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T17:57:55Z",
+        "test_id": "K07-target-app-doctor",
+        "evidence_file": "governance/evidence/K07-20261223T175755Z-9a83c909.json",
+        "evidence_sha256": "9a83c90998b2e82ff032053028f9ca7e3d39d7dd28521332614000bfacc9ba7e",
+        "checks": 4
       }
     },
     {
@@ -410,7 +446,7 @@
     {
       "id": "K13",
       "title": "Instalar 1.9.11 no aparelho e executar gate runtime (backup prefs, desinstalar 1.9.8 oficial, instalar, testar Azure/Doctor/app alvo/backup-restore)",
-      "state": "TO DO",
+      "state": "DONE",
       "impact": "critical",
       "dependencies": [
         {
@@ -434,6 +470,15 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T17:56:52Z",
+        "test_id": "K13-device-runtime-gate",
+        "evidence_file": "governance/evidence/K13-20261223T175701Z-b65dd32d.json",
+        "evidence_sha256": "b65dd32d6b785a79aef5c059328a6bde7e78a0abb26899f51e587a13e02ee1e1",
+        "checks": 4
       }
     },
     {
