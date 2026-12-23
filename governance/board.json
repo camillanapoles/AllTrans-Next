@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T22:22:18Z",
+  "updated_at": "2026-12-23T22:25:37Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T22:22:18Z",
     "last_reason": "implement K21 via continuous agent",
@@ -593,7 +593,7 @@
     {
       "id": "K21",
       "title": "Build CI + verificacao do candidato publico (novo versionCode/assinatura) + reteste runtime",
-      "state": "DOING",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -629,6 +629,15 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T22:25:30Z",
+        "test_id": "K21-public-candidate-build",
+        "evidence_file": "governance/evidence/K21-20261223T222537Z-14d1e40d.json",
+        "evidence_sha256": "14d1e40d642553edb83a27f51a3a1a638bd12e41706c864a599613ceabbe30a3",
+        "checks": 4
       }
     },
     {
