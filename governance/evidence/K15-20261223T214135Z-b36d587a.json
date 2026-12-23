@@ -1,0 +1,29 @@
+{
+  "task_id": "K15",
+  "test_id": "K15-public-region-default",
+  "result": "pass",
+  "tested_at": "2026-12-23T21:41:35Z",
+  "tester": "continuous-handler K15 + static/probe + Android Build Check",
+  "checks": [
+    {
+      "criterion": "Default de AzureRegion para build publico e branco/Global (sem westus3 hardcoded)",
+      "expected": "default publico vazio/Global sem westus3 hardcoded",
+      "observed": "app/src/main sem westus3: preferences.xml defaultValue vazio; PreferenceList, DoctorFragment, GlobalPreferencesFragment e BackupManager usam default/restore vazio (Global); GetTranslateToken envia Ocp-Apim-Subscription-Region somente quando AzureRegion.trim() nao esta vazio.",
+      "passed": true
+    },
+    {
+      "criterion": "Textos de configuracoes explicam que recursos regionais devem informar a regiao",
+      "expected": "textos explicam regiao obrigatoria para recursos regionais",
+      "observed": "Strings default e pt-BR atualizados: azureRegion_summary, azureRegion_summary_value e azureRegion_summary_global explicam que recursos regionais devem informar o Location e que em branco e apenas para recurso Global; dicas 401/404 e Doctor usam exemplo generico eastus.",
+      "passed": true
+    },
+    {
+      "criterion": "Teste com recurso Global (sem header) e recurso regional (com header) documentado",
+      "expected": "teste Global sem header x regional com header documentado",
+      "observed": "README.md e PRIVACY.md documentam Global (em branco, sem header) x regional (Location, com header) e registram a validacao real: chave do recurso regional atual com header westus3 retornou HTTP 200 (Ola -> Hello) e a mesma chave sem header no caminho Global retornou HTTP 401 esperado para recurso regional; recurso Global exige chave Global; nenhuma chave exibida ou gravada. Android Build Check run 51443868280 success no commit f1914ba.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "K15 entregue via pipeline continuous; sem segredos."
+}

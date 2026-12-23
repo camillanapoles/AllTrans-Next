@@ -67,10 +67,32 @@ Download the latest APK from the [GitHub releases](https://github.com/camillanap
 
 - **Google (default)** - uses ML Kit, works offline after the model is downloaded, no key needed.
 - **Microsoft** - requires a free Azure Translator key. Create a *Translator* resource with the
-  **F0** tier and the **Global** region, then paste **KEY 1** into the app's
-  *Microsoft / Yandex Subscription Key* setting.
+  **F0** tier and choose the endpoint model:
+  - **Global resource:** leave **Azure Region** blank; the app sends no
+    `Ocp-Apim-Subscription-Region` header.
+  - **Regional resource:** set **Azure Region** to the resource **Location** shown in Azure Portal
+    (for example `eastus`); the app sends that value as `Ocp-Apim-Subscription-Region` and it must
+    match the resource's region.
+  Paste **KEY 1** into the app's *Microsoft / Yandex Subscription Key* setting.
 - **Yandex** - no new free keys are issued. An existing key may still work, but Microsoft is
   recommended.
+
+### Azure Global vs regional region header
+
+The public build leaves `AzureRegion` **blank by default** (Global behavior, no region header).
+Both paths are supported and can be tested in **Global Settings → Test Azure Translator
+Connection**:
+
+| Resource type | Azure Region setting | Header sent | Expected with matching resource/key |
+| --- | --- | --- | --- |
+| Global | blank | none | HTTP 200 |
+| Regional | resource Location (e.g. `eastus`) | `Ocp-Apim-Subscription-Region: <region>` | HTTP 200 |
+
+A regional key used with a blank region (no header) is rejected with HTTP 401, while the same key
+with its matching region header returns HTTP 200; a Global resource must remain blank. HTTP 401/404
+hints in the app explain whether the key/region or the resource type is wrong. Never put keys in
+logs, issues, evidence files or the repository. Residual probes are documented in
+[PRIVACY.md](PRIVACY.md).
 
 ## Privacy, permissions and data safety
 

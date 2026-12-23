@@ -157,7 +157,7 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
         }
         Preference azureRegion = findPreference("AzureRegion");
         if (azureRegion != null) {
-            String region = prefs.getString("AzureRegion", "westus3");
+            String region = prefs.getString("AzureRegion", "");
             if (region == null || region.trim().isEmpty()) {
                 azureRegion.setSummary(R.string.azureRegion_summary_global);
             } else {
@@ -198,7 +198,7 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
             return;
         }
         final String subscriptionKey = key.trim();
-        String regionValue = prefs.getString("AzureRegion", "westus3");
+        String regionValue = prefs.getString("AzureRegion", "");
         final String region = regionValue == null ? "" : regionValue.trim();
 
         final AlertDialog progress = MaterialPreferenceDialogs.showProgress(
@@ -659,7 +659,7 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
 
         SharedPreferences preferences = preferenceManager.getSharedPreferences();
         if (!preferences.contains("AzureRegion")) {
-            preferences.edit().putString("AzureRegion", "westus3").apply();
+            preferences.edit().putString("AzureRegion", "").apply();
         }
         updateAzureSummaries();
         updateBackupSummaries();

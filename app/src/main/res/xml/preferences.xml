@@ -65,7 +65,7 @@
             android:title="@string/subKey" />
         <io.github.cnmfs.alltransnext.MaterialEditTextPreference
             app:iconSpaceReserved="false"
-            android:defaultValue="westus3"
+            android:defaultValue=""
             android:key="AzureRegion"
             android:selectAllOnFocus="true"
             android:singleLine="true"

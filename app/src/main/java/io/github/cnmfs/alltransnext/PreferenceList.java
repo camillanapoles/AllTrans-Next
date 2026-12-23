@@ -62,7 +62,7 @@ class PreferenceList {
         Debug = (boolean) getValue(gPref, "Debug", false);
 
         SubscriptionKey = (String) getValue(gPref, "SubscriptionKey", "");
-        AzureRegion = (String) getValue(gPref, "AzureRegion", "westus3");
+        AzureRegion = (String) getValue(gPref, "AzureRegion", "");
         TranslatorProvider = (String) getValue(gPref, "TranslatorProvider", "g");
 
         CachingTime = Long.parseLong((String) getValue(lPref, "ClearCacheTime", "0"));

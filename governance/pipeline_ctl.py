@@ -1508,6 +1508,12 @@ def continuous_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[
             state["last_handler_exit"] = rc_h
             save_state(wt, state)
             if rc_h != 0:
+                if rc_h == 78:
+                    return _finish(
+                        1, "blocked", gate, "handler", "blocked",
+                        reason="handler solicitou bloqueio manual (exit 78): %s" % sanitize(err_h or out_h, 400),
+                        extra={"required_handler": "SUBMIT_TEST", "handler_exit": 78, "command": gate.get("command")},
+                    )
                 local_failures += 1
                 _emit("rectify", gate, "handler", reason="handler exit %d: %s" % (rc_h, sanitize(err_h or out_h, 400)))
                 if local_failures >= max_attempts:
@@ -1543,6 +1549,12 @@ def continuous_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[
                     state["last_handler_exit"] = rc_h
                     save_state(wt, state)
                     if rc_h != 0 or not evidence_path.is_file():
+                        if rc_h == 78:
+                            return _finish(
+                                1, "blocked", gate, "handler", "blocked",
+                                reason="handler solicitou bloqueio manual (exit 78): %s" % sanitize(err_h or out_h, 400),
+                                extra={"required_handler": "RUN_TEST_MANUAL", "handler_exit": 78, "command": gate.get("command")},
+                            )
                         local_failures += 1
                         _emit("rectify", gate, "handler", reason="handler manual rc=%d evidence=%s" % (rc_h, evidence_path.is_file()))
                         if local_failures >= max_attempts:

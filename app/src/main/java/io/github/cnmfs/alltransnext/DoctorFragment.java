@@ -491,7 +491,7 @@ public class DoctorFragment extends PreferenceFragmentCompat {
 
         String key = prefs.getString("SubscriptionKey", "");
         boolean hasKey = !isMissingKey(key);
-        String region = prefs.getString("AzureRegion", "westus3");
+        String region = prefs.getString("AzureRegion", "");
         if (region == null) {
             region = "";
         }

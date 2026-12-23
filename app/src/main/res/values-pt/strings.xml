@@ -43,9 +43,9 @@
 	<string name="subKey_summary">"Introduza a chave de subscrição para Microsoft Azure ou Yandex Translation API, o que estiver ativado acima"</string>
 	<string name="subKey_defaultValue">"Insira a sua chave de subscrição Microsoft ou Yandex"</string>
 	<string name="azureRegion">"Região do Microsoft Azure"</string>
-	<string name="azureRegion_summary">"Local/região do recurso Microsoft Azure Translator (ex.: westus3). Deixe em branco apenas para um recurso Global."</string>
-	<string name="azureRegion_summary_value">"Região atual: %1$s. Use o Local (Location) do recurso no Portal do Azure; deixe em branco para um recurso Global."</string>
-	<string name="azureRegion_summary_global">"Região atual: Global (nenhum cabeçalho de região é enviado). Use o Local do recurso no Portal do Azure."</string>
+	<string name="azureRegion_summary">"Local/região do recurso Microsoft Azure Translator (ex.: eastus). Recursos regionais devem informar a região; deixe em branco apenas para um recurso Global."</string>
+	<string name="azureRegion_summary_value">"Região atual: %1$s. Recursos regionais devem corresponder ao Local (Location) do recurso no Portal do Azure; deixe em branco apenas para um recurso Global."</string>
+	<string name="azureRegion_summary_global">"Região atual: Global (nenhum cabeçalho de região é enviado). Use apenas para recurso Azure Global; recursos regionais devem informar a região."</string>
 	<string name="subKey_summary_unset">"Obrigatória para Microsoft Azure ou Yandex. Cole a chave de assinatura do portal do provedor."</string>
 	<string name="subKey_summary_set">"Chave de assinatura salva. Toque para substituir."</string>
 	<string name="test_azure_title">"Testar conexão com o Azure Translator"</string>
@@ -59,7 +59,7 @@
 	<string name="azure_test_failed_message">"%1$s\n\nResposta do servidor: %2$s"</string>
 	<string name="azure_test_hint_401">"Verifique se a chave pertence a este recurso Azure Translator e se a região corresponde ao Location (deixe em branco somente para recurso Global)."</string>
 	<string name="azure_test_hint_403">"A chave foi reconhecida, mas o acesso foi negado. Verifique o status do recurso, a cota F0 e a região."</string>
-	<string name="azure_test_hint_404">"Endpoint ou região não encontrado. Verifique a região (ex.: westus3) ou use um recurso Global."</string>
+	<string name="azure_test_hint_404">"Endpoint ou região não encontrado. Verifique a região (ex.: eastus) ou use um recurso Global."</string>
 	<string name="azure_test_hint_generic">"Verifique a chave de assinatura, a região, a conexão de rede e o status do recurso no Azure."</string>
 	<string name="azure_test_network_title">"Erro de rede"</string>
 	<string name="azure_test_network_message">"Não foi possível acessar o Azure Translator.\n\n%1$s\n\nVerifique sua conexão com a internet e tente novamente."</string>
@@ -419,7 +419,7 @@
 	<string name="doctor_check_region_title">"Região do Azure"</string>
 	<string name="doctor_check_region_ok">"Região: %1$s — enviada como Ocp-Apim-Subscription-Region."</string>
 	<string name="doctor_check_region_global">"Região: Global (em branco) — nenhum cabeçalho de região é enviado. Use apenas para recurso Azure Global."</string>
-	<string name="doctor_check_region_bad">"Valor de região inválido: “%1$s”. Use o Location do recurso Azure (letras minúsculas/números, ex.: westus3) ou deixe em branco apenas para recurso Global."</string>
+	<string name="doctor_check_region_bad">"Valor de região inválido: “%1$s”. Use o Location do recurso Azure (letras minúsculas/números, ex.: eastus) ou deixe em branco apenas para recurso Global."</string>
 	<string name="doctor_fix_region_bad">"Corrija Microsoft Azure Region em Configurações Globais e execute o teste real."</string>
 	<string name="doctor_check_live_title">"Teste real de tradução"</string>
 	<string name="doctor_check_live_running">"Enviando uma tradução curta de teste com as configurações salvas…"</string>

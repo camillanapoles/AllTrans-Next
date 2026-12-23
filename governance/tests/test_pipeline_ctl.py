@@ -602,6 +602,25 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(data["gate"]["action"], "SUBMIT_TEST")
         self.assertEqual(data["gate"]["task_id"], "K02")
 
+    def test_continuous_handler_exit_78_blocks_cleanly(self):
+        fx = self.make_fixture(["success"], max_attempts=3)
+        handler = self.tmp / "blocked_handler.py"
+        handler.write_text("import sys\nsys.exit(78)\n", encoding="utf-8")
+        cmd = "%s %s" % (sys.executable, handler)
+        code, data, raw = self.pipe(fx, "continuous", "--handler-command", cmd, "--max-cycles", "10")
+        self.assertEqual(code, 1, raw)
+        self.assertEqual(data["status"], "blocked")
+        self.assertEqual(data["final_trigger"]["type"], "blocked")
+        self.assertEqual(data["final_trigger"]["required_handler"], "SUBMIT_TEST")
+        self.assertEqual(data["final_trigger"]["handler_exit"], 78)
+        self.assertEqual(data["gate"]["action"], "SUBMIT_TEST")
+        self.assertEqual(data["gate"]["task_id"], "K02")
+        next_wt = Path(data["worktree"])
+        board = json.loads((next_wt / "governance" / "board.json").read_text(encoding="utf-8"))
+        self.assertEqual([t["state"] for t in board["tasks"] if t["id"] == "K02"][0], "DOING")
+        st = json.loads(fx["gh_state"].read_text(encoding="utf-8"))
+        self.assertEqual(st.get("prs", []), [])
+
     def test_submit_requires_clean_snapshot(self):
         fx = self.make_fixture(["success"])
         (fx["task"] / "src" / "feature.txt").write_text("dirty\n", encoding="utf-8")
