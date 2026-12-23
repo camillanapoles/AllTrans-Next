@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:44:21Z",
+  "updated_at": "2026-12-23T18:44:28Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T18:44:21Z",
     "last_reason": "K20 finalizar workflow build-check apenas workflow_dispatch apos validacao bem-sucedida",
@@ -484,7 +484,7 @@
     {
       "id": "K20",
       "title": "Definir identidade publica: novo app ID + keystore + authorities OU consentimento/merge upstream",
-      "state": "DOING",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -504,6 +504,15 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T18:44:22Z",
+        "test_id": "K20-public-identity",
+        "evidence_file": "governance/evidence/K20-20261223T184422Z-4d5c2db7.json",
+        "evidence_sha256": "4d5c2db7ee71c287aeae38bb9b8591d04ef11f3adaad127f3b8b07f23ed6a876",
+        "checks": 4
       }
     },
     {
