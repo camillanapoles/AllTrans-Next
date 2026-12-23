@@ -25,7 +25,7 @@ Arquivos canônicos (versionados em `governance/`):
 - Colunas/estados: `TO DO`, `DOING`, `DO-TEST`, `TEST-DONE`, `TEST-ERROR`, `DONE`.
 - **WIP limit:** no máximo **1** tarefa em `DOING` por vez. `DO-TEST` pode acumular itens na fila de teste.
 - **Ordem topológica:** calculada deterministicamente por Kahn a partir das dependências (`dependencies`), desempatando por impacto (`critical > high > medium > low > optional`) e depois pelo número da tarefa (`K01`, `K02`, ...).
-- **Dependências** podem exigir um estado mínimo (`min_state`, padrão `TEST-DONE`). Exemplo: `K10` depende de `K05` com `min_state: DO-TEST` porque o build precisava da implementação submetida para teste; `K13` depende de `K14` com `min_state: TEST-DONE` porque a rotação da chave deve estar testada antes do gate runtime.
+- **Dependências** podem exigir um estado mínimo (`min_state`, padrão `TEST-DONE`). Exemplo: `K10` depende de `K05` com `min_state: DO-TEST` porque o build precisava da implementação submetida para teste; `K14` (rotação da chave exposta) é `optional` e depende de `K13` com `min_state: DONE`, pois primeiro produzimos/testamos e só depois rotacionamos, mantendo K14 no fim da fila.
 - **Impacto** é campo obrigatório e entra na reavaliação de ordem/prioridade sempre que o snapshot SHA-256 muda.
 - O estado real fica em `governance/board.json`; `governance/BOARD.md` é somente leitura gerada.
 
