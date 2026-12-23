@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T21:58:05Z",
+  "updated_at": "2026-12-23T22:22:18Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T21:54:47Z",
-    "last_reason": "dispatch automatico de proximo passo: NEXT_STEP.md gerado + agent_command fallback handler exit78, config/ignore/docs/tests",
-    "snapshot_tree_sha256": "0df3e04b744dfeced17acac41da5121cf5b1a9fa6f4347591fc0afaf78556725",
-    "file_count": 297,
+    "last_validated_at": "2026-12-23T22:22:18Z",
+    "last_reason": "implement K21 via continuous agent",
+    "snapshot_tree_sha256": "2b6ac44ba9204dc2051a1a076eee23ec4d23ee5894450adbf0aaa2b7ab5cf479",
+    "file_count": 298,
     "topological_order": [
       "K01",
       "K02",

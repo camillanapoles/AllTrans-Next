@@ -5,7 +5,7 @@
 - **Governança:** [KANBAN_GOVERNANCE.md](KANBAN_GOVERNANCE.md)
 - **Instruções para agentes:** [AGENTS.md](AGENTS.md)
 - **Validação:** híbrida (Pydantic quando disponível + camada determinística sempre ativa)
-- **Snapshot SHA-256:** `clean` (tree `0df3e04b744dfece`)
+- **Snapshot SHA-256:** `clean` (tree `2b6ac44ba9204dc2`)
 - **Gate atual:** `SUBMIT_TEST` `K21` — Tarefa em DOING; concluir implementacao e declarar pronta para teste.
 - **Próximo comando:** `python3 governance/kanban_ctl.py event --task K21 --event submit_test`
 
