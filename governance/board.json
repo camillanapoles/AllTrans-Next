@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T21:41:21Z",
+  "updated_at": "2026-12-23T21:41:36Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T21:41:21Z",
     "last_reason": "K15 + pipeline handler exit 78 blocked manual; build-check run 51443868280 validado",
@@ -518,7 +518,7 @@
     {
       "id": "K15",
       "title": "Ajustar default de AzureRegion para branco/Global e textos para lancamento publico",
-      "state": "DOING",
+      "state": "DONE",
       "impact": "medium",
       "dependencies": [
         {
@@ -541,6 +541,15 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T21:41:35Z",
+        "test_id": "K15-public-region-default",
+        "evidence_file": "governance/evidence/K15-20261223T214135Z-b36d587a.json",
+        "evidence_sha256": "b36d587acc7e1af32c71c863a86265e2ac91d80b943600681bf2a72312f34859",
+        "checks": 3
       }
     },
     {
