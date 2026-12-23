@@ -621,6 +621,76 @@ class PipelineTest(unittest.TestCase):
         st = json.loads(fx["gh_state"].read_text(encoding="utf-8"))
         self.assertEqual(st.get("prs", []), [])
 
+    def _write_agent_script(self, name="agent_dispatch.py"):
+        script = self.tmp / name
+        log = self.tmp / (name + ".log")
+        script.write_text(textwrap.dedent("""
+            import json, os, sys
+            from pathlib import Path
+            wt = Path(os.environ["PIPELINE_WORKTREE"])
+            action = os.environ.get("PIPELINE_ACTION", "")
+            task = os.environ.get("PIPELINE_TASK", "")
+            prompt = os.environ.get("PIPELINE_AGENT_PROMPT", "")
+            ns = os.environ.get("PIPELINE_NEXT_STEP_FILE", "")
+            log = Path(sys.argv[1])
+            with log.open("a") as fh:
+                fh.write(json.dumps({
+                    "action": action,
+                    "task": task,
+                    "prompt_has_task": task in prompt,
+                    "prompt_len": len(prompt),
+                    "next_step_exists": Path(ns).is_file() if ns else False,
+                }) + chr(10))
+            if action == "SUBMIT_TEST":
+                (wt / "src" / "impl.txt").write_text("agent " + task)
+            elif action == "RUN_TEST_MANUAL":
+                ev = os.environ.get("PIPELINE_EVIDENCE_FILE")
+                Path(ev).write_text(json.dumps({
+                    "task_id": task,
+                    "test_id": "K02-cmd",
+                    "result": "pass",
+                    "tested_at": "2026-12-23T18:00:00Z",
+                    "tester": "dispatched-agent",
+                    "checks": [{"criterion": "auto check", "expected": "ok", "observed": "ok via dispatched agent", "passed": True}],
+                    "artifacts": [],
+                }))
+        """).lstrip(), encoding="utf-8")
+        cmd = "%s %s %s" % (sys.executable, script, log)
+        return cmd, log
+
+    def test_continuous_generates_and_dispatches_next_step_agent(self):
+        fx = self.make_fixture(["success"], max_attempts=3, k02_manual=True)
+        agent_cmd, log = self._write_agent_script()
+        code, data, raw = self.pipe(fx, "continuous", "--agent-command", agent_cmd, "--max-cycles", "20")
+        self.assertEqual(code, 0, raw)
+        self.assertEqual(data["status"], "complete")
+        calls = [json.loads(line) for line in log.read_text().splitlines() if line.strip()]
+        self.assertEqual([c["action"] for c in calls], ["SUBMIT_TEST", "RUN_TEST_MANUAL"])
+        for c in calls:
+            self.assertTrue(c["prompt_has_task"], c)
+            self.assertTrue(c["next_step_exists"], c)
+            self.assertGreater(c["prompt_len"], 300)
+        self.assertEqual((fx["base"] / "src" / "impl.txt").read_text(), "agent K02")
+        ev = list((fx["base"] / "governance" / "evidence").glob("K02-*.json"))
+        self.assertTrue(ev)
+        self.assertTrue(any(t.get("agent_dispatched") for t in data["triggers"]))
+        self.assertTrue(any(t.get("next_step_file") for t in data["triggers"]))
+
+    def test_continuous_handler_exit_78_falls_back_to_agent(self):
+        fx = self.make_fixture(["success"], max_attempts=3)
+        handler = self.tmp / "exit78_handler.py"
+        handler.write_text("import sys\nsys.exit(78)\n", encoding="utf-8")
+        agent_cmd, log = self._write_agent_script(name="fallback_agent.py")
+        cmd = "%s %s" % (sys.executable, handler)
+        code, data, raw = self.pipe(fx, "continuous", "--handler-command", cmd, "--agent-command", agent_cmd, "--max-cycles", "20")
+        self.assertEqual(code, 0, raw)
+        self.assertEqual(data["status"], "complete")
+        calls = [json.loads(line) for line in log.read_text().splitlines() if line.strip()]
+        self.assertEqual(calls[0]["action"], "SUBMIT_TEST")
+        self.assertTrue(calls[0]["next_step_exists"])
+        self.assertEqual((fx["base"] / "src" / "impl.txt").read_text(), "agent K02")
+        self.assertTrue(any(t.get("agent_dispatched") for t in data["triggers"]))
+
     def test_submit_requires_clean_snapshot(self):
         fx = self.make_fixture(["success"])
         (fx["task"] / "src" / "feature.txt").write_text("dirty\n", encoding="utf-8")

@@ -23,5 +23,7 @@
   "merge_sync_delay_seconds": 1,
   "auto_start_next": true,
   "continuous_max_cycles": 50,
-  "handler_timeout_seconds": 600
+  "handler_timeout_seconds": 600,
+  "agent_command": "opencode run --auto --title \"AllTrans $PIPELINE_TASK $PIPELINE_ACTION\" \"$PIPELINE_AGENT_PROMPT\"",
+  "agent_timeout_seconds": 3600
 }

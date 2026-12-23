@@ -352,13 +352,18 @@ Ciclo contínuo (`auto_start_next=true`, `continuous_max_cycles`, `handler_timeo
 
 - `next`: em sucesso, executa a próxima ação do gate automaticamente — `START` cria worktree/branch e aplica `event start`; `SUBMIT_TEST` chama `--handler-command` para implementar, revalida/commita e aplica `event submit_test`; `RUN_TEST_AUTO` roda `run-test`; `RUN_TEST_MANUAL` chama `--handler-command` que deve escrever o JSON em `PIPELINE_EVIDENCE_FILE` e aplica `run-test --evidence`; `ACCEPT` aceita e commita; após teste passa + `accept`, faz commit, `submit` (push/PR), aguarda CI, faz merge e o auto-START do próximo gate `START`, seguindo sem intervenção.
 - `rectify`: em falha de teste/CI ou handler com erro, o gate vira `RETRY`; o loop executa `event retry`, chama o handler de novo para retificar, faz `submit_test`, retesta e reenvia o CI, repetindo até sucesso ou `max_attempts`; o worktree/branch é mantido.
-- `blocked`: falta `--handler-command` (SUBMIT_TEST/RUN_TEST_MANUAL), `WAIT_BLOCKED`/`BLOCKED`/`FIX_BOARD`, `max_cycles` ou `max_attempts` esgotado, ou o handler saiu com código **78** (solicitação explícita de bloqueio manual) — retorna trigger `blocked` com `required_handler`/`command` para a sessão seguinte sem alterar o status da tarefa.
+- `blocked`: falta handler **e** `--agent-command` (SUBMIT_TEST/RUN_TEST_MANUAL), `WAIT_BLOCKED`/`BLOCKED`/`FIX_BOARD`, `max_cycles` ou `max_attempts` esgotado, ou o handler/agente saiu com código **78** — retorna trigger `blocked` com `required_handler`/`command`/`next_step` para a sessão seguinte sem alterar o status da tarefa.
+- **Próximo passo gerado e iniciado automaticamente:** nos gates `SUBMIT_TEST` e `RUN_TEST_MANUAL`, o pipeline gera `governance/NEXT_STEP.md` (ignorado por git/snapshot) com tarefa, critérios, regras e trigger atual, e inicia o worker:
+  - `--handler-command` executa primeiro (implementação/evidência);
+  - se não houver handler, ou o handler sair com **78**, o pipeline usa `--agent-command`/`pipeline_config.agent_command` (padrão do fork: `opencode run --auto --title "AllTrans $PIPELINE_TASK $PIPELINE_ACTION" "$PIPELINE_AGENT_PROMPT"`) para iniciar automaticamente uma nova sessão/agente no worktree da tarefa;
+  - o agente recebe `PIPELINE_AGENT_PROMPT`, `PIPELINE_NEXT_STEP_FILE`, `PIPELINE_NEXT_STEP_JSON` e o trigger JSON (`PIPELINE_TRIGGER`); o trigger de retorno registra `next_step_file`, `next_step`, `agent_dispatched` e o evento `pipeline_agent_dispatched`;
+  - se o agente sair 78 (ou não houver agente), o retorno `blocked` já traz o próximo passo gerado (`NEXT_STEP.md`) para a próxima sessão iniciar sem ficar em idle.
 - `complete`: gate `COMPLETE` (todas as tarefas `DONE`), retorno final com todos os triggers da execução.
 
 Contrato do `--handler-command`:
 - Executa com `cwd` no worktree da tarefa, recebe o trigger JSON via **stdin** e `PIPELINE_TRIGGER` (JSON), além de `PIPELINE_ACTION`, `PIPELINE_TASK`, `PIPELINE_WORKTREE` e, em `RUN_TEST_MANUAL`, `PIPELINE_EVIDENCE_FILE`.
 - Deve apenas implementar a tarefa/editar arquivos ou escrever a evidência no caminho informado; **não** deve chamar transições de status (o pipeline executa `revalidate`/`check`/commit/`submit_test`/`run-test`/`accept`/`submit`/`merge`/auto-START). Saída é sanitizada em `last_handler_preview`; nunca imprimir chaves/segredos. Exit code **78** significa "bloqueio manual": o loop para com trigger `blocked`, mantém o worktree e não faz retry automático.
-- Sem handler, o loop para em `blocked` com trigger da ação requerida, sem alterar status indevidamente.
+- Sem handler e sem agente, o loop para em `blocked` com trigger da ação requerida e `NEXT_STEP.md` gerado. Com `agent_command` configurado (padrão `opencode run`), o agente é iniciado automaticamente e o loop continua ao retorno.
 
 Códigos de saída do pipeline: `0` sucesso/CI aprovado/merge; `1` CI/merge/retry falhou (worktree mantido); `2` snapshot dirty exige `revalidate` antes do submit; `3` estado/configuração/comando inválido.
 

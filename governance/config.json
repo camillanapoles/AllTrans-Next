@@ -15,7 +15,9 @@
       "governance/evidence/",
       "governance/__pycache__/",
       "governance/pipeline_state.json",
-      "governance/pipeline_events.jsonl"
+      "governance/pipeline_events.jsonl",
+      "governance/NEXT_STEP.md",
+      "governance/.next_step.md"
     ],
     "exclude_components": [
       ".git",
