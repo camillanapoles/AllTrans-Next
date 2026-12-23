@@ -20,5 +20,6 @@
   "rectify_timeout_seconds": 600,
   "cleanup_worktree_on_success": false,
   "merge_sync_retries": 3,
-  "merge_sync_delay_seconds": 1
+  "merge_sync_delay_seconds": 1,
+  "auto_start_next": true
 }

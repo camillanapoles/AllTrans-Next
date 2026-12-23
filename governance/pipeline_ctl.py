@@ -57,6 +57,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "rectify_timeout_seconds": 600,
     "merge_sync_retries": 3,
     "merge_sync_delay_seconds": 1,
+    "auto_start_next": True,
     "cleanup_worktree_on_success": False,
 }
 
@@ -813,6 +814,135 @@ def _next_session_direction(base_root: Path, gate: Dict[str, Any], state: Dict[s
     return direction
 
 
+def _auto_start_next(
+    base_root: Path,
+    cfg: Dict[str, Any],
+    state: Dict[str, Any],
+    gate: Dict[str, Any],
+) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """Execute the next gate START action in a fresh task worktree/branch.
+
+    Returns (info, None) on success or (None, error) on failure. The new
+    worktree commits the governance transition so the next agent/session
+    starts from a clean snapshot with state DOING.
+    """
+    task_id = gate.get("task_id")
+    if gate.get("action") != "START" or not task_id:
+        return None, None
+    branch = "chore/%s" % str(task_id).lower()
+    worktree = (base_root.parent / ("AllTrans-Next-%s" % str(task_id).lower())).resolve()
+    if worktree.exists():
+        return None, "next worktree already exists: %s" % worktree
+    rc, out, err = git(base_root, cfg, "rev-parse", "--verify", "--quiet", "refs/heads/%s" % branch)
+    if rc == 0:
+        return None, "next branch already exists: %s" % branch
+    rc, out, err = git(base_root, cfg, "worktree", "add", str(worktree), "-b", branch, str(cfg.get("base_branch")))
+    if rc != 0:
+        return None, "git worktree add failed: %s" % sanitize(out + err, 500)
+    try:
+        rc_g, gate_data, raw_g = kanban(worktree, "gate")
+        if rc_g != 0 or gate_data.get("action") != "START" or gate_data.get("task_id") != task_id:
+            raise PipelineError(
+                "new worktree gate is %s %s, expected START %s: %s"
+                % (gate_data.get("action"), gate_data.get("task_id"), task_id, sanitize(raw_g, 300)),
+                3,
+            )
+        rc_e, event_data, raw_e = kanban(worktree, "event", "--task", str(task_id), "--event", "start")
+        if rc_e != 0:
+            raise PipelineError("event start failed in new worktree: %s" % sanitize(raw_e, 500), 3)
+        rc_add, out_add, err_add = git(
+            worktree,
+            cfg,
+            "add",
+            "governance/board.json",
+            "governance/snapshot.json",
+            "governance/BOARD.md",
+            "governance/events.jsonl",
+        )
+        if rc_add != 0:
+            raise PipelineError("git add failed in new worktree: %s" % sanitize(out_add + err_add, 400), 3)
+        rc_diff, _, _ = git(worktree, cfg, "diff", "--cached", "--quiet")
+        commit_info = "no governance changes"
+        if rc_diff == 1:
+            rc_c, out_c, err_c = git(
+                worktree,
+                cfg,
+                "commit",
+                "-m",
+                "chore(governance): start %s" % task_id,
+            )
+            if rc_c != 0:
+                raise PipelineError("git commit failed in new worktree: %s" % sanitize(out_c + err_c, 400), 3)
+            commit_info = "committed"
+        rc_chk, check_data, raw_chk = kanban(worktree, "check")
+        if rc_chk != 0:
+            raise PipelineError("new worktree snapshot not clean: %s" % sanitize(raw_chk, 400), 3)
+        gate_after = gate_of(worktree)
+        started_direction = {
+            "action": "NEXT_TASK_STARTED",
+            "execution_mode": "current_worktree_implementation",
+            "task_id": task_id,
+            "branch": branch,
+            "worktree": str(worktree),
+            "worktree_kept": True,
+            "start_executed": True,
+            "next_gate": gate_after,
+            "gate_action": gate_after.get("action"),
+            "reason": "CI verde, PR mergeado e START da proxima tarefa executado automaticamente.",
+            "instruction": (
+                "START %s ja aplicado (TO DO -> DOING) no worktree %s. Implementar a tarefa e seguir o gate; "
+                "proximo passo esperado: %s %s."
+                % (task_id, worktree, gate_after.get("action"), gate_after.get("task_id") or "")
+            ).strip(),
+            "commands": [
+                "cd %s" % shlex.quote(str(worktree)),
+                "python3 governance/kanban_ctl.py check",
+                "python3 governance/kanban_ctl.py gate",
+            ] + ([str(gate_after["command"])] if gate_after.get("command") else []),
+            "merged_task": state.get("task_id"),
+            "merged_branch": state.get("branch"),
+            "merged_head_sha": state.get("head_sha"),
+        }
+        next_state = default_state()
+        next_state.update({
+            "task_id": task_id,
+            "branch": branch,
+            "worktree": str(worktree),
+            "base_branch": cfg.get("base_branch"),
+            "phase": "NEXT_STARTED",
+            "status": "ready",
+            "attempt": 0,
+            "next_gate": gate_after,
+            "direction": started_direction,
+            "previous_task_id": state.get("task_id"),
+            "previous_branch": state.get("branch"),
+            "previous_head_sha": state.get("head_sha"),
+        })
+        save_state(worktree, next_state)
+        append_pipeline_event(worktree, {
+            "type": "pipeline_next_started",
+            "task_id": task_id,
+            "branch": branch,
+            "worktree": str(worktree),
+            "from_task": state.get("task_id"),
+            "from_branch": state.get("branch"),
+            "gate_after_start_action": gate_after.get("action"),
+            "gate_after_start_task": gate_after.get("task_id"),
+        })
+        return {
+            "task_id": task_id,
+            "branch": branch,
+            "worktree": str(worktree),
+            "state_after_start": "DOING",
+            "commit": commit_info,
+            "event": event_data,
+            "next_gate": gate_after,
+            "direction": started_direction,
+        }, None
+    except PipelineError as exc:
+        return None, str(exc)
+
+
 def merge_approved(
     root: Path,
     cfg: Dict[str, Any],
@@ -955,27 +1085,87 @@ def merge_approved(
     gate_root = base_root if base_root is not None else root
     if next_gate is None:
         next_gate = gate_of(gate_root)
-    direction = _next_session_direction(gate_root, next_gate, state, branch, root)
-    state.update({
-        "phase": "MERGED",
-        "status": "success",
-        "pr_number": pr_number,
-        "pr_url": state.get("pr_url"),
-        "next_gate": next_gate,
-        "direction": direction,
-        "base_head": base_head,
-    })
-    save_state(root, state)
-    append_pipeline_event(root, {
-        "type": "pipeline_merged",
-        "task_id": task,
-        "branch": branch,
-        "pr_number": pr_number,
-        "head_sha": current_sha,
-        "base_head": base_head,
-        "next_gate_action": next_gate.get("action"),
-        "next_gate_task": next_gate.get("task_id"),
-    })
+    auto_start_error: Optional[str] = None
+    next_task_info: Optional[Dict[str, Any]] = None
+    if bool(cfg.get("auto_start_next", True)) and next_gate.get("action") == "START" and base_root is not None:
+        next_task_info, auto_start_error = _auto_start_next(base_root, cfg, state, next_gate)
+    if next_task_info is not None:
+        direction = next_task_info.get("direction") or {}
+        direction["cleanup_worktree_command"] = "git -C %s worktree remove %s" % (
+            shlex.quote(str(base_root)),
+            shlex.quote(str(root)),
+        )
+        state.update({
+            "phase": "MERGED",
+            "status": "success",
+            "pr_number": pr_number,
+            "pr_url": state.get("pr_url"),
+            "next_gate": next_task_info.get("next_gate"),
+            "next_task_started": next_task_info,
+            "direction": direction,
+            "base_head": base_head,
+        })
+        save_state(root, state)
+        append_pipeline_event(root, {
+            "type": "pipeline_merged",
+            "task_id": task,
+            "branch": branch,
+            "pr_number": pr_number,
+            "head_sha": current_sha,
+            "base_head": base_head,
+            "next_gate_action": (next_task_info.get("next_gate") or {}).get("action"),
+            "next_gate_task": (next_task_info.get("next_gate") or {}).get("task_id"),
+            "auto_started_task": next_task_info.get("task_id"),
+        })
+        append_pipeline_event(root, {
+            "type": "pipeline_next_started",
+            "task_id": next_task_info.get("task_id"),
+            "branch": next_task_info.get("branch"),
+            "worktree": next_task_info.get("worktree"),
+            "from_task": task,
+            "from_branch": branch,
+            "gate_after_start_action": (next_task_info.get("next_gate") or {}).get("action"),
+            "gate_after_start_task": (next_task_info.get("next_gate") or {}).get("task_id"),
+        })
+    else:
+        direction = _next_session_direction(gate_root, next_gate, state, branch, root)
+        state.update({
+            "phase": "MERGED" if not auto_start_error else "MERGED_NEXT_START_FAILED",
+            "status": "success" if not auto_start_error else "error",
+            "pr_number": pr_number,
+            "pr_url": state.get("pr_url"),
+            "next_gate": next_gate,
+            "direction": direction,
+            "base_head": base_head,
+        })
+        if auto_start_error:
+            direction = dict(direction)
+            direction["action"] = "NEXT_START_MANUAL_REQUIRED"
+            direction["execution_mode"] = "current_worktree_repair"
+            direction["worktree_kept"] = False
+            direction["reason"] = "PR mergeado e base sincronizada, mas START automatico falhou: %s" % auto_start_error
+            direction["instruction"] = (
+                "Criar/iniciar manualmente a proxima tarefa no gate START e seguir o fluxo normal."
+            )
+            direction["commands"] = [
+                "cd %s" % shlex.quote(str(gate_root)),
+                "python3 governance/kanban_ctl.py check",
+                "python3 governance/kanban_ctl.py gate",
+            ] + ([str(next_gate["command"])] if next_gate.get("command") else [])
+            state["auto_start_error"] = auto_start_error
+            state["direction"] = direction
+        save_state(root, state)
+        append_pipeline_event(root, {
+            "type": "pipeline_merged" if not auto_start_error else "pipeline_next_start_failed",
+            "task_id": task,
+            "branch": branch,
+            "pr_number": pr_number,
+            "head_sha": current_sha,
+            "base_head": base_head,
+            "next_gate_action": next_gate.get("action"),
+            "next_gate_task": next_gate.get("task_id"),
+            "auto_start_error": auto_start_error,
+        })
     # Persist the final return/state in the base worktree (ignored by git/snapshot) so a new session can read it.
     if base_root is not None:
         try:
@@ -983,17 +1173,32 @@ def merge_approved(
             base_state.update(state)
             save_state(base_root, base_state)
             append_pipeline_event(base_root, {
-                "type": "pipeline_merged",
+                "type": "pipeline_merged" if not auto_start_error else "pipeline_next_start_failed",
                 "task_id": task,
                 "branch": branch,
                 "pr_number": pr_number,
                 "head_sha": current_sha,
                 "base_head": base_head,
-                "next_gate_action": next_gate.get("action"),
-                "next_gate_task": next_gate.get("task_id"),
+                "next_gate_action": (state.get("next_gate") or {}).get("action"),
+                "next_gate_task": (state.get("next_gate") or {}).get("task_id"),
+                "auto_started_task": (state.get("next_task_started") or {}).get("task_id"),
+                "auto_start_error": auto_start_error,
             })
+            if next_task_info is not None:
+                append_pipeline_event(base_root, {
+                    "type": "pipeline_next_started",
+                    "task_id": next_task_info.get("task_id"),
+                    "branch": next_task_info.get("branch"),
+                    "worktree": next_task_info.get("worktree"),
+                    "from_task": task,
+                    "from_branch": branch,
+                    "gate_after_start_action": (next_task_info.get("next_gate") or {}).get("action"),
+                    "gate_after_start_task": (next_task_info.get("next_gate") or {}).get("task_id"),
+                })
         except Exception:
             pass
+    if auto_start_error:
+        return False, state
     if bool(cfg.get("cleanup_worktree_on_success")):
         _cleanup_task_worktree(base_root, root, branch, cfg)
     return True, state
@@ -1042,6 +1247,8 @@ def loop_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[str, A
         state["attempt"] = 0
     if getattr(args, "cleanup_worktree", False):
         cfg["cleanup_worktree_on_success"] = True
+    if getattr(args, "no_auto_start_next", False):
+        cfg["auto_start_next"] = False
     rectify_command = getattr(args, "rectify_command", None)
     attempts_this_run = 0
     failure_phases = ("CI_FAILED", "CI_TIMEOUT", "RECTIFY_FAILED", "MAX_ATTEMPTS", "MERGE_FAILED")
@@ -1155,12 +1362,40 @@ def next_direction(root: Path) -> Dict[str, Any]:
             "state": state,
             "gate": gate,
         }
-    if phase == "MERGED_UNSYNCED":
+    if phase in ("MERGED_UNSYNCED", "MERGED_NEXT_START_FAILED"):
         return {
             "ok": True,
             "status": "error",
             "phase": phase,
             "direction": state.get("direction"),
+            "worktree_kept": phase == "MERGED_UNSYNCED",
+            "gate": gate,
+            "state": state,
+        }
+    if phase == "NEXT_STARTED":
+        direction = {
+            "action": "CONTINUE_STARTED_TASK",
+            "execution_mode": "current_worktree_implementation",
+            "task_id": state.get("task_id"),
+            "branch": state.get("branch"),
+            "worktree": str(root),
+            "worktree_kept": True,
+            "start_executed": True,
+            "next_gate": gate,
+            "gate_action": gate.get("action"),
+            "reason": "START da tarefa ja foi executado automaticamente (TO DO -> DOING).",
+            "instruction": "Implementar a tarefa neste worktree e seguir o gate.",
+            "commands": [
+                "cd %s" % shlex.quote(str(root)),
+                "python3 governance/kanban_ctl.py check",
+                "python3 governance/kanban_ctl.py gate",
+            ] + ([str(gate["command"])] if gate.get("command") else []),
+        }
+        return {
+            "ok": True,
+            "status": "ready",
+            "phase": phase,
+            "direction": direction,
             "worktree_kept": True,
             "gate": gate,
             "state": state,
@@ -1182,7 +1417,17 @@ def next_direction(root: Path) -> Dict[str, Any]:
         }
         return {"ok": True, "status": "pending", "phase": phase, "direction": direction, "state": state, "gate": gate}
     if phase == "MERGED" and status == "success":
-        # Recompute from the current base gate so a new session sees the actual next action.
+        if state.get("next_task_started"):
+            return {
+                "ok": True,
+                "status": "success",
+                "phase": phase,
+                "direction": state.get("direction"),
+                "worktree_kept": False,
+                "state": state,
+                "gate": state.get("next_gate") or gate,
+            }
+        # No next task was auto-started (e.g. ACCEPT/COMPLETE); recompute the current gate.
         direction = _next_session_direction(root, gate, state, str(state.get("branch")), None)
         return {
             "ok": True,
@@ -1247,7 +1492,7 @@ def audit_report(root: Path) -> Dict[str, Any]:
         "GitHub Actions workflow Kanban Governance on push/pull_request/workflow_dispatch",
         "pipeline_ctl submit/wait/merge/loop/next/status/audit with PR + exact-head-SHA CI approval",
         "CI failure -> ci_fail event -> task TEST-ERROR -> gate RETRY; worktree kept",
-        "CI success -> gh pr merge -> base fast-forward sync -> next gate return for new session",
+        "CI success -> gh pr merge -> base fast-forward sync -> automatic gate START of next task in new worktree/branch (auto_start_next)",
         "bounded retry loop with --rectify-command and attempt cap",
         "pipeline state/events ignored by git/snapshot (no secret/state pollution)",
     ]
@@ -1275,6 +1520,7 @@ def audit_report(root: Path) -> Dict[str, Any]:
         "Pydantic is optional locally (deterministic fallback); the required hybrid check runs in CI (--ci --require-pydantic).",
         "Pydantic version drift or GitHub API shape changes require CI/test maintenance.",
         "Infinite loops are prevented by max_attempts; increasing it trades time for retry persistence.",
+        "Automatic START prepares the next task worktree/branch and DOING state; implementing the task still requires an agent/session.",
         "Cleanup of task worktree/branch after merge is opt-in (cleanup_worktree_on_success or manual command) to avoid deleting a worktree in use.",
         "Secrets present in raw CI logs are redacted in stored previews, but upstream workflows should still avoid echoing secrets.",
     ]
@@ -1301,6 +1547,7 @@ def audit_report(root: Path) -> Dict[str, Any]:
             "required_workflows": cfg.get("required_workflows"),
             "required_events": cfg.get("required_events"),
             "max_attempts": cfg.get("max_attempts"),
+            "auto_start_next": cfg.get("auto_start_next"),
         },
         "gate": gate,
         "state": state,
@@ -1327,6 +1574,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_merge = sub.add_parser("merge", help="Merge PR only if CI_PASSED for current HEAD, sync base worktree, return next gate")
     p_merge.add_argument("--task", default=None)
+    p_merge.add_argument("--no-auto-start-next", action="store_true")
 
     p_loop = sub.add_parser("loop", help="End-to-end deterministic loop: submit -> CI wait -> merge or rectify/retry until success")
     p_loop.add_argument("--task", default=None)
@@ -1338,6 +1586,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_loop.add_argument("--reset-attempts", action="store_true")
     p_loop.add_argument("--auto-commit", action="store_true")
     p_loop.add_argument("--cleanup-worktree", action="store_true")
+    p_loop.add_argument("--no-auto-start-next", action="store_true")
     return parser
 
 
@@ -1410,6 +1659,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0 if ok else 1
         if args.command == "merge":
             cfg = load_pipeline_config(root)
+            if getattr(args, "no_auto_start_next", False):
+                cfg["auto_start_next"] = False
             state = load_state(root)
             task = args.task or state.get("task_id")
             ok, state = merge_approved(root, cfg, state, task)
@@ -1455,6 +1706,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "board_transition_error": state.get("board_transition_error"),
                 "errors": errors,
                 "next_gate": state.get("next_gate"),
+                "next_task_started": state.get("next_task_started"),
                 "direction": state.get("direction"),
                 "state": state,
             }, ensure_ascii=False, indent=2))
