@@ -407,7 +407,7 @@ class BackupManager {
             throw new IOException("Could not write global preferences");
         }
         if (!globalValues.containsKey("AzureRegion")) {
-            global.edit().putString("AzureRegion", "westus3").commit();
+            global.edit().putString("AzureRegion", "").commit();
         }
 
         for (Map.Entry<String, Map<String, Object>> entry : perAppValues.entrySet()) {

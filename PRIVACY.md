@@ -23,12 +23,23 @@ translation provider:
 | Provider | When | Destination | Data |
 | --- | --- | --- | --- |
 | Google ML Kit (default) | Model download only; translation runs offline after download | Google Play services / ML Kit model delivery | Language pair and model download metadata |
-| Microsoft Azure Translator | Only if you select provider **Microsoft** and save your own key | `https://api.cognitive.microsofttranslator.com/translate` | Text being translated and your Azure region header |
+| Microsoft Azure Translator | Only if you select provider **Microsoft** and save your own key | `https://api.cognitive.microsofttranslator.com/translate` | Text being translated; the `Ocp-Apim-Subscription-Region` header only when Azure Region is set (regional resource; blank = Global, no header) |
 | Yandex Translate | Only if you select provider **Yandex** and save an existing key | `https://translate.yandex.net/api/v1.5/tr/translate` | Text being translated |
 
 The developer does not operate a proxy for these requests and does not receive your text, key or
 translation history. As with any third-party API, the chosen provider's own terms and privacy
 policy apply.
+
+### Azure region header (Global vs regional)
+
+`AzureRegion` defaults to **blank** in the public build (Global behavior, no
+`Ocp-Apim-Subscription-Region` header). A regional Azure Translator resource requires its
+**Location** value in Azure Region so the app sends the header. Validation recorded for the
+public build: a regional resource key with its matching region header returned **HTTP 200**
+(translation `Olá` → `Hello`), while the same regional key with no region header returned
+**HTTP 401** — expected for a regional key, since blank is only for a Global resource. Global
+and regional keys are not interchangeable; the app and Doctor show actionable 401/404 hints and
+never log the key.
 
 ## Permissions
 
