@@ -1,0 +1,1486 @@
+#!/usr/bin/env python3
+"""Deterministic event-driven pipeline controller for AllTrans-Next.
+
+This layer closes the loop between the local Kanban gate and GitHub Actions:
+
+  submit -> push branch + open PR -> wait required CI runs for the exact head SHA
+         -> success: merge PR -> sync base worktree -> return next gate action
+         -> failure: keep worktree, mark task TEST-ERROR via falsifiable event
+                     (ci_fail), persist diagnostics (sanitized), return instructions
+                     -> rectification -> resubmit until success or attempt limit
+
+All commands print a single JSON object. Exit codes:
+  0 success / action completed
+  1 CI or merge/rectification failure (worktree kept)
+  2 SHA-256 snapshot requires revalidation before submission
+  3 invalid state/config/command
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import fcntl
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import kanban_ctl as kc  # noqa: E402
+
+PIPELINE_CONFIG_NAME = "pipeline_config.json"
+PIPELINE_STATE_NAME = "pipeline_state.json"
+PIPELINE_EVENTS_NAME = "pipeline_events.jsonl"
+SCHEMA_VERSION = 1
+
+DEFAULT_CONFIG: Dict[str, Any] = {
+    "schema_version": 1,
+    "repo": "camillanapoles/AllTrans-Next",
+    "remote": "fork",
+    "base_branch": "feat/azure-region",
+    "base_worktree": "../AllTrans-Next",
+    "required_workflows": ["Kanban Governance"],
+    "required_events": ["push", "pull_request"],
+    "merge_method": "merge",
+    "poll_interval_seconds": 10,
+    "wait_timeout_seconds": 1800,
+    "max_attempts": 5,
+    "git_timeout_seconds": 120,
+    "gh_timeout_seconds": 120,
+    "rectify_timeout_seconds": 600,
+    "merge_sync_retries": 3,
+    "merge_sync_delay_seconds": 1,
+    "cleanup_worktree_on_success": False,
+}
+
+
+class PipelineError(Exception):
+    def __init__(self, message: str, exit_code: int = 3, data: Optional[Dict[str, Any]] = None) -> None:
+        super().__init__(message)
+        self.exit_code = exit_code
+        self.data = data or {}
+
+
+def utcnow() -> str:
+    return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def sanitize(text: Any, limit: int = 1200) -> str:
+    value = kc.sanitize_text(str(text or ""))
+    return value[:limit]
+
+
+def _deep_merge(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
+    out = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = _deep_merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+
+
+def governance_dir(root: Path) -> Path:
+    return root / "governance"
+
+
+def load_pipeline_config(root: Path) -> Dict[str, Any]:
+    path = governance_dir(root) / PIPELINE_CONFIG_NAME
+    cfg = dict(DEFAULT_CONFIG)
+    if path.is_file():
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise PipelineError("Invalid %s: %s" % (path, exc), 3)
+        if not isinstance(raw, dict):
+            raise PipelineError("%s must be a JSON object" % path, 3)
+        cfg = _deep_merge(cfg, raw)
+    return cfg
+
+
+def state_path(root: Path) -> Path:
+    return governance_dir(root) / PIPELINE_STATE_NAME
+
+
+def pipeline_events_path(root: Path) -> Path:
+    return governance_dir(root) / PIPELINE_EVENTS_NAME
+
+
+def default_state() -> Dict[str, Any]:
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "updated_at": None,
+        "phase": "IDLE",
+        "status": "idle",
+        "task_id": None,
+        "branch": None,
+        "worktree": None,
+        "base_branch": None,
+        "attempt": 0,
+        "head_sha": None,
+        "last_submitted_sha": None,
+        "pr_number": None,
+        "pr_url": None,
+        "runs": [],
+        "failed_runs": [],
+        "failure_preview": "",
+        "board_transition_error": None,
+        "next_gate": None,
+        "direction": None,
+        "merged_at": None,
+        "base_head": None,
+    }
+
+
+def load_state(root: Path) -> Dict[str, Any]:
+    state = default_state()
+    path = state_path(root)
+    if path.is_file():
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            raw = None
+        if isinstance(raw, dict):
+            state.update(raw)
+    return state
+
+
+def save_state(root: Path, state: Dict[str, Any]) -> None:
+    state["updated_at"] = utcnow()
+    kc.write_json_atomic(state_path(root), state)
+
+
+def append_pipeline_event(root: Path, event: Dict[str, Any]) -> None:
+    path = pipeline_events_path(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    seq = 0
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                seq = max(seq, int(json.loads(line).get("seq", 0)))
+            except (json.JSONDecodeError, TypeError, ValueError):
+                continue
+    payload = {"schema_version": SCHEMA_VERSION, "seq": seq + 1, "at": utcnow()}
+    payload.update(event)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(payload, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def _run(args: List[str], cwd: Path, timeout: float, env: Optional[Dict[str, str]] = None) -> Tuple[int, str, str]:
+    try:
+        proc = subprocess.run(
+            args,
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=timeout,
+            env=env,
+        )
+        return proc.returncode, proc.stdout or "", proc.stderr or ""
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout if isinstance(exc.stdout, str) else ""
+        err = exc.stderr if isinstance(exc.stderr, str) else ""
+        return 124, out, (err + "\ntimeout after %ss" % timeout).strip()
+    except FileNotFoundError as exc:
+        return 127, "", "%s: %s" % (type(exc).__name__, exc)
+
+
+def git(root: Path, cfg: Dict[str, Any], *args: str) -> Tuple[int, str, str]:
+    return _run(["git", *args], root, float(cfg.get("git_timeout_seconds", 120)))
+
+
+def gh(root: Path, cfg: Dict[str, Any], *args: str, timeout: Optional[float] = None) -> Tuple[int, str, str]:
+    binary = os.environ.get("PIPELINE_GH_BIN", "gh")
+    env = dict(os.environ)
+    env["PIPELINE_WORKTREE"] = str(root)
+    return _run([binary, *args], root, float(timeout if timeout is not None else cfg.get("gh_timeout_seconds", 120)), env)
+
+
+def kanban(root: Path, *args: str) -> Tuple[int, Dict[str, Any], str]:
+    script = HERE / "kanban_ctl.py"
+    rc, out, err = _run(
+        [sys.executable, str(script), "--root", str(root), *args],
+        root,
+        120,
+    )
+    raw = out + err
+    data: Dict[str, Any] = {}
+    text = out.strip()
+    if text:
+        try:
+            parsed = json.loads(text)
+            if isinstance(parsed, dict):
+                data = parsed
+        except json.JSONDecodeError:
+            data = {}
+    return rc, data, raw
+
+
+def gate_of(root: Path) -> Dict[str, Any]:
+    rc, data, raw = kanban(root, "gate")
+    if rc != 0 or not data:
+        return {"action": "FIX_BOARD", "task_id": None, "reason": raw.strip(), "command": None}
+    return data
+
+
+def resolve_base_worktree(root: Path, cfg: Dict[str, Any]) -> Optional[Path]:
+    raw = cfg.get("base_worktree")
+    if not raw:
+        return None
+    candidate = Path(str(raw))
+    if not candidate.is_absolute():
+        candidate = (root / candidate).resolve()
+    if candidate.is_dir():
+        return candidate
+    return None
+
+
+def resolve_dir(root: Path, value: Optional[str]) -> Optional[Path]:
+    if not value:
+        return None
+    candidate = Path(value)
+    if not candidate.is_absolute():
+        candidate = (root / candidate).resolve()
+    return candidate if candidate.is_dir() else None
+
+
+def base_branch_of(base_root: Optional[Path]) -> Optional[str]:
+    if base_root is None:
+        return None
+    rc, out, _ = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"], base_root, 30)
+    return out.strip() if rc == 0 else None
+
+
+def _direction_rectify(root: Path, state: Dict[str, Any], gate: Dict[str, Any], reason: str) -> Dict[str, Any]:
+    task = state.get("task_id")
+    branch = state.get("branch")
+    command = gate.get("command")
+    cmd_lines = [
+        "cd %s" % shlex.quote(str(root)),
+        "python3 governance/kanban_ctl.py check",
+        "python3 governance/kanban_ctl.py gate",
+    ]
+    if command:
+        cmd_lines.append(command)
+    cmd_lines.append(
+        "python3 governance/pipeline_ctl.py loop --task %s"
+        % (shlex.quote(task) if task else "'<TAREFA>'")
+    )
+    return {
+        "action": "RECTIFY_IN_KEPT_WORKTREE",
+        "execution_mode": "current_worktree_repair",
+        "task_id": task,
+        "branch": branch,
+        "worktree": str(root),
+        "worktree_kept": True,
+        "next_state": "TEST-ERROR" if task else None,
+        "next_gate": gate,
+        "reason": reason,
+        "instruction": (
+            "CI nao aprovou. O worktree foi mantido (nada foi mesclado). Corrigir no worktree, "
+            "reexecutar o gate local e reenviar com loop/submit ate CI verde e merge."
+        ),
+        "commands": cmd_lines,
+    }
+
+
+def _direction_merge(root: Path, state: Dict[str, Any], gate: Dict[str, Any]) -> Dict[str, Any]:
+    task = state.get("task_id")
+    cmd = "python3 governance/pipeline_ctl.py merge"
+    if task:
+        cmd += " --task %s" % shlex.quote(task)
+    return {
+        "action": "MERGE_APPROVED_CI",
+        "execution_mode": "current_worktree_pipeline",
+        "task_id": task,
+        "branch": state.get("branch"),
+        "worktree": str(root),
+        "worktree_kept": True,
+        "next_gate": gate,
+        "reason": "CI obrigatorio aprovado para o head SHA atual; merge autorizado.",
+        "instruction": "Executar o merge do PR aprovado e sincronizar o worktree base; depois iniciar a proxima acao do gate.",
+        "commands": [cmd],
+    }
+
+
+def _board_task_state(root: Path, task: str) -> Optional[str]:
+    try:
+        raw = kc.read_json(governance_dir(root) / "board.json")
+        for item in raw.get("tasks", []):
+            if item.get("id") == task:
+                return item.get("state")
+    except Exception:
+        return None
+    return None
+
+
+def _git_tracked_dirty(root: Path, cfg: Dict[str, Any]) -> bool:
+    rc, out, _ = git(root, cfg, "status", "--porcelain")
+    return rc == 0 and bool(out.strip())
+
+
+def _assert_clean_for_submit(root: Path, cfg: Dict[str, Any]) -> None:
+    rc, data, raw = kanban(root, "check")
+    if rc == 2:
+        raise PipelineError(
+            "REVALIDATE_REQUIRED: SHA-256 snapshot dirty; run revalidate before pipeline submit",
+            exit_code=2,
+            data={"direction": {
+                "action": "REVALIDATE",
+                "worktree_kept": True,
+                "worktree": str(root),
+                "commands": [
+                    "cd %s" % shlex.quote(str(root)),
+                    "python3 governance/kanban_ctl.py revalidate --reason '<motivo>'",
+                    "python3 governance/kanban_ctl.py check",
+                ],
+            }},
+        )
+    if rc != 0:
+        raise PipelineError(
+            "Board/snapshot invalid before pipeline submit: %s" % sanitize(raw),
+            exit_code=3,
+        )
+    if _git_tracked_dirty(root, cfg):
+        rc_status, out, _ = git(root, cfg, "status", "--porcelain")
+        raise PipelineError(
+            "Working tree has uncommitted changes; commit before submitting:\n%s" % sanitize(out),
+            exit_code=3,
+        )
+
+
+def _ensure_rectified_ready(root: Path, cfg: Dict[str, Any], task: Optional[str], attempt: int) -> None:
+    rc, data, raw = kanban(root, "check")
+    if rc == 2:
+        reason = "pipeline rectification attempt %d for %s" % (attempt, task or "branch")
+        rc_r, data_r, raw_r = kanban(root, "revalidate", "--reason", reason)
+        if rc_r != 0:
+            raise PipelineError("revalidate failed after rectification: %s" % sanitize(raw_r), 3)
+        rc, data, raw = kanban(root, "check")
+    if rc != 0:
+        raise PipelineError(
+            "Board/snapshot invalid after rectification: %s" % sanitize(raw),
+            3,
+        )
+    rc_status, out, _ = git(root, cfg, "status", "--porcelain")
+    if rc_status != 0:
+        raise PipelineError("git status failed: %s" % sanitize(out), 3)
+    if out.strip():
+        rc_add, out_add, err_add = git(root, cfg, "add", "-A")
+        if rc_add != 0:
+            raise PipelineError("git add failed: %s" % sanitize(out_add + err_add), 3)
+        rc_cached, _, _ = git(root, cfg, "diff", "--cached", "--quiet")
+        if rc_cached == 1:
+            message = "chore(pipeline): rectify attempt %d for %s" % (attempt, task or "branch")
+            rc_c, out_c, err_c = git(root, cfg, "commit", "-m", message)
+            if rc_c != 0:
+                raise PipelineError("git commit failed after rectification: %s" % sanitize(out_c + err_c), 3)
+    rc, data, raw = kanban(root, "check")
+    if rc != 0:
+        raise PipelineError("SHA-256 snapshot not clean after rectification commit: %s" % sanitize(raw), 3)
+
+
+def _commit_governance(root: Path, cfg: Dict[str, Any], message: str) -> Tuple[bool, str]:
+    rc, out, err = git(
+        root,
+        cfg,
+        "add",
+        "governance/board.json",
+        "governance/snapshot.json",
+        "governance/BOARD.md",
+        "governance/events.jsonl",
+    )
+    if rc != 0:
+        return False, sanitize(out + err)
+    rc, _, _ = git(root, cfg, "diff", "--cached", "--quiet")
+    if rc == 0:
+        return True, "no governance file changes to commit"
+    rc, out, err = git(root, cfg, "commit", "-m", message)
+    if rc != 0:
+        return False, sanitize(out + err)
+    return True, "committed"
+
+
+def _push_and_ensure_pr(
+    root: Path,
+    cfg: Dict[str, Any],
+    state: Dict[str, Any],
+    task: Optional[str],
+    branch: str,
+    title: Optional[str],
+    body: Optional[str],
+) -> Dict[str, Any]:
+    rc, out, err = git(root, cfg, "push", "-u", str(cfg["remote"]), branch)
+    if rc != 0:
+        raise PipelineError("git push failed: %s" % sanitize(out + err), 3)
+    rc, out, err = git(root, cfg, "rev-parse", "HEAD")
+    if rc != 0:
+        raise PipelineError("cannot resolve HEAD: %s" % sanitize(out + err), 3)
+    head_sha = out.strip()
+    repo = cfg["repo"]
+    rc, out, err = gh(
+        root,
+        cfg,
+        "pr",
+        "list",
+        "-R",
+        repo,
+        "--head",
+        branch,
+        "--state",
+        "open",
+        "--json",
+        "number,url,state,headRefOid",
+    )
+    if rc != 0:
+        raise PipelineError("gh pr list failed: %s" % sanitize(out + err), 3)
+    try:
+        prs = json.loads(out or "[]")
+    except json.JSONDecodeError:
+        raise PipelineError("gh pr list returned invalid JSON: %s" % sanitize(out), 3)
+    if not isinstance(prs, list):
+        prs = []
+    pr = prs[0] if prs else None
+    if pr is None:
+        pr_title = title or ("chore: pipeline submission for %s" % (task or branch))
+        pr_body = body or (
+            "Pipeline submission for task %s on branch %s (attempt %s). "
+            "Governanca deterministica + CI obrigatorio." % (task or "n/a", branch, state.get("attempt", 0) + 1)
+        )
+        rc, out, err = gh(
+            root,
+            cfg,
+            "pr",
+            "create",
+            "-R",
+            repo,
+            "--base",
+            str(cfg["base_branch"]),
+            "--head",
+            branch,
+            "--title",
+            pr_title,
+            "--body",
+            pr_body,
+        )
+        if rc != 0:
+            raise PipelineError("gh pr create failed: %s" % sanitize(out + err), 3)
+        url = (out.strip().splitlines() or [""])[-1].strip()
+        match = re.search(r"/pull/(\d+)$", url)
+        number = int(match.group(1)) if match else None
+        if number is None:
+            rc, out_n, err_n = gh(root, cfg, "pr", "view", url, "-R", repo, "--json", "number,url")
+            if rc == 0:
+                try:
+                    data = json.loads(out_n)
+                    number = int(data.get("number"))
+                    url = data.get("url") or url
+                except Exception:
+                    pass
+        if number is None:
+            raise PipelineError("cannot determine PR number from gh pr create: %s" % sanitize(url), 3)
+        pr = {"number": number, "url": url, "state": "OPEN", "headRefOid": head_sha}
+    return {"head_sha": head_sha, "pr": pr}
+
+
+def _collect_ci_runs(root: Path, cfg: Dict[str, Any], branch: str, sha: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
+    repo = cfg["repo"]
+    rc, out, err = gh(
+        root,
+        cfg,
+        "run",
+        "list",
+        "-R",
+        repo,
+        "--branch",
+        branch,
+        "--limit",
+        "50",
+        "--json",
+        "databaseId,name,status,conclusion,headSha,event,url,createdAt,updatedAt",
+    )
+    if rc != 0:
+        raise PipelineError("gh run list failed: %s" % sanitize(out + err), 3)
+    try:
+        runs = json.loads(out or "[]")
+    except json.JSONDecodeError:
+        raise PipelineError("gh run list returned invalid JSON: %s" % sanitize(out), 3)
+    if not isinstance(runs, list):
+        runs = []
+    required_workflows = list(cfg.get("required_workflows") or [])
+    required_events = list(cfg.get("required_events") or [])
+    matched = [
+        r for r in runs
+        if isinstance(r, dict)
+        and r.get("headSha") == sha
+        and r.get("name") in required_workflows
+    ]
+    missing: List[str] = []
+    pending: List[str] = []
+    failed: List[Dict[str, Any]] = []
+    selected: List[Dict[str, Any]] = []
+    for workflow in required_workflows:
+        events = required_events or [None]
+        for event_name in events:
+            candidates = [
+                r for r in matched
+                if r.get("name") == workflow and (event_name is None or r.get("event") == event_name)
+            ]
+            label = "%s[%s]" % (workflow, event_name or "any")
+            if not candidates:
+                missing.append(label)
+                continue
+            candidates.sort(key=lambda r: (str(r.get("updatedAt") or ""), int(r.get("databaseId") or 0)))
+            run = candidates[-1]
+            info = {
+                "id": run.get("databaseId"),
+                "name": run.get("name"),
+                "event": run.get("event"),
+                "status": run.get("status"),
+                "conclusion": run.get("conclusion"),
+                "url": run.get("url"),
+                "head_sha": run.get("headSha"),
+            }
+            selected.append(info)
+            status = str(run.get("status") or "").lower()
+            conclusion = str(run.get("conclusion") or "").lower()
+            if status != "completed":
+                pending.append(label)
+            elif conclusion != "success":
+                failed.append(info)
+    return selected, failed, missing + pending
+
+
+def _fetch_failure_preview(root: Path, cfg: Dict[str, Any], failed_runs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    out_list: List[Dict[str, Any]] = []
+    for run in failed_runs[:3]:
+        rid = run.get("id")
+        preview = ""
+        if rid is not None:
+            rc, out, err = gh(
+                root,
+                cfg,
+                "run",
+                "view",
+                str(rid),
+                "-R",
+                cfg["repo"],
+                "--log-failed",
+                timeout=float(cfg.get("gh_timeout_seconds", 120)),
+            )
+            preview = sanitize((out or "") + ("\n" + err if err else ""), 1200)
+        item = dict(run)
+        item["log_preview"] = preview
+        out_list.append(item)
+    return out_list
+
+
+def _apply_ci_failure(root: Path, cfg: Dict[str, Any], state: Dict[str, Any], task: Optional[str], reason: str, failed_runs: List[Dict[str, Any]]) -> Tuple[Optional[str], Optional[Dict[str, Any]]]:
+    if not task:
+        return None, None
+    first = failed_runs[0] if failed_runs else {}
+    run_id = str(first.get("id") or "")
+    url = str(first.get("url") or "")
+    workflow = str(first.get("name") or (cfg.get("required_workflows") or ["CI"])[0])
+    conclusion = str(first.get("conclusion") or "failure")
+    head_sha = str(state.get("head_sha") or "")
+    args = [
+        "event",
+        "--task",
+        task,
+        "--event",
+        "ci_fail",
+        "--reason",
+        " ".join(reason.split())[:400],
+        "--ci-run-id",
+        run_id,
+        "--ci-url",
+        url,
+        "--ci-workflow",
+        workflow,
+        "--ci-conclusion",
+        conclusion,
+        "--ci-head-sha",
+        head_sha,
+    ]
+    rc, data, raw = kanban(root, *args)
+    if rc != 0:
+        err = sanitize(raw, 600)
+        state["board_transition_error"] = err
+        return err, None
+    state["board_transition_error"] = None
+    message = "chore(governance): mark %s TEST-ERROR after CI failure (attempt %s)" % (
+        task,
+        state.get("attempt", 0),
+    )
+    ok, commit_info = _commit_governance(root, cfg, message)
+    details = {"event_result": data, "commit": commit_info, "committed": ok}
+    if not ok:
+        state["board_transition_error"] = "governance transition saved but commit failed: %s" % commit_info
+    return None, details
+
+
+def submit_attempt(
+    root: Path,
+    cfg: Dict[str, Any],
+    state: Dict[str, Any],
+    task: Optional[str],
+    branch: str,
+    title: Optional[str],
+    body: Optional[str],
+) -> Dict[str, Any]:
+    _assert_clean_for_submit(root, cfg)
+    if branch == cfg.get("base_branch"):
+        raise PipelineError("refusing to submit directly from base branch %s; use a task branch worktree" % branch, 3)
+    state.update({
+        "task_id": task,
+        "branch": branch,
+        "worktree": str(root),
+        "base_branch": cfg.get("base_branch"),
+    })
+    state["attempt"] = int(state.get("attempt", 0)) + 1
+    info = _push_and_ensure_pr(root, cfg, state, task, branch, title, body)
+    state.update({
+        "phase": "CI_PENDING",
+        "status": "pending",
+        "head_sha": info["head_sha"],
+        "last_submitted_sha": info["head_sha"],
+        "pr_number": info["pr"].get("number"),
+        "pr_url": info["pr"].get("url"),
+        "runs": [],
+        "failed_runs": [],
+        "failure_preview": "",
+        "board_transition_error": None,
+        "last_error": None,
+        "next_gate": None,
+    })
+    save_state(root, state)
+    append_pipeline_event(root, {
+        "type": "pipeline_submitted",
+        "task_id": task,
+        "branch": branch,
+        "attempt": state["attempt"],
+        "head_sha": info["head_sha"],
+        "pr_number": state["pr_number"],
+        "pr_url": state["pr_url"],
+    })
+    return state
+
+
+def wait_for_ci(
+    root: Path,
+    cfg: Dict[str, Any],
+    state: Dict[str, Any],
+    task: Optional[str],
+    sha: str,
+    branch: str,
+) -> Tuple[bool, Dict[str, Any]]:
+    deadline = time.monotonic() + float(cfg.get("wait_timeout_seconds", 1800))
+    interval = float(cfg.get("poll_interval_seconds", 10))
+    selected: List[Dict[str, Any]] = []
+    failed: List[Dict[str, Any]] = []
+    waiting_for: List[str] = []
+    timed_out = False
+    while True:
+        selected, failed, waiting_for = _collect_ci_runs(root, cfg, branch, sha)
+        if failed or (selected and not waiting_for):
+            break
+        if time.monotonic() >= deadline:
+            timed_out = True
+            break
+        time.sleep(max(0.0, interval))
+    state["runs"] = selected
+    if not failed and not waiting_for and not timed_out:
+        state.update({
+            "phase": "CI_PASSED",
+            "status": "pending",
+            "failed_runs": [],
+            "failure_preview": "",
+        })
+        gate = gate_of(root)
+        direction = _direction_merge(root, state, gate)
+        state["next_gate"] = gate
+        state["direction"] = direction
+        save_state(root, state)
+        append_pipeline_event(root, {
+            "type": "pipeline_ci_passed",
+            "task_id": task,
+            "branch": branch,
+            "head_sha": sha,
+            "runs": selected,
+        })
+        return True, state
+    # CI failed or timed out: keep worktree, record sanitized diagnostics and status event.
+    failed_for_preview = failed or [r for r in selected if str(r.get("conclusion") or "").lower() != "success"]
+    if timed_out and not failed_for_preview:
+        failed_for_preview = [{
+            "id": None,
+            "name": "timeout",
+            "event": "pipeline",
+            "status": "timeout",
+            "conclusion": "timed_out",
+            "url": None,
+            "head_sha": sha,
+        }]
+    previews = _fetch_failure_preview(root, cfg, failed_for_preview)
+    ids = ", ".join(str(r.get("id")) for r in failed_for_preview if r.get("id") is not None) or "none"
+    reason = (
+        "GitHub Actions CI timed out waiting for %s at %s" % (", ".join(waiting_for) or "checks", sha)
+        if timed_out
+        else "GitHub Actions CI failed for head %s (runs: %s)" % (sha, ids)
+    )
+    state["failed_runs"] = previews
+    state["failure_preview"] = sanitize(
+        " | ".join(
+            "%s#%s[%s]=%s: %s" % (
+                r.get("name"), r.get("id"), r.get("event"), r.get("conclusion"), r.get("log_preview", "")
+            )
+            for r in previews
+        ),
+        1200,
+    )
+    board_error, transition_details = _apply_ci_failure(root, cfg, state, task, reason, failed_for_preview)
+    if transition_details:
+        state["ci_failure_transition"] = transition_details
+    state.update({
+        "phase": "CI_TIMEOUT" if timed_out else "CI_FAILED",
+        "status": "error",
+    })
+    gate = gate_of(root)
+    direction = _direction_rectify(root, state, gate, reason)
+    state["next_gate"] = gate
+    state["direction"] = direction
+    save_state(root, state)
+    append_pipeline_event(root, {
+        "type": "pipeline_ci_timeout" if timed_out else "pipeline_ci_failed",
+        "task_id": task,
+        "branch": branch,
+        "head_sha": sha,
+        "failed_runs": previews,
+        "board_transition_error": board_error,
+        "next_gate_action": gate.get("action"),
+        "next_gate_task": gate.get("task_id"),
+    })
+    return False, state
+
+
+def _next_session_direction(base_root: Path, gate: Dict[str, Any], state: Dict[str, Any], branch: str, worktree: Optional[Path]) -> Dict[str, Any]:
+    action = gate.get("action")
+    task_id = gate.get("task_id")
+    suggested_branch = "chore/%s" % (str(task_id or "next").lower())
+    suggested_worktree = str((base_root.parent / ("AllTrans-Next-%s" % (str(task_id or "next").lower()))).resolve())
+    commands: List[str] = [
+        "cd %s" % shlex.quote(str(base_root)),
+        "python3 governance/kanban_ctl.py check",
+        "python3 governance/kanban_ctl.py gate",
+    ]
+    if gate.get("command"):
+        commands.append(str(gate["command"]))
+    direction = {
+        "action": "DISPATCH_NEXT",
+        "execution_mode": "new_session_or_subagent_in_new_worktree",
+        "task_id": task_id,
+        "next_gate": gate,
+        "gate_action": action,
+        "instruction": (
+            "CI verde e PR mergeado; worktree base sincronizado. Iniciar nova sessao/subagente "
+            "e executar a acao unica do gate (%s %s) direcionando a proxima tarefa da fila."
+            % (action, task_id or "")
+        ).strip(),
+        "commands": commands,
+        "suggested_worktree": suggested_worktree,
+        "suggested_branch": suggested_branch,
+        "worktree_kept": False,
+        "merged_task": state.get("task_id"),
+        "merged_branch": branch,
+        "merged_head_sha": state.get("head_sha"),
+    }
+    if worktree is not None and worktree.exists():
+        direction["cleanup_worktree_command"] = "git -C %s worktree remove %s" % (
+            shlex.quote(str(base_root)),
+            shlex.quote(str(worktree)),
+        )
+    return direction
+
+
+def merge_approved(
+    root: Path,
+    cfg: Dict[str, Any],
+    state: Dict[str, Any],
+    task: Optional[str],
+) -> Tuple[bool, Dict[str, Any]]:
+    if state.get("phase") != "CI_PASSED":
+        raise PipelineError(
+            "merge requires phase CI_PASSED, current phase is %s" % state.get("phase"),
+            exit_code=3,
+        )
+    rc, out, err = git(root, cfg, "rev-parse", "HEAD")
+    current_sha = out.strip() if rc == 0 else ""
+    if current_sha != state.get("head_sha"):
+        raise PipelineError(
+            "HEAD changed since CI approval (approved %s, current %s); resubmit to run CI on new SHA"
+            % (state.get("head_sha"), current_sha),
+            exit_code=3,
+        )
+    pr_number = state.get("pr_number")
+    if pr_number is None:
+        raise PipelineError("missing PR number for merge", exit_code=3)
+    method = str(cfg.get("merge_method", "merge"))
+    flag = {"merge": "--merge", "squash": "--squash", "rebase": "--rebase"}.get(method, "--merge")
+    branch = str(state.get("branch"))
+    base_root = resolve_base_worktree(root, cfg)
+    base_before = None
+    if base_root is not None:
+        rc_b, out_b, _ = git(base_root, cfg, "rev-parse", "HEAD")
+        base_before = out_b.strip() if rc_b == 0 else None
+    rc, out, err = gh(
+        root,
+        cfg,
+        "pr",
+        "merge",
+        str(pr_number),
+        "-R",
+        cfg["repo"],
+        flag,
+        timeout=float(cfg.get("gh_timeout_seconds", 120)),
+    )
+    if rc != 0:
+        reason = "gh pr merge failed: %s" % sanitize(out + err, 600)
+        state.update({"phase": "MERGE_FAILED", "status": "error"})
+        gate = gate_of(root)
+        direction = _direction_rectify(root, state, gate, reason)
+        state["next_gate"] = gate
+        state["direction"] = direction
+        save_state(root, state)
+        append_pipeline_event(root, {
+            "type": "pipeline_merge_failed",
+            "task_id": task,
+            "branch": branch,
+            "pr_number": pr_number,
+            "reason": reason,
+        })
+        return False, state
+
+    state["merged_at"] = utcnow()
+    next_gate: Optional[Dict[str, Any]] = None
+    base_sync_error = None
+    base_head = None
+    if base_root is not None:
+        retries = max(1, int(cfg.get("merge_sync_retries", 3)))
+        delay = max(0.0, float(cfg.get("merge_sync_delay_seconds", 1)))
+        for attempt in range(retries):
+            base_sync_error = None
+            rc_f, out_f, err_f = git(base_root, cfg, "fetch", str(cfg["remote"]))
+            if rc_f != 0:
+                base_sync_error = "git fetch in base worktree failed: %s" % sanitize(out_f + err_f)
+            else:
+                rc_m, out_m, err_m = git(
+                    base_root,
+                    cfg,
+                    "merge",
+                    "--ff-only",
+                    "%s/%s" % (cfg["remote"], cfg["base_branch"]),
+                )
+                if rc_m != 0:
+                    base_sync_error = "base worktree fast-forward failed: %s" % sanitize(out_m + err_m)
+                else:
+                    rc_h, out_h, _ = git(base_root, cfg, "rev-parse", "HEAD")
+                    base_head = out_h.strip() if rc_h == 0 else None
+                    if base_before and base_head == base_before and attempt + 1 < retries:
+                        # Remote ref may not have propagated the merge yet; retry fetch/merge.
+                        if delay:
+                            time.sleep(delay)
+                        continue
+                    rc_c, check_data, check_raw = kanban(base_root, "check")
+                    if rc_c == 2:
+                        base_sync_error = "base worktree snapshot dirty after merge: %s" % sanitize(check_raw, 600)
+                    elif rc_c != 0:
+                        base_sync_error = "base worktree invalid after merge: %s" % sanitize(check_raw, 600)
+                    else:
+                        next_gate = gate_of(base_root)
+                    break
+            if attempt + 1 < retries and delay:
+                time.sleep(delay)
+    else:
+        base_sync_error = "base worktree not available; set --base-worktree or pipeline_config.base_worktree"
+
+    if base_sync_error:
+        reason = base_sync_error
+        state.update({
+            "phase": "MERGED_UNSYNCED",
+            "status": "error",
+            "next_gate": gate_of(root),
+            "base_head": base_head,
+        })
+        direction = {
+            "action": "SYNC_BASE_WORKTREE",
+            "execution_mode": "current_worktree_repair",
+            "task_id": task,
+            "worktree": str(base_root) if base_root else None,
+            "worktree_kept": True,
+            "reason": reason,
+            "instruction": (
+                "PR foi mergeado no remoto, mas o worktree base nao sincronizou. Resolver no worktree base "
+                "e rodar check/gate antes de continuar."
+            ),
+            "commands": [
+                "cd %s" % shlex.quote(str(base_root or root)),
+                "git fetch %s" % cfg["remote"],
+                "git merge --ff-only %s/%s" % (cfg["remote"], cfg["base_branch"]),
+                "python3 governance/kanban_ctl.py check",
+                "python3 governance/kanban_ctl.py gate",
+            ],
+        }
+        state["direction"] = direction
+        save_state(root, state)
+        append_pipeline_event(root, {
+            "type": "pipeline_merged_unsynced",
+            "task_id": task,
+            "branch": branch,
+            "pr_number": pr_number,
+            "error": sanitize(reason, 600),
+        })
+        return False, state
+
+    gate_root = base_root if base_root is not None else root
+    if next_gate is None:
+        next_gate = gate_of(gate_root)
+    direction = _next_session_direction(gate_root, next_gate, state, branch, root)
+    state.update({
+        "phase": "MERGED",
+        "status": "success",
+        "pr_number": pr_number,
+        "pr_url": state.get("pr_url"),
+        "next_gate": next_gate,
+        "direction": direction,
+        "base_head": base_head,
+    })
+    save_state(root, state)
+    append_pipeline_event(root, {
+        "type": "pipeline_merged",
+        "task_id": task,
+        "branch": branch,
+        "pr_number": pr_number,
+        "head_sha": current_sha,
+        "base_head": base_head,
+        "next_gate_action": next_gate.get("action"),
+        "next_gate_task": next_gate.get("task_id"),
+    })
+    # Persist the final return/state in the base worktree (ignored by git/snapshot) so a new session can read it.
+    if base_root is not None:
+        try:
+            base_state = load_state(base_root)
+            base_state.update(state)
+            save_state(base_root, base_state)
+            append_pipeline_event(base_root, {
+                "type": "pipeline_merged",
+                "task_id": task,
+                "branch": branch,
+                "pr_number": pr_number,
+                "head_sha": current_sha,
+                "base_head": base_head,
+                "next_gate_action": next_gate.get("action"),
+                "next_gate_task": next_gate.get("task_id"),
+            })
+        except Exception:
+            pass
+    if bool(cfg.get("cleanup_worktree_on_success")):
+        _cleanup_task_worktree(base_root, root, branch, cfg)
+    return True, state
+
+
+def _cleanup_task_worktree(base_root: Optional[Path], root: Path, branch: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
+    result = {"attempted": True, "removed_worktree": False, "deleted_branch": False, "error": None}
+    if base_root is None or base_root.resolve() == root.resolve() and base_root == root:
+        result["error"] = "base worktree unavailable or same as task worktree"
+        return result
+    try:
+        rc, out, err = git(base_root, cfg, "worktree", "remove", str(root))
+        if rc == 0:
+            result["removed_worktree"] = True
+        else:
+            result["error"] = sanitize(out + err, 400)
+            return result
+        rc, out, err = git(base_root, cfg, "branch", "-d", branch)
+        if rc == 0:
+            result["deleted_branch"] = True
+        else:
+            result["error"] = sanitize(out + err, 400)
+    except Exception as exc:
+        result["error"] = "%s: %s" % (type(exc).__name__, sanitize(str(exc), 300))
+    return result
+
+
+def _execute_shell(command: str, cwd: Path, timeout: float) -> Tuple[int, str, str]:
+    shell = "/bin/sh" if Path("/bin/sh").exists() else None
+    return _run([shell or "sh", "-c", command], cwd, timeout)
+
+
+def loop_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[str, Any]]:
+    cfg = load_pipeline_config(root)
+    state = load_state(root)
+    task = args.task if getattr(args, "task", None) else state.get("task_id")
+    branch_arg = getattr(args, "branch", None)
+    rc_b, out_b, err_b = git(root, cfg, "rev-parse", "--abbrev-ref", "HEAD")
+    if rc_b != 0:
+        raise PipelineError("cannot determine current branch: %s" % sanitize(out_b + err_b), 3)
+    branch = branch_arg or out_b.strip()
+    max_attempts = int(args.max_attempts if getattr(args, "max_attempts", None) is not None else cfg.get("max_attempts", 5))
+    if max_attempts <= 0:
+        raise PipelineError("max_attempts must be positive", 3)
+    if getattr(args, "reset_attempts", False):
+        state["attempt"] = 0
+    if getattr(args, "cleanup_worktree", False):
+        cfg["cleanup_worktree_on_success"] = True
+    rectify_command = getattr(args, "rectify_command", None)
+    attempts_this_run = 0
+    failure_phases = ("CI_FAILED", "CI_TIMEOUT", "RECTIFY_FAILED", "MAX_ATTEMPTS", "MERGE_FAILED")
+    resume_failure = state.get("phase") in failure_phases and state.get("status") == "error"
+    rectify_pending = resume_failure
+
+    def _mark_max(reason_text: str) -> Tuple[int, Dict[str, Any]]:
+        state.update({"phase": "MAX_ATTEMPTS", "status": "error", "last_error": reason_text})
+        gate = gate_of(root)
+        state["next_gate"] = gate
+        state["direction"] = _direction_rectify(root, state, gate, reason_text)
+        save_state(root, state)
+        append_pipeline_event(root, {
+            "type": "pipeline_max_attempts",
+            "task_id": task,
+            "branch": branch,
+            "attempt": state.get("attempt"),
+            "max_attempts": max_attempts,
+        })
+        return 1, state
+
+    while True:
+        if rectify_pending:
+            if rectify_command:
+                rc_r, out_r, err_r = _execute_shell(
+                    rectify_command,
+                    root,
+                    float(cfg.get("rectify_timeout_seconds", 600)),
+                )
+                if rc_r != 0:
+                    reason = "rectify command failed (exit %s): %s" % (rc_r, sanitize(out_r + err_r, 500))
+                    state.update({"phase": "RECTIFY_FAILED", "status": "error", "last_error": reason})
+                    gate = gate_of(root)
+                    state["next_gate"] = gate
+                    state["direction"] = _direction_rectify(root, state, gate, reason)
+                    save_state(root, state)
+                    append_pipeline_event(root, {
+                        "type": "pipeline_rectify_failed",
+                        "task_id": task,
+                        "branch": branch,
+                        "attempt": state.get("attempt"),
+                        "exit_code": rc_r,
+                        "reason": reason,
+                    })
+                    return 1, state
+                state["rectify_exit_code"] = rc_r
+                state["rectify_output_preview"] = sanitize(out_r + err_r, 400)
+                rectify_pending = False
+            elif attempts_this_run == 0:
+                # Resumed after a manual/agent rectification: prepare and resubmit without rerunning a command.
+                rectify_pending = False
+            else:
+                return 1, state
+        if int(state.get("attempt", 0)) >= max_attempts:
+            return _mark_max("max attempts reached (%d); worktree kept for manual rectification" % max_attempts)
+        should_prepare = bool(getattr(args, "auto_commit", False)) or attempts_this_run > 0 or resume_failure
+        try:
+            if should_prepare:
+                _ensure_rectified_ready(root, cfg, task, int(state.get("attempt", 0)) + 1)
+            submit_attempt(
+                root,
+                cfg,
+                state,
+                task,
+                branch,
+                getattr(args, "title", None),
+                getattr(args, "body", None),
+            )
+        except PipelineError as exc:
+            gate = gate_of(root)
+            state.update({"status": "error", "next_gate": gate, "last_error": str(exc)})
+            try:
+                state["direction"] = _direction_rectify(root, state, gate, str(exc))
+                save_state(root, state)
+            except Exception:
+                pass
+            return exc.exit_code, state
+        append_pipeline_event(root, {
+            "type": "pipeline_wait_started",
+            "task_id": task,
+            "branch": branch,
+            "head_sha": state.get("head_sha"),
+            "attempt": state.get("attempt"),
+        })
+        ok, state = wait_for_ci(root, cfg, state, task, str(state.get("head_sha")), branch)
+        attempts_this_run += 1
+        if ok:
+            merged_ok, state = merge_approved(root, cfg, state, task)
+            return (0 if merged_ok else 1), state
+        if int(state.get("attempt", 0)) >= max_attempts:
+            return _mark_max("max attempts reached (%d); worktree kept for manual rectification" % max_attempts)
+        if not rectify_command:
+            return 1, state
+        rectify_pending = True
+
+def next_direction(root: Path) -> Dict[str, Any]:
+    cfg = load_pipeline_config(root)
+    state = load_state(root)
+    gate = gate_of(root)
+    phase = state.get("phase")
+    status = state.get("status")
+    if phase in ("CI_FAILED", "CI_TIMEOUT", "RECTIFY_FAILED", "MAX_ATTEMPTS", "MERGE_FAILED"):
+        direction = _direction_rectify(root, state, gate, state.get("direction", {}).get("reason") if isinstance(state.get("direction"), dict) else "pipeline error")
+        return {
+            "ok": True,
+            "status": "error",
+            "phase": phase,
+            "direction": direction,
+            "worktree_kept": True,
+            "failure_preview": state.get("failure_preview", ""),
+            "state": state,
+            "gate": gate,
+        }
+    if phase == "MERGED_UNSYNCED":
+        return {
+            "ok": True,
+            "status": "error",
+            "phase": phase,
+            "direction": state.get("direction"),
+            "worktree_kept": True,
+            "gate": gate,
+            "state": state,
+        }
+    if phase == "CI_PASSED":
+        direction = _direction_merge(root, state, gate)
+        return {"ok": True, "status": "pending", "phase": phase, "direction": direction, "state": state, "gate": gate}
+    if phase in ("CI_PENDING", "SUBMITTED"):
+        direction = {
+            "action": "WAIT_CI",
+            "execution_mode": "current_worktree_pipeline",
+            "task_id": state.get("task_id"),
+            "branch": state.get("branch"),
+            "worktree": str(root),
+            "worktree_kept": True,
+            "reason": "CI do head SHA atual ainda nao foi avaliado.",
+            "instruction": "Executar wait/loop para acompanhar o CI e aplicar merge ou retorno de erro.",
+            "commands": ["python3 governance/pipeline_ctl.py loop --task %s" % shlex.quote(str(state.get("task_id") or ""))],
+        }
+        return {"ok": True, "status": "pending", "phase": phase, "direction": direction, "state": state, "gate": gate}
+    if phase == "MERGED" and status == "success":
+        # Recompute from the current base gate so a new session sees the actual next action.
+        direction = _next_session_direction(root, gate, state, str(state.get("branch")), None)
+        return {
+            "ok": True,
+            "status": "success",
+            "phase": phase,
+            "direction": direction,
+            "worktree_kept": False,
+            "state": state,
+            "gate": gate,
+        }
+    # IDLE / no pipeline run: normal gate-driven execution as a new session/worktree.
+    base_root = root
+    direction = _next_session_direction(base_root, gate, state, str(state.get("branch") or ""), None)
+    if gate.get("action") == "REVALIDATE":
+        direction["action"] = "REVALIDATE_BEFORE_NEXT"
+        direction["instruction"] = "Snapshot SHA-256 dirty; rodar revalidate --reason antes de qualquer transicao."
+        direction["commands"] = [
+            "cd %s" % shlex.quote(str(root)),
+            "python3 governance/kanban_ctl.py revalidate --reason 'reavaliacao pos-merge/edicao'",
+            "python3 governance/kanban_ctl.py check",
+            "python3 governance/kanban_ctl.py gate",
+        ]
+    return {
+        "ok": True,
+        "status": "idle" if gate.get("action") not in ("FIX_BOARD",) else "error",
+        "phase": phase,
+        "direction": direction,
+        "worktree_kept": False,
+        "state": state,
+        "gate": gate,
+    }
+
+
+def audit_report(root: Path) -> Dict[str, Any]:
+    cfg = load_pipeline_config(root)
+    state = load_state(root)
+    gate = gate_of(root)
+    gov = root / "governance"
+    workflow = root / ".github" / "workflows" / "kanban-governance.yml"
+    workflow_text = workflow.read_text(encoding="utf-8", errors="replace") if workflow.is_file() else ""
+    checks = {
+        "board_json": (gov / "board.json").is_file(),
+        "snapshot_json": (gov / "snapshot.json").is_file(),
+        "kanban_ctl": (gov / "kanban_ctl.py").is_file(),
+        "pipeline_ctl": (gov / "pipeline_ctl.py").is_file(),
+        "pipeline_config": (gov / PIPELINE_CONFIG_NAME).is_file(),
+        "ci_workflow": workflow.is_file(),
+        "ci_workflow_triggers_push_and_pr": ("push:" in workflow_text and "pull_request:" in workflow_text),
+        "pydantic_available": bool(kc.PYDANTIC_AVAILABLE),
+        "pipeline_state_present": state_path(root).is_file(),
+        "pipeline_events_present": pipeline_events_path(root).is_file(),
+    }
+    present = [
+        "board state machine TO DO/DOING/DO-TEST/TEST-DONE/TEST-ERROR/DONE",
+        "hybrid schema validation (Pydantic when available + deterministic always)",
+        "SHA-256 snapshot and mandatory revalidate on edit/create/remove",
+        "event-driven status transitions and gate-driven single next action",
+        "falsifiable run-test (command or manual evidence with hash/secret checks)",
+        "accept revalidation before DONE",
+        "WIP DOING=1 and dependency/cycle invariants",
+        "locks + atomic writes + secret sanitization in output preview",
+        "GitHub Actions workflow Kanban Governance on push/pull_request/workflow_dispatch",
+        "pipeline_ctl submit/wait/merge/loop/next/status/audit with PR + exact-head-SHA CI approval",
+        "CI failure -> ci_fail event -> task TEST-ERROR -> gate RETRY; worktree kept",
+        "CI success -> gh pr merge -> base fast-forward sync -> next gate return for new session",
+        "bounded retry loop with --rectify-command and attempt cap",
+        "pipeline state/events ignored by git/snapshot (no secret/state pollution)",
+    ]
+    required_repo_checks = (
+        "board_json",
+        "snapshot_json",
+        "kanban_ctl",
+        "pipeline_ctl",
+        "pipeline_config",
+        "ci_workflow",
+        "ci_workflow_triggers_push_and_pr",
+    )
+    missing = [name for name in required_repo_checks if not checks.get(name)]
+    environment = {
+        "pydantic_available": checks["pydantic_available"],
+        "pipeline_state_present": checks["pipeline_state_present"],
+        "pipeline_events_present": checks["pipeline_events_present"],
+        "note": "Pydantic ausente localmente opera em fallback deterministico; CI exige hibrido. Estado/eventos do pipeline sao runtime ignorado.",
+    }
+    residual_gaps = [
+        "Branch protection/rulesets on GitHub are external to the repo; configure required status checks to block server-side merge bypass.",
+        "gh authentication, network and workflow availability are environment prerequisites; offline environments return structured error and keep worktree.",
+        "Automatic rectification needs an agent/tool-provided --rectify-command; without it the loop stops with RECTIFY_IN_KEPT_WORKTREE instructions.",
+        "Merge conflicts/base divergence are detected and returned as errors for human/agent resolution; no automatic conflict resolution.",
+        "Pydantic is optional locally (deterministic fallback); the required hybrid check runs in CI (--ci --require-pydantic).",
+        "Pydantic version drift or GitHub API shape changes require CI/test maintenance.",
+        "Infinite loops are prevented by max_attempts; increasing it trades time for retry persistence.",
+        "Cleanup of task worktree/branch after merge is opt-in (cleanup_worktree_on_success or manual command) to avoid deleting a worktree in use.",
+        "Secrets present in raw CI logs are redacted in stored previews, but upstream workflows should still avoid echoing secrets.",
+    ]
+    recommendations = [
+        "Enable branch protection on feat/azure-region requiring Kanban Governance status check.",
+        "Run pipeline_ctl loop from each task worktree after check/gate and before handoff.",
+        "Use a concrete --rectify-command in autonomous agents; keep it deterministic and non-interactive.",
+        "Keep --cleanup-worktree opt-in until the agent session releases the worktree.",
+        "Re-run revalidate whenever any monitored file changes after merge or in the base worktree.",
+    ]
+    return {
+        "ok": True,
+        "action": "PIPELINE_AUDIT",
+        "checks": checks,
+        "missing": missing,
+        "environment": environment,
+        "present": present,
+        "residual_gaps": residual_gaps,
+        "recommendations": recommendations,
+        "config": {
+            "repo": cfg.get("repo"),
+            "remote": cfg.get("remote"),
+            "base_branch": cfg.get("base_branch"),
+            "required_workflows": cfg.get("required_workflows"),
+            "required_events": cfg.get("required_events"),
+            "max_attempts": cfg.get("max_attempts"),
+        },
+        "gate": gate,
+        "state": state,
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Deterministic GitHub Actions/PR pipeline controller driven by Kanban gate")
+    parser.add_argument("--root", default=os.getcwd(), help="Repository/worktree root (default: cwd)")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("audit", help="Audit governance/pipeline capabilities and gaps as JSON")
+    sub.add_parser("status", help="Show pipeline state + current gate + direction")
+    sub.add_parser("next", help="Return the next session/worktree direction (success or error/rectify)")
+
+    p_submit = sub.add_parser("submit", help="Validate snapshot, push branch, ensure PR, record submission")
+    p_submit.add_argument("--task", default=None)
+    p_submit.add_argument("--branch", default=None)
+    p_submit.add_argument("--title", default=None)
+    p_submit.add_argument("--body", default=None)
+
+    p_wait = sub.add_parser("wait", help="Wait/evaluate required GitHub Actions runs for submitted head SHA")
+    p_wait.add_argument("--task", default=None)
+
+    p_merge = sub.add_parser("merge", help="Merge PR only if CI_PASSED for current HEAD, sync base worktree, return next gate")
+    p_merge.add_argument("--task", default=None)
+
+    p_loop = sub.add_parser("loop", help="End-to-end deterministic loop: submit -> CI wait -> merge or rectify/retry until success")
+    p_loop.add_argument("--task", default=None)
+    p_loop.add_argument("--branch", default=None)
+    p_loop.add_argument("--title", default=None)
+    p_loop.add_argument("--body", default=None)
+    p_loop.add_argument("--rectify-command", default=None)
+    p_loop.add_argument("--max-attempts", type=int, default=None)
+    p_loop.add_argument("--reset-attempts", action="store_true")
+    p_loop.add_argument("--auto-commit", action="store_true")
+    p_loop.add_argument("--cleanup-worktree", action="store_true")
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    root = Path(args.root).resolve()
+    try:
+        if args.command == "audit":
+            print(json.dumps(audit_report(root), ensure_ascii=False, indent=2))
+            return 0
+        if args.command in ("status", "next"):
+            report = next_direction(root)
+            if args.command == "status":
+                report = {
+                    "ok": True,
+                    "action": "PIPELINE_STATUS",
+                    "status": report["status"],
+                    "phase": report["phase"],
+                    "worktree_kept": report.get("worktree_kept", False),
+                    "gate": report["gate"],
+                    "direction": report["direction"],
+                    "state": report["state"],
+                }
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "submit":
+            cfg = load_pipeline_config(root)
+            state = load_state(root)
+            rc_b, out_b, err_b = git(root, cfg, "rev-parse", "--abbrev-ref", "HEAD")
+            if rc_b != 0:
+                raise PipelineError("cannot determine branch: %s" % sanitize(out_b + err_b), 3)
+            branch = args.branch or out_b.strip()
+            task = args.task or state.get("task_id")
+            state = submit_attempt(root, cfg, state, task, branch, args.title, args.body)
+            print(json.dumps({
+                "ok": True,
+                "action": "PIPELINE_SUBMITTED",
+                "status": "pending",
+                "head_sha": state.get("head_sha"),
+                "pr_number": state.get("pr_number"),
+                "pr_url": state.get("pr_url"),
+                "attempt": state.get("attempt"),
+                "direction": {
+                    "action": "WAIT_CI",
+                    "commands": ["python3 governance/pipeline_ctl.py wait --task %s" % (task or "")],
+                },
+                "gate": gate_of(root),
+            }, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "wait":
+            cfg = load_pipeline_config(root)
+            state = load_state(root)
+            if not state.get("head_sha") or not state.get("branch"):
+                raise PipelineError("no submitted pipeline state; run submit first", 3)
+            task = args.task or state.get("task_id")
+            ok, state = wait_for_ci(root, cfg, state, task, str(state["head_sha"]), str(state["branch"]))
+            payload = {
+                "ok": ok,
+                "action": "CI_PASSED" if ok else "CI_FAILED",
+                "status": "pending" if ok else "error",
+                "phase": state.get("phase"),
+                "worktree_kept": not ok,
+                "failure_preview": state.get("failure_preview", ""),
+                "next_gate": state.get("next_gate"),
+                "direction": state.get("direction"),
+                "state": state,
+            }
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+            return 0 if ok else 1
+        if args.command == "merge":
+            cfg = load_pipeline_config(root)
+            state = load_state(root)
+            task = args.task or state.get("task_id")
+            ok, state = merge_approved(root, cfg, state, task)
+            payload = {
+                "ok": ok,
+                "action": "MERGED" if ok else str(state.get("phase")),
+                "status": "success" if ok else "error",
+                "phase": state.get("phase"),
+                "worktree_kept": not ok,
+                "pr_number": state.get("pr_number"),
+                "pr_url": state.get("pr_url"),
+                "base_head": state.get("base_head"),
+                "next_gate": state.get("next_gate"),
+                "direction": state.get("direction"),
+                "state": state,
+            }
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+            return 0 if ok else 1
+        if args.command == "loop":
+            code, state = loop_command(args, root)
+            errors: List[str] = []
+            if code != 0:
+                if state.get("last_error"):
+                    errors.append(str(state["last_error"]))
+                if state.get("board_transition_error"):
+                    errors.append(str(state["board_transition_error"]))
+                direction = state.get("direction") if isinstance(state.get("direction"), dict) else {}
+                reason = direction.get("reason")
+                if reason and reason not in errors:
+                    errors.append(str(reason))
+            print(json.dumps({
+                "ok": code == 0,
+                "action": "PIPELINE_LOOP_SUCCESS" if code == 0 else "PIPELINE_LOOP_ERROR",
+                "status": "success" if code == 0 else "error",
+                "phase": state.get("phase"),
+                "worktree_kept": code != 0,
+                "attempt": state.get("attempt"),
+                "pr_number": state.get("pr_number"),
+                "pr_url": state.get("pr_url"),
+                "head_sha": state.get("head_sha"),
+                "base_head": state.get("base_head"),
+                "failure_preview": state.get("failure_preview", ""),
+                "board_transition_error": state.get("board_transition_error"),
+                "errors": errors,
+                "next_gate": state.get("next_gate"),
+                "direction": state.get("direction"),
+                "state": state,
+            }, ensure_ascii=False, indent=2))
+            return code
+        raise PipelineError("unknown command", 3)
+    except PipelineError as exc:
+        payload = {
+            "ok": False,
+            "action": "PIPELINE_ERROR",
+            "status": "error",
+            "errors": [str(exc)],
+            "worktree_kept": True,
+        }
+        payload.update(exc.data)
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return exc.exit_code
+    except Exception as exc:  # structured diagnostics instead of traceback
+        print(json.dumps({
+            "ok": False,
+            "action": "PIPELINE_ERROR",
+            "status": "error",
+            "errors": ["%s: %s" % (type(exc).__name__, exc)],
+            "worktree_kept": True,
+        }, ensure_ascii=False, indent=2))
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

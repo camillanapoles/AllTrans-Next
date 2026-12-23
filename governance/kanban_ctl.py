@@ -1358,6 +1358,57 @@ def cmd_event(repo: Repo, args: argparse.Namespace) -> int:
                     % (gate.get("action"), gate.get("task_id"), tid)
                 )
             new_state = "DOING"
+        elif event_name == "ci_fail":
+            # Falsifiable GitHub Actions failure: DO-TEST/TEST-DONE/DONE -> TEST-ERROR.
+            # The pipeline controller supplies the run id/url/conclusion; never secrets.
+            if old_state not in ("DO-TEST", "TEST-DONE", "DONE"):
+                raise KanbanError("ci_fail requires DO-TEST, TEST-DONE or DONE, got %s" % old_state)
+            if not reason:
+                raise KanbanError("ci_fail requires --reason")
+            ci_run_id = str(getattr(args, "ci_run_id", "") or "").strip()
+            ci_url = str(getattr(args, "ci_url", "") or "").strip()
+            if not ci_run_id and not ci_url:
+                raise KanbanError("ci_fail requires falsifiable CI evidence (--ci-run-id or --ci-url)")
+            doing = [t["id"] for t in board["tasks"] if t.get("state") == "DOING"]
+            if doing:
+                raise KanbanError(
+                    "WIP limit: ci_fail %s blocked while DOING has %s" % (tid, ", ".join(sorted(doing)))
+                )
+            advanced = []
+            for other in board["tasks"]:
+                if other.get("id") == tid:
+                    continue
+                if any(d.get("id") == tid for d in _deps_of(other)) and other.get("state") != "TO DO":
+                    advanced.append("%s(%s)" % (other.get("id"), other.get("state")))
+            if advanced:
+                raise KanbanError(
+                    "ci_fail %s blocked: dependents already advanced: %s; revert dependents first"
+                    % (tid, ", ".join(sorted(advanced)))
+                )
+            new_state = "TEST-ERROR"
+            def _clean_id(value: str, limit: int) -> Optional[str]:
+                cleaned = "".join(ch for ch in value if ch.isprintable() and not ch.isspace())
+                return cleaned[:limit] or None
+            ci_info = {
+                "run_id": _clean_id(ci_run_id, 96),
+                "url": _clean_id(ci_url, 500),
+                "workflow": " ".join(str(getattr(args, "ci_workflow", "") or "").split())[:200] or None,
+                "conclusion": _clean_id(str(getattr(args, "ci_conclusion", "") or "failure"), 40) or "failure",
+                "head_sha": _clean_id(str(getattr(args, "ci_head_sha", "") or ""), 64),
+            }
+            clean_reason = " ".join(reason.split())[:500]
+            details = {"reason": clean_reason, "ci": ci_info}
+            task["last_test"] = {
+                "result": "fail",
+                "mode": "github_actions",
+                "tested_at": utcnow(),
+                "workflow": ci_info["workflow"],
+                "run_id": ci_info["run_id"],
+                "url": ci_info["url"],
+                "conclusion": ci_info["conclusion"],
+                "head_sha": ci_info["head_sha"],
+                "reason": clean_reason,
+            }
         elif event_name == "accept":
             if old_state != "TEST-DONE":
                 raise KanbanError("accept requires TEST-DONE, got %s" % old_state)
@@ -1602,8 +1653,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_reval.add_argument("--reason", required=True)
     p_event = sub.add_parser("event", help="Apply an event-driven status transition (non-test transitions)")
     p_event.add_argument("--task", required=True)
-    p_event.add_argument("--event", required=True, choices=["start", "submit_test", "retry", "accept", "reopen"])
+    p_event.add_argument("--event", required=True, choices=["start", "submit_test", "retry", "accept", "reopen", "ci_fail"])
     p_event.add_argument("--reason", default="")
+    p_event.add_argument("--ci-run-id", default="")
+    p_event.add_argument("--ci-url", default="")
+    p_event.add_argument("--ci-workflow", default="")
+    p_event.add_argument("--ci-conclusion", default="")
+    p_event.add_argument("--ci-head-sha", default="")
     p_test = sub.add_parser("run-test", help="Execute falsifiable verification; state changes event-driven")
     p_test.add_argument("--task", required=True)
     p_test.add_argument("--evidence", default=None, help="Manual evidence JSON file")

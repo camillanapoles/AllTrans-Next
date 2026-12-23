@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T16:29:22Z",
+  "updated_at": "2026-12-23T17:27:18Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T16:29:22Z",
-    "last_reason": "mover K14 para ultima prioridade (optional), remover bloqueio de K13 e fazer K14 depender de K13 DONE",
-    "snapshot_tree_sha256": "422a48040dfff0087596da06fcdd8cb3ca3b189ca4705654cb282491c07db0af",
-    "file_count": 295,
+    "last_validated_at": "2026-12-23T17:27:18Z",
+    "last_reason": "pipeline automatico CI/PR/merge/retry, evento ci_fail, K22, testes e docs atualizados",
+    "snapshot_tree_sha256": "08bb3b0584783ced0e91acd7e1d400afe7ebd6bd59771ec2ea2977bbbea103cb",
+    "file_count": 298,
     "topological_order": [
       "K01",
       "K02",
@@ -22,6 +22,7 @@
       "K13",
       "K18",
       "K20",
+      "K22",
       "K15",
       "K21",
       "K17",
@@ -642,6 +643,36 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "K22",
+      "title": "Pipeline automático GitHub Actions -> retorno local -> merge/retry -> próximo gate",
+      "state": "DONE",
+      "impact": "high",
+      "dependencies": [
+        {
+          "id": "K01",
+          "min_state": "DONE"
+        },
+        {
+          "id": "K10",
+          "min_state": "DONE"
+        }
+      ],
+      "notes": "governance/pipeline_ctl.py: submit/PR, wait runs do headSha exato (push+pull_request), merge somente CI_PASSED, sync base ff-only, next gate para nova sessao; falha mantem worktree/branch, evento ci_fail -> TEST-ERROR -> gate RETRY, previews redigidos, loop com --rectify-command e max_attempts. pipeline_state/events ignorados por git/snapshot. Testes com fake gh + git real em governance/tests/test_pipeline_ctl.py.",
+      "verification": {
+        "mode": "command",
+        "test_id": "K22-pipeline-automation",
+        "criteria": [
+          "Loop fecha CI verde -> merge -> base sincronizada -> next_gate",
+          "Falha de CI mantem worktree, marca TEST-ERROR via ci_fail e retorna RECTIFY sem vazar segredos",
+          "Retentativa com --rectify-command converge para sucesso e respeita max_attempts"
+        ],
+        "command": "python3 -m unittest discover -s governance/tests -p 'test_pipeline_ctl.py' -v",
+        "expected_exit": 0,
+        "requires_task": null,
+        "timeout_seconds": 120
       }
     }
   ]

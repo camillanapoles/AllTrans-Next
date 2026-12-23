@@ -15,7 +15,12 @@ Arquivos canônicos (versionados em `governance/`):
 | `governance/evidence/` | Evidências JSON imutáveis de testes manuais |
 | `governance/BOARD.md` | Visão Kanban/ordem topológica gerada (nunca editar à mão) |
 | `governance/kanban_ctl.py` | Controlador híbrido Pydantic + determinístico |
-| `governance/tests/test_kanban_ctl.py` | Testes automatizados do fluxo |
+| `governance/pipeline_ctl.py` | Orquestrador determinístico GitHub Actions -> merge/retorno -> próximo gate |
+| `governance/pipeline_config.json` | Workflows/eventos obrigatórios de CI, repo/base/remote, tentativas e timeout |
+| `governance/pipeline_state.json` | Estado runtime do pipeline (ignorado por git/snapshot, sem segredos) |
+| `governance/pipeline_events.jsonl` | Trilha runtime append-only do pipeline (ignorada, previews redigidos) |
+| `governance/tests/test_kanban_ctl.py` | Testes automatizados do fluxo Kanban |
+| `governance/tests/test_pipeline_ctl.py` | Testes end-to-end do loop CI/PR/merge/retry com fake gh + git real |
 | `.github/workflows/kanban-governance.yml` | CI GitOps no GitHub Actions |
 
 ---
@@ -40,6 +45,7 @@ Arquivos canônicos (versionados em `governance/`):
 | `retry` | `TEST-ERROR -> DOING` | Gate atual deve ser `RETRY <task>` |
 | `accept` | `TEST-DONE -> DONE` | Reexecuta o teste de comando ou revalida o hash/evidência do teste manual |
 | `reopen` | `TEST-DONE/DONE -> DOING` | Exige `--reason`; bloqueado se já houver `DOING` (WIP=1) ou se algum dependente já saiu de `TO DO` |
+| `ci_fail` | `DO-TEST/TEST-DONE/DONE -> TEST-ERROR` | Evento falsificável do pipeline (`--reason`, `--ci-run-id` ou `--ci-url`, workflow/conclusion/head SHA). Bloqueado por WIP/dependente avançado; grava `last_test.mode=github_actions` e faz o gate apontar `RETRY` |
 | `revalidate` | sem mudança de estado | Atualiza snapshot SHA-256 e reavalia ordem/impacto/status |
 
 Não existe transição direta de status sem passar pelo controlador. Editar `board.json` por fora para mudar estado é detectado pelo hash do board, marca o snapshot como `dirty` e bloqueia transições até `revalidate`.
@@ -145,7 +151,7 @@ O snapshot em `governance/snapshot.json` contém:
 
 Arquivos monitorados (`governance/config.json`):
 - raiz do repositório (`roots: ["."]`), excluindo `.git`, `build`, `.gradle`, `.idea`, `__pycache__`, binários (`.apk`, `.aab`, `.jks`, `.keystore`, `.so`, `.dex`, `.class`, `.jar`, `.pyc`, `.log`), arquivos > 5 MB e `AGENTS.md` da raiz (handoff local não versionado); symlinks não são seguidos nem incluídos;
-- são excluídos do snapshot os arquivos mutáveis/temporários da própria governança: `board.json` (monitorado separadamente por `board_sha256`), `snapshot.json`, `events.jsonl`, `BOARD.md`, `.lock`, `.tmp/`, `evidence/` e `__pycache__/`;
+- são excluídos do snapshot os arquivos mutáveis/temporários da própria governança: `board.json` (monitorado separadamente por `board_sha256`), `snapshot.json`, `events.jsonl`, `BOARD.md`, `.lock`, `.tmp/`, `evidence/`, `__pycache__/`, `pipeline_state.json` e `pipeline_events.jsonl`;
 - `governance/board.json` é monitorado pelo `board_sha256`: o controlador atualiza esse hash a cada mutação legítima; edição externa do board faz `board_modified=true`.
 
 Regra operacional:
@@ -269,6 +275,70 @@ Não commitar secrets, chaves de API, keystores ou arquivos de evidência com se
 
 ---
 
+### 8.1 Fechamento automático do ciclo: CI GitHub Actions -> retorno local -> próxima ação
+
+A validação de governança no GitHub Actions é obrigatória, mas não fecha sozinha o ciclo: `governance/pipeline_ctl.py` recebe o resultado e dirige a continuidade de forma determinística.
+
+Fluxo:
+
+```text
+check (snapshot clean) + gate
+  -> submit: git push fork <branch> + gh pr create/list (PR exato)
+  -> wait: gh run list --branch <branch> filtra headSha EXATO + required_workflows/required_events
+  -> SUCCESS (todos os runs obrigatórios completed/success no head SHA):
+        merge somente se phase=CI_PASSED e HEAD inalterado:
+          gh pr merge -> git fetch/merge --ff-only no worktree base
+          -> check/gate no worktree base
+          -> retorno {"status":"success","direction":{"execution_mode":"new_session_or_subagent", "next_gate": ...}}
+  -> FAILURE/TIMEOUT:
+        mantém worktree/branch (nada é mesclado)
+        registra evento falsificável `ci_fail` -> task TEST-ERROR -> gate RETRY
+        commita transição de governança (board/snapshot/BOARD/events) no branch
+        preview de log sanitizado (sem segredos)
+        retorno {"status":"error","worktree_kept":true,"direction":{"action":"RECTIFY_IN_KEPT_WORKTREE",...}}
+        loop: executa --rectify-command no worktree -> revalidate/commit -> novo push/PR head -> novo CI
+        repete enquanto attempts < max_attempts; ao esgotar, phase=MAX_ATTEMPTS, worktree mantido
+```
+
+Contrato de retorno persistido em `governance/pipeline_state.json` e eventos em `governance/pipeline_events.jsonl` (ambos ignorados por git/snapshot):
+
+- `status`: `pending` (CI aguardando), `success` (CI verde + merge + base sincronizada), `error` (falha de CI/merge/retry; worktree mantido).
+- `direction.action`: `WAIT_CI`, `MERGE_APPROVED_CI`, `RECTIFY_IN_KEPT_WORKTREE`, `SYNC_BASE_WORKTREE`, `DISPATCH_NEXT`, `REVALIDATE_BEFORE_NEXT`, `REVALIDATE`.
+- Para sucesso: `direction.execution_mode = new_session_or_subagent_in_new_worktree`, `next_gate` calculado no worktree base, `suggested_worktree`, `suggested_branch` e `cleanup_worktree_command` (limpeza é opt-in).
+- Para erro: `worktree_kept=true`, `failure_preview` sanitizado, `next_gate` (normalmente `RETRY Kxx`) e comandos de retificação/reenvio.
+- Uma nova sessão/subagente deve executar `pipeline_ctl.py next` no worktree atual/base e seguir somente `direction` + `gate`.
+
+Comandos:
+
+```bash
+python3 governance/pipeline_ctl.py audit
+python3 governance/pipeline_ctl.py status
+python3 governance/pipeline_ctl.py next
+python3 governance/pipeline_ctl.py submit --task KNN
+python3 governance/pipeline_ctl.py wait --task KNN
+python3 governance/pipeline_ctl.py merge --task KNN
+python3 governance/pipeline_ctl.py loop --task KNN
+python3 governance/pipeline_ctl.py loop --task KNN --rectify-command "<comando deterministico de correcao>"
+```
+
+Códigos de saída do pipeline: `0` sucesso/CI aprovado/merge; `1` CI/merge/retry falhou (worktree mantido); `2` snapshot dirty exige `revalidate` antes do submit; `3` estado/configuração/comando inválido.
+
+Garantias determinísticas:
+- CI só aprova runs do `headSha` exato e dos workflows/eventos obrigatórios (`Kanban Governance` em `push` e `pull_request`), nunca de SHA antigo.
+- `merge` recusa se `phase != CI_PASSED` ou se o HEAD local mudou depois da aprovação.
+- Toda falha mantém worktree/branch e retorna instrução + próximo gate; nenhum merge ocorre com CI vermelho.
+- Retry tem limite (`max_attempts`), evitando loop infinito; `--rectify-command` deve ser não interativo.
+- Logs/previews são sanitizados (tokens/hex longos/Bearer redigidos); evidências/estado/eventos não devem conter segredos.
+
+Auditoria de lacunas operacionais (não resolvidas só pelo repositório):
+- Proteção de branch/ruleset no GitHub exigindo o check `Kanban Governance` é configuração externa; sem ela o merge via API pode ser acionado fora do pipeline.
+- `gh` autenticado, rede e disponibilidade dos workflows são pré-requisitos do ambiente; offline retorna erro estruturado e mantém worktree.
+- Conflitos de merge/divergência do worktree base são detectados e retornados como erro (`SYNC_BASE_WORKTREE`) para resolução humana/agente; não há resolução automática de conflitos.
+- O `--rectify-command` é fornecido pelo agente/humano; sem ele o loop para em `RECTIFY_IN_KEPT_WORKTREE` com instruções.
+- Limpeza de worktree/branch pós-merge é opt-in para não remover worktree em uso pela sessão.
+
+---
+
 ## 9. Orquestração multiagente / subagentes paralelos
 
 - Cada agente/subagente trabalha em **seu próprio git worktree/branch**; nunca dois agentes editam o mesmo worktree.
@@ -302,7 +372,14 @@ python3 governance/kanban_ctl.py event --task K14 --event submit_test
 python3 governance/kanban_ctl.py template --task K14
 python3 governance/kanban_ctl.py run-test --task K14 --evidence governance/evidence/K14.json
 python3 governance/kanban_ctl.py event --task K14 --event accept
+python3 governance/kanban_ctl.py event --task K14 --event ci_fail --reason "CI run 123 failed" --ci-run-id 123 --ci-url https://example/run/123 --ci-workflow "Kanban Governance" --ci-conclusion failure --ci-head-sha <sha>
 python3 governance/kanban_ctl.py event --task K14 --event reopen --reason "correcao necessaria"
+
+# pipeline GitHub Actions -> retorno -> next gate
+python3 governance/pipeline_ctl.py audit
+python3 governance/pipeline_ctl.py next
+python3 governance/pipeline_ctl.py loop --task KNN
+python3 governance/pipeline_ctl.py loop --task KNN --rectify-command "<correcao>"
 
 # testes
 python3 -m unittest discover -s governance/tests -v
@@ -330,5 +407,6 @@ Códigos de saída:
 - Comandos de verificação que usam `gh`, `git ls-remote` ou rede (K01/K10/K11/K12) exigem `gh` autenticado, remotes e conectividade no ambiente onde `run-test`/`accept` é executado; o CI de governança apenas valida schema/snapshot/gate, não executa esses testes remotos.
 - Nunca colocar `SubscriptionKey`, tokens, keystore ou segredos em `board.json`, `snapshot.json`, `events.jsonl`, evidências, commits, issues ou logs.
 - `output_preview` é sanitizado (rótulos de chave/token/secret/password, `Bearer`, hex e tokens longos redigidos) e truncado em 600 caracteres; ainda assim, comandos de teste não devem imprimir segredos e evidências com padrões de segredo são rejeitadas.
+- `pipeline_ctl.py` sanitiza logs de falha do GitHub Actions antes de gravar `pipeline_state.json`/`pipeline_events.jsonl`/retorno; identificadores estruturados (run id/url/head SHA) são preservados sem tokens.
 - Evidências de K14/K13 devem registrar apenas estados/HTTP/booleanos, nunca o valor da chave.
 - O keystore de release permanece apenas em secrets do GitHub Actions/fora do repo; `*.jks` e `*.keystore` são excluídos do snapshot.

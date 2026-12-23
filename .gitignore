@@ -12,5 +12,7 @@
 /governance/.lock
 /governance/.tmp/
 /governance/evidence/*.tmp
+/governance/pipeline_state.json
+/governance/pipeline_events.jsonl
 __pycache__/
 *.pyc

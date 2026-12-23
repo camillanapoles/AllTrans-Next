@@ -13,7 +13,9 @@
       "governance/.lock",
       "governance/.tmp/",
       "governance/evidence/",
-      "governance/__pycache__/"
+      "governance/__pycache__/",
+      "governance/pipeline_state.json",
+      "governance/pipeline_events.jsonl"
     ],
     "exclude_components": [
       ".git",
