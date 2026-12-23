@@ -79,7 +79,10 @@ class MaterialPreferenceDialogs {
                 .setView(view)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     CharSequence text = input.getText();
-                    preference.setText(text == null ? "" : text.toString());
+                    String value = text == null ? "" : text.toString();
+                    if (preference.callChangeListener(value)) {
+                        preference.setText(value);
+                    }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();

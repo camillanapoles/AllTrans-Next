@@ -20,10 +20,13 @@
 package akhil.alltrans.next;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import java.io.IOException;
 import java.text.Collator;
+import java.util.concurrent.TimeUnit;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
@@ -34,6 +37,9 @@ import com.google.mlkit.nl.translate.TranslateLanguage;
 import com.google.mlkit.nl.translate.Translation;
 import com.google.mlkit.nl.translate.Translator;
 import com.google.mlkit.nl.translate.TranslatorOptions;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.util.Arrays;
 import java.util.Iterator;
@@ -50,8 +56,23 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
+
 
 public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
+
+    private static final String AZURE_TEST_URL =
+            "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=en";
+    private static final String AZURE_TEST_TEXT = "Olá";
+    private static final MediaType JSON_MEDIA_TYPE =
+            MediaType.parse("application/json; charset=UTF-8");
 
     private CharSequence[] withAutoDetectLanguage(CharSequence[] baseEntries) {
         CharSequence[] entriesWithAuto = new CharSequence[baseEntries.length + 1];
@@ -92,6 +113,189 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
         }
     }
 
+    private void setAzurePreferencesVisible(boolean visible) {
+        for (String key : new String[]{"AzureRegion", "TestAzureConnection"}) {
+            Preference preference = findPreference(key);
+            if (preference != null) {
+                preference.setVisible(visible);
+                preference.setEnabled(visible);
+            }
+        }
+    }
+
+    private boolean isMissingKey(String key) {
+        if (key == null) {
+            return true;
+        }
+        String trimmed = key.trim();
+        return trimmed.isEmpty()
+                || trimmed.equals(getString(R.string.subKey_defaultValue))
+                || trimmed.startsWith("Enter ")
+                || trimmed.startsWith("Insira ");
+    }
+
+    private void updateAzureSummaries() {
+        SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
+        Preference subscriptionKey = findPreference("SubscriptionKey");
+        if (subscriptionKey != null) {
+            subscriptionKey.setSummary(isMissingKey(prefs.getString("SubscriptionKey", ""))
+                    ? getString(R.string.subKey_summary_unset)
+                    : getString(R.string.subKey_summary_set));
+        }
+        Preference azureRegion = findPreference("AzureRegion");
+        if (azureRegion != null) {
+            String region = prefs.getString("AzureRegion", "westus3");
+            if (region == null || region.trim().isEmpty()) {
+                azureRegion.setSummary(R.string.azureRegion_summary_global);
+            } else {
+                azureRegion.setSummary(getString(R.string.azureRegion_summary_value, region.trim()));
+            }
+        }
+    }
+
+    private void showAzureDialog(final Activity activity, final AlertDialog progress,
+                                 final Runnable showDialog) {
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            if (progress != null && progress.isShowing()) {
+                progress.dismiss();
+            }
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+            showDialog.run();
+        });
+    }
+
+    private void testAzureConnection() {
+        final Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+        SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
+        String key = prefs.getString("SubscriptionKey", "");
+        if (isMissingKey(key)) {
+            new MaterialAlertDialogBuilder(activity)
+                    .setTitle(R.string.azure_test_missing_key_title)
+                    .setMessage(R.string.azure_test_missing_key_message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        final String subscriptionKey = key.trim();
+        String regionValue = prefs.getString("AzureRegion", "westus3");
+        final String region = regionValue == null ? "" : regionValue.trim();
+
+        final AlertDialog progress = MaterialPreferenceDialogs.showProgress(
+                activity, getString(R.string.azure_test_progress));
+        RequestBody body;
+        try {
+            String requestBodyJson = new JSONArray()
+                    .put(new JSONObject().put("Text", AZURE_TEST_TEXT)).toString();
+            body = RequestBody.create(requestBodyJson, JSON_MEDIA_TYPE);
+        } catch (Throwable e) {
+            showAzureDialog(activity, progress, () -> new MaterialAlertDialogBuilder(activity)
+                    .setTitle(R.string.azure_test_network_title)
+                    .setMessage(activity.getString(R.string.azure_test_network_message,
+                            String.valueOf(e.getMessage())))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show());
+            return;
+        }
+
+        Request.Builder requestBuilder = new Request.Builder()
+                .url(AZURE_TEST_URL)
+                .post(body)
+                .addHeader("Ocp-Apim-Subscription-Key", subscriptionKey)
+                .addHeader("Content-Type", "application/json; charset=UTF-8");
+        if (!region.isEmpty()) {
+            requestBuilder.addHeader("Ocp-Apim-Subscription-Region", region);
+        }
+        OkHttpClient client = new OkHttpClient.Builder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(20, TimeUnit.SECONDS)
+                .build();
+
+        client.newCall(requestBuilder.build()).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                String reason = e.getMessage() == null
+                        ? e.getClass().getSimpleName() : e.getMessage();
+                Log.w("AllTrans", "Azure Translator test network error: " + reason);
+                showAzureDialog(activity, progress, () -> new MaterialAlertDialogBuilder(activity)
+                        .setTitle(R.string.azure_test_network_title)
+                        .setMessage(activity.getString(R.string.azure_test_network_message, reason))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show());
+            }
+
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) {
+                int code = response.code();
+                String responseBody = "";
+                try {
+                    ResponseBody responseBodyObj = response.body();
+                    if (responseBodyObj != null) {
+                        responseBody = responseBodyObj.string();
+                    }
+                } catch (Throwable e) {
+                    Log.w("AllTrans", "Azure Translator test could not read response: " + e);
+                } finally {
+                    response.close();
+                }
+
+                if (code == 200) {
+                    String translated = AZURE_TEST_TEXT;
+                    try {
+                        translated = new JSONArray(responseBody).getJSONObject(0)
+                                .getJSONArray("translations").getJSONObject(0)
+                                .getString("text");
+                    } catch (Throwable e) {
+                        Log.w("AllTrans", "Azure Translator test could not parse response: " + e);
+                    }
+                    final String translatedText = translated;
+                    Log.i("AllTrans", "Azure Translator test succeeded HTTP 200");
+                    showAzureDialog(activity, progress, () -> new MaterialAlertDialogBuilder(activity)
+                            .setTitle(R.string.azure_test_ok_title)
+                            .setMessage(activity.getString(R.string.azure_test_ok_message,
+                                    AZURE_TEST_TEXT, translatedText))
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show());
+                    return;
+                }
+
+                final int hintRes;
+                if (code == 401) {
+                    hintRes = R.string.azure_test_hint_401;
+                } else if (code == 403) {
+                    hintRes = R.string.azure_test_hint_403;
+                } else if (code == 404) {
+                    hintRes = R.string.azure_test_hint_404;
+                } else {
+                    hintRes = R.string.azure_test_hint_generic;
+                }
+                String safeBody = responseBody.trim();
+                if (safeBody.length() > 500) {
+                    safeBody = safeBody.substring(0, 500) + "…";
+                }
+                final String bodyForDialog = safeBody;
+                Log.w("AllTrans", "Azure Translator test failed HTTP " + code);
+                showAzureDialog(activity, progress, () -> {
+                    String shownBody = bodyForDialog.isEmpty()
+                            ? activity.getString(R.string.azure_test_empty_body) : bodyForDialog;
+                    new MaterialAlertDialogBuilder(activity)
+                            .setTitle(activity.getString(R.string.azure_test_failed_title, code))
+                            .setMessage(activity.getString(R.string.azure_test_failed_message,
+                                    activity.getString(hintRes), shownBody))
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                });
+            }
+        });
+    }
+
     private void handleProviderChange(String translatorProviderSelected){
         if (translatorProviderSelected.equals("y")) {
             ListPreference translateFromLanguage = findPreference("TranslateFromLanguage");
@@ -108,11 +312,7 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
             translateFromLanguage.setEnabled(true);
             subscriptionKey.setTitle(getString(R.string.subKey_yandex));
             subscriptionKey.setEnabled(true);
-            Preference azureRegion = findPreference("AzureRegion");
-            if (azureRegion != null) {
-                azureRegion.setVisible(false);
-                azureRegion.setEnabled(false);
-            }
+            setAzurePreferencesVisible(false);
         } else if (translatorProviderSelected.equals("m")){
             ListPreference translateFromLanguage = findPreference("TranslateFromLanguage");
             ListPreference translateToLanguage = findPreference("TranslateToLanguage");
@@ -128,11 +328,7 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
             translateFromLanguage.setEnabled(true);
             subscriptionKey.setTitle(getString(R.string.subKey_micro));
             subscriptionKey.setEnabled(true);
-            Preference azureRegion = findPreference("AzureRegion");
-            if (azureRegion != null) {
-                azureRegion.setVisible(true);
-                azureRegion.setEnabled(true);
-            }
+            setAzurePreferencesVisible(true);
         } else {
             ListPreference translateFromLanguage = findPreference("TranslateFromLanguage");
             ListPreference translateToLanguage = findPreference("TranslateToLanguage");
@@ -151,11 +347,7 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
             translateFromLanguage.setVisible(false);
             translateFromLanguage.setEnabled(false);
             subscriptionKey.setEnabled(false);
-            Preference azureRegion = findPreference("AzureRegion");
-            if (azureRegion != null) {
-                azureRegion.setVisible(false);
-                azureRegion.setEnabled(false);
-            }
+            setAzurePreferencesVisible(false);
         }
     }
 
@@ -263,6 +455,40 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
         preferenceManager.setSharedPreferencesName("AllTransPref");
         addPreferencesFromResource(R.xml.preferences);
 
+        SharedPreferences preferences = preferenceManager.getSharedPreferences();
+        if (!preferences.contains("AzureRegion")) {
+            preferences.edit().putString("AzureRegion", "westus3").apply();
+        }
+        updateAzureSummaries();
+
+        Preference subscriptionKeyPreference = findPreference("SubscriptionKey");
+        if (subscriptionKeyPreference != null) {
+            subscriptionKeyPreference.setOnPreferenceChangeListener((preference, newValue) -> {
+                String value = newValue == null ? "" : newValue.toString().trim();
+                preference.setSummary(isMissingKey(value)
+                        ? getString(R.string.subKey_summary_unset)
+                        : getString(R.string.subKey_summary_set));
+                return true;
+            });
+        }
+        Preference azureRegionPreference = findPreference("AzureRegion");
+        if (azureRegionPreference != null) {
+            azureRegionPreference.setOnPreferenceChangeListener((preference, newValue) -> {
+                String value = newValue == null ? "" : newValue.toString().trim();
+                preference.setSummary(value.isEmpty()
+                        ? getString(R.string.azureRegion_summary_global)
+                        : getString(R.string.azureRegion_summary_value, value));
+                return true;
+            });
+        }
+        Preference testAzurePreference = findPreference("TestAzureConnection");
+        if (testAzurePreference != null) {
+            testAzurePreference.setOnPreferenceClickListener(preference -> {
+                testAzureConnection();
+                return true;
+            });
+        }
+
         /* Recreate the activity when the appearance changes so the new theme
            (and AMOLED surfaces) apply immediately. The value is committed
            synchronously first: recreate() before the write lands makes the new
@@ -321,6 +547,12 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
                 return true;
             }
         });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateAzureSummaries();
     }
 
     @Override

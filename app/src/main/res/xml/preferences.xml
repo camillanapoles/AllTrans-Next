@@ -71,6 +71,12 @@
             android:singleLine="true"
             android:summary="@string/azureRegion_summary"
             android:title="@string/azureRegion" />
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="TestAzureConnection"
+            android:persistent="false"
+            android:summary="@string/test_azure_summary"
+            android:title="@string/test_azure_title" />
         <akhil.alltrans.next.MaterialListPreference
             app:iconSpaceReserved="false"
             android:defaultValue="auto"

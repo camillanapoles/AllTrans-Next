@@ -95,7 +95,27 @@
 
     <!-- Microsoft Azure Translator region -->
     <string name="azureRegion">"Microsoft Azure Region"</string>
-    <string name="azureRegion_summary">"Region of the Microsoft Azure Translator resource (for example westus3). Leave blank for a Global-region resource."</string>
+    <string name="azureRegion_summary">"Location/region of the Microsoft Azure Translator resource (e.g. westus3). Leave blank only for a Global resource."</string>
+    <string name="azureRegion_summary_value">"Current region: %1$s. Use the resource Location in Azure Portal; leave blank for a Global resource."</string>
+    <string name="azureRegion_summary_global">"Current region: Global (no region header sent). Use the resource Location in Azure Portal."</string>
+    <string name="subKey_summary_unset">"Required for Microsoft Azure or Yandex. Paste the subscription key from the provider portal."</string>
+    <string name="subKey_summary_set">"Subscription key saved. Tap to replace it."</string>
+    <string name="test_azure_title">"Test Azure Translator Connection"</string>
+    <string name="test_azure_summary">"Send a short sample translation using the saved key and region and show the exact result or error."</string>
+    <string name="azure_test_progress">"Testing Azure Translator connection…"</string>
+    <string name="azure_test_missing_key_title">"Subscription key required"</string>
+    <string name="azure_test_missing_key_message">"Enter your Microsoft Azure Translator subscription key above, then run the test again."</string>
+    <string name="azure_test_ok_title">"Connection successful"</string>
+    <string name="azure_test_ok_message">"HTTP 200\nTest translation: “%1$s” → “%2$s”\n\nKey and region are working."</string>
+    <string name="azure_test_failed_title">"Connection failed (HTTP %1$d)"</string>
+    <string name="azure_test_failed_message">"%1$s\n\nServer response: %2$s"</string>
+    <string name="azure_test_hint_401">"Check that the key belongs to this Azure Translator resource and that the region matches its Location (leave blank only for a Global resource)."</string>
+    <string name="azure_test_hint_403">"The key was recognized but access was denied. Check the Azure resource status, F0 quota, and region."</string>
+    <string name="azure_test_hint_404">"Endpoint or region not found. Check the region value (for example westus3) or use a Global resource."</string>
+    <string name="azure_test_hint_generic">"Check the subscription key, region, network connection, and Azure resource status."</string>
+    <string name="azure_test_network_title">"Network error"</string>
+    <string name="azure_test_network_message">"Could not reach Azure Translator.\n\n%1$s\n\nCheck your internet connection and try again."</string>
+    <string name="azure_test_empty_body">"(empty response)"</string>
 
     <!--Translate From -->
     <string name="transFrom">"Translate From Language"</string>
