@@ -12,13 +12,14 @@ replaces text, hints, notifications, web views and drawn text directly in the ta
 > [Akhil Kedia](https://github.com/akhilkedia). It is a separate project with a new package name
 > (`akhil.alltrans.next`) and a Material 3 UI, so it can be installed side-by-side with the
 > original AllTrans. This repository is maintained by
-> [@rushiranpise](https://github.com/rushiranpise).
+> [@rushiranpise](https://github.com/rushiranpise); this fork
+> ([camillanapoles/AllTrans-Next](https://github.com/camillanapoles/AllTrans-Next)) adds
+> regional Azure support, backup/restore, the in-app Doctor and public-release hardening.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-green.svg)](https://www.gnu.org/licenses/gpl-3.0)
-![GitHub downloads](https://img.shields.io/github/downloads/rushiranpise/AllTrans-Next/total?style=social)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-yellow?logo=buymeacoffee)](https://buymeacoffee.com/rushiranpise)
+![GitHub downloads](https://img.shields.io/github/downloads/camillanapoles/AllTrans-Next/total?style=social)
 
-Download the latest APK from the [GitHub releases](https://github.com/rushiranpise/AllTrans-Next/releases).
+Download the latest APK from the [GitHub releases](https://github.com/camillanapoles/AllTrans-Next/releases).
 
 ## Features
 
@@ -42,7 +43,7 @@ Download the latest APK from the [GitHub releases](https://github.com/rushiranpi
 
 ## Installation
 
-1. Download the latest APK from the [releases page](https://github.com/rushiranpise/AllTrans-Next/releases).
+1. Download the latest release APK from the [releases page](https://github.com/camillanapoles/AllTrans-Next/releases). Public releases publish only the signed release APK (no debug APK).
 2. Install it. The package is `akhil.alltrans.next`, so it can coexist with the original AllTrans.
 3. Open **LSPosed** and enable the **AllTrans Next** module (it appears as a new module, separate
    from the original AllTrans).
@@ -69,6 +70,31 @@ Download the latest APK from the [GitHub releases](https://github.com/rushiranpi
 - **Yandex** - no new free keys are issued. An existing key may still work, but Microsoft is
   recommended.
 
+## Privacy, permissions and data safety
+
+Full details are in [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+
+- **No telemetry, analytics or crash reporting.** The obsolete anonymous-usage toggle and the
+  legacy GitHub-gist feedback endpoint/UUID sender were removed. The rating dialog keeps feedback
+  local.
+- **Network:** translation text is sent only to the provider you select (Microsoft Azure
+  Translator or Yandex) using your own key; Google ML Kit runs offline after model download.
+  There is no developer-operated backend collecting translations or keys.
+- **Own keys:** Microsoft/Yandex subscription keys stay in app-private preferences and are never
+  committed to this repository or CI. Per-app prefs are world-readable only because the legacy
+  Xposed API requires it for hooked apps.
+- **Android backup disabled:** `allowBackup=false`, `fullBackupContent=false` and
+  `data_extraction_rules` exclude all domains from cloud backup and device transfer, so the
+  plaintext key is not uploaded automatically. The manual SAF export remains available as an
+  explicit user action and warns that the JSON includes the key in plaintext.
+- **Permissions:** `INTERNET`/`ACCESS_NETWORK_STATE` for online providers and model downloads,
+  `WAKE_LOCK` for translation work, and `QUERY_ALL_PACKAGES` for the app picker so you can choose
+  which installed apps to translate.
+- **No secrets in the repo:** legacy keystore, Play Store credentials, Fabric secret, Firebase
+  config and embedded-key resource were removed and are ignored by git. If any of those values
+  were real, rotate them; see SECURITY.md. Release signing secrets live only in GitHub Actions
+  secrets.
+
 ## Troubleshooting
 
 - **Nothing is translated** - check that AllTrans Next is enabled in LSPosed and scoped to System
@@ -82,8 +108,9 @@ Download the latest APK from the [GitHub releases](https://github.com/rushiranpi
 - **Games** - many games cannot be translated due to how they render text; this is a limitation of
   the in-app text hooks.
 - Still stuck? Open an issue at
-  [rushiranpise/AllTrans-Next/issues](https://github.com/rushiranpise/AllTrans-Next/issues) with the
-  app name, your Android version and a logcat.
+  [camillanapoles/AllTrans-Next/issues](https://github.com/camillanapoles/AllTrans-Next/issues) with the
+  app name, your Android version and a logcat. Do not attach API keys, backup JSON files or
+  private preference files.
 
 ## Screenshots
 
@@ -98,13 +125,15 @@ Download the latest APK from the [GitHub releases](https://github.com/rushiranpi
 ## Building
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :app:assembleDebug   # local debug build only; never attached to releases
 ```
 
 The release build is signed when the `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`,
 `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` Gradle properties are provided. The
-[GitHub Actions workflow](.github/workflows/build.yml) builds both variants from repository
-secrets and publishes a release.
+[GitHub Actions workflow](.github/workflows/build.yml) builds **only** the signed release variant
+from repository secrets and publishes exactly one `AllTrans-<version>-release.apk` asset per
+release. Never commit a keystore, `client_secrets.json`, API keys or `google-services.json`; see
+`.gitignore` and SECURITY.md.
 
 ## Credits
 
@@ -129,6 +158,7 @@ even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE
 General Public License for more details.
 
 You should have received a copy of the GNU General Public License along with this program. If not,
-see <https://www.gnu.org/licenses/>.
+see <https://www.gnu.org/licenses/>. The license text is in [LICENSE.GPL](LICENSE.GPL), and the
+corresponding source is this repository (including the `governance/` and build files).
 
 Copyright (C) 2017 Akhil Kedia

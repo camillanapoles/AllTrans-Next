@@ -72,9 +72,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # Both variants are released every run, so the release APK always needs its signing
-      # secrets. Missing ones are a configuration error, not a reason to ship an unsigned
-      # APK.
+      # The release APK always needs its signing secrets. Missing ones are a
+      # configuration error, not a reason to ship an unsigned APK.
       - name: Validate Signing Config
         run: |
           if [ -z "$KEYSTORE" ]; then
@@ -89,14 +88,16 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Build Debug and Release
+      # Only the signed release APK is published. Debug builds stay local and are
+      # never uploaded as release artifacts.
+      - name: Build Release
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           echo 'org.gradle.caching=true' >> gradle.properties
           echo 'org.gradle.parallel=true' >> gradle.properties
           chmod +x gradlew
 
-          ./gradlew :app:assembleDebug :app:assembleRelease \
+          ./gradlew :app:assembleRelease \
             -PRELEASE_STORE_FILE="$RUNNER_TEMP/keystore.jks" \
             -PRELEASE_STORE_PASSWORD="${{ secrets.KEYSTORE_PASSWORD }}" \
             -PRELEASE_KEY_ALIAS="${{ secrets.KEYSTORE_ALIAS }}" \
@@ -104,11 +105,15 @@ jobs:
 
           VERSION="${{ steps.version.outputs.versionName }}"
           mkdir -p artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk "artifacts/AllTrans-$VERSION-debug.apk"
           cp app/build/outputs/apk/release/app-release.apk "artifacts/AllTrans-$VERSION-release.apk"
           ls -l artifacts
+          COUNT=$(find artifacts -maxdepth 1 -name '*.apk' | wc -l)
+          if [ "$COUNT" -ne 1 ]; then
+            echo "::error::Expected exactly one release APK in artifacts, got $COUNT"
+            exit 1
+          fi
 
-      - name: Upload APKs
+      - name: Upload Release APK
         uses: actions/upload-artifact@v6
         with:
           name: AllTrans-${{ steps.version.outputs.versionName }}

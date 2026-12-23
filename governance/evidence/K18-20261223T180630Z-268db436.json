@@ -1,0 +1,35 @@
+{
+  "task_id": "K18",
+  "test_id": "K18-public-hardening",
+  "result": "pass",
+  "tested_at": "2026-12-23T18:06:30Z",
+  "tester": "agente+revisao estatica e gh release",
+  "checks": [
+    {
+      "criterion": "Revisar android:allowBackup e decidir/implementar mitigacao documentada",
+      "expected": "allowBackup mitigado e documentado",
+      "observed": "AndroidManifest atualizado: android:allowBackup=false, android:fullBackupContent=false e android:dataExtractionRules=@xml/data_extraction_rules; novo app/src/main/res/xml/data_extraction_rules.xml exclui root/file/database/sharedpref/external de cloud-backup e device-transfer; backup manual SAF permanece explicito e documentado como contendo a chave em texto puro.",
+      "passed": true
+    },
+    {
+      "criterion": "Revisar codigo de feedback legado (endpoint/UUID) e documentar ou remover risco",
+      "expected": "feedback legado/UUID/token removidos e documentados",
+      "observed": "Feedback legado removido de MainActivity: sem endpoint api.github.com/gists, sem cabecalho Authorization, sem github_key, sem UUID/PREF_UNIQUE_ID e sem imports OkHttp/Gson/UUID; o dialogo de avaliacao ficou local e mostra feedback_local_only. Removidos do repo android_sign_key.jks, PlayStore/client_secrets.json, PlayStore/google-play-api-key.json, app/google-services.json, app/fabric.properties e app/src/main/res/values/keys.xml; .gitattributes de criptografia removido; .gitignore cobre os caminhos; varredura de segredos no working tree com 0 achados.",
+      "passed": true
+    },
+    {
+      "criterion": "README/privacidade documentam rede, permissoes, backup plaintext e uso de chaves proprias",
+      "expected": "README/privacidade cobrem rede, permissoes, backup plaintext e chaves proprias",
+      "observed": "README.md e PRIVACY.md documentam rede (ML Kit offline; Azure/Yandex somente com chave propria do usuario), permissoes INTERNET/ACCESS_NETWORK_STATE/WAKE_LOCK/QUERY_ALL_PACKAGES, backup manual JSON com chave em texto puro e allowBackup desativado, uso de chaves proprias e ausencia de telemetria; SECURITY.md e PlayStore/README.md adicionados com rotacao e manuseio de credenciais.",
+      "passed": true
+    },
+    {
+      "criterion": "Publicar apenas APK release; licenca GPLv3 e fonte correspondente disponiveis; sem segredos no repo",
+      "expected": "somente APK release, GPLv3/fonte e nenhum segredo no repo",
+      "observed": "Workflow .github/workflows/build.yml executa apenas :app:assembleRelease e publica somente AllTrans-<version>-release.apk com checagem de exatamente 1 APK; asset debug removido da release v1.9.11 (gh release view mostra apenas AllTrans-1.9.11-release.apk); LICENSE.GPL presente, README declara GPLv3 e fonte correspondente neste repositorio; nenhum segredo no repo e assinatura release somente via secrets do GitHub Actions fora do repo.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "Hardening publico verificado por XML/parse, checagens estaticas, git ls-files, varredura de segredos e assets da release v1.9.11; sem segredos."
+}

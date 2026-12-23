@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T17:58:12Z",
+  "updated_at": "2026-12-23T18:06:36Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T17:27:18Z",
-    "last_reason": "pipeline automatico CI/PR/merge/retry, evento ci_fail, K22, testes e docs atualizados",
-    "snapshot_tree_sha256": "08bb3b0584783ced0e91acd7e1d400afe7ebd6bd59771ec2ea2977bbbea103cb",
-    "file_count": 298,
+    "last_validated_at": "2026-12-23T18:06:29Z",
+    "last_reason": "K18 hardening publico: allowBackup off, remover segredos/feedback legado, docs privacidade e release so APK release",
+    "snapshot_tree_sha256": "fc402a20c7ded94a4ae9d39ad186b14f58a4d94ee7aef8f0b6ea85c66274a522",
+    "file_count": 296,
     "topological_order": [
       "K01",
       "K02",
@@ -537,7 +537,7 @@
     {
       "id": "K18",
       "title": "Hardening publico: allowBackup, feedback legado, README/privacidade, publicar so APK release, GPLv3",
-      "state": "TO DO",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -561,6 +561,15 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-23T18:06:30Z",
+        "test_id": "K18-public-hardening",
+        "evidence_file": "governance/evidence/K18-20261223T180630Z-268db436.json",
+        "evidence_sha256": "268db436860921da8a473df742a873dce9b04bea26f99fd30003620f7306a12e",
+        "checks": 4
       }
     },
     {

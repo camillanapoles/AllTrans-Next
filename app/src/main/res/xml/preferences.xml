@@ -190,13 +190,6 @@
         <akhil.alltrans.next.MaterialSwitchPreference
             app:iconSpaceReserved="false"
             android:defaultValue="false"
-            android:key="Anon"
-            android:summaryOff="@string/analytics_summary_off"
-            android:summaryOn="@string/analytics_summary_on"
-            android:title="@string/analytics" />
-        <akhil.alltrans.next.MaterialSwitchPreference
-            app:iconSpaceReserved="false"
-            android:defaultValue="false"
             android:key="Debug"
             android:summaryOff="@string/debug_summary_off"
             android:summaryOn="@string/debug_summary_on"

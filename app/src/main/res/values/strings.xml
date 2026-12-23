@@ -55,6 +55,7 @@
     <string name="feedback_formHint">"Tell us where we can improve"</string>
     <string name="feedback_formSubmitText">"Submit"</string>
     <string name="feedback_formCancelText">"Cancel"</string>
+    <string name="feedback_local_only">"Feedback is not sent automatically. Please open an issue on the project's GitHub page and avoid including API keys or personal data."</string>
 
 
     <!-- Global Preferences -->
@@ -172,13 +173,7 @@
     <string name="scroll_summary_off">"Not scrolling translated text if it is too long. Text may be truncated, but will not interfere with the app&apos;s scrolling/clicking. Turn on to scroll long translations."</string>
     <string name="scroll_summary_on">"Scrolling translated text if it is too long. This may interfere with the app&apos;s scrolling/clicking. Turn off to disable this scrolling."</string>
 
-    <!-- Anonymous Usage and Crash Data -->
-    <string name="analytics">"Send Anonymous Crash and Usage Data"</string>
-    <string name="analytics_summary_off">"Not sending anonymous crash and Usage data. Sending anonymous crash data helps the developer make the app better."</string>
-    <string name="analytics_summary_on">"Sending anonymous crash and usage data. No personal information is transmitted. Anonymous crash data helps the developer make the app better"</string>
 
-    <!-- Anonymous Usage and Crash Data -->
-    <string name="debug">"Advanced : Turn on Debug Mode."</string>
     <string name="debug_summary_off">"Debug mode is off. Not writing debug data to logcat. Turn this on before sending error reports"</string>
     <string name="debug_summary_on">"Debug mode is on. Writing logs to logcat. This decreases performance - turn off if not needed."</string>
 
