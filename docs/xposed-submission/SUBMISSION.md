@@ -45,13 +45,14 @@ package, signature, SHA-256 and 16 KB alignment were re-verified.
 - [x] Repository `io.github.camillanapoles.alltransnext` created (bot created from issue #3357; invitation accepted, maintain role)
 - [ ] Repository description set to `AllTrans Next` in GitHub web UI (API lacks permission; XposedBot requires web browser)
 - [x] `SUMMARY.md` and `README.md` committed with no source code
-- [ ] Release `201-1.9.11` titled `1.9.11` with changelog body and signed release APK asset
+- [x] Release `201-1.9.11` titled `1.9.11` with changelog body and signed release APK asset (`https://github.com/Xposed-Modules-Repo/io.github.camillanapoles.alltransnext/releases/tag/201-1.9.11`)
 - [x] Issue `[submission] io.github.camillanapoles.alltransnext` (#3357) accepted by XposedBot; appeal #3356 closed
-- [ ] Links, hashes and signature verified after release
+- [x] Links, hashes and signature verified after release (asset digest SHA-256 `94283b763525da339d5f4b6dc0b23ca2ea4dafdafc23aca186076e46ed4db8c2`; signer cert K20; 16 KB alignment verified)
 
 ## Submission history
 
 - #3355 `[submission] io.github.cnmfs.alltransnext` — auto-closed invalid by XposedBot (prefix must match GitHub login).
 - #3356 `[appeal] io.github.cnmfs.alltransnext` — closed superseded by aligned identity.
 - #3357 `[submission] io.github.camillanapoles.alltransnext` — XposedBot created the module repository and closed with welcome instructions.
-- Manual remaining step: set repository description `AllTrans Next` in the GitHub web UI.
+- Release published with asset `AllTrans-1.9.11-release.apk` and body `CHANGELOG-201-1.9.11.md` on 2026-12-23.
+- **Manual remaining step:** set repository description `AllTrans Next` in the GitHub web UI at https://github.com/Xposed-Modules-Repo/io.github.camillanapoles.alltransnext (API returns 403/404 for maintain role; XposedBot requires web browser).

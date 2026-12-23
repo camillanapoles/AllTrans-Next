@@ -52,5 +52,5 @@ were renamed. The release signing certificate is the new public keystore from K2
 
 - Aligned release APK: `/data/data/com.termux/files/usr/tmp/opencode/k17-build/AllTrans-1.9.11-release.apk`
   (also attached to `Xposed-Modules-Repo/io.github.camillanapoles.alltransnext` release
-  tag `201-1.9.11`).
+  tag `201-1.9.11`: https://github.com/Xposed-Modules-Repo/io.github.camillanapoles.alltransnext/releases/tag/201-1.9.11).
 - No API keys, keystores or private signing material are in this repository or archive.
