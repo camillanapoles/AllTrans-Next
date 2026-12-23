@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "sha256",
   "created_at": "2026-12-23T15:22:42Z",
-  "updated_at": "2026-12-23T18:32:09Z",
+  "updated_at": "2026-12-23T18:33:40Z",
   "files": {
     ".github/workflows/android-build-check.yml": "d3c5c247eb9600cf5b00e0a55b91f9a3c5bc187e58089dbdded43315dbe0dbd7",
     ".github/workflows/build.yml": "3cbf7459970abec7718ec4a7a4dd6c96610d4d4405bf8f1df4375367c382c702",
@@ -249,7 +249,7 @@
     "app/src/main/res/values/arrays.xml": "77dee9f098bac3006e5a47f6b620946e6231ed05914f9521c6e7e4877d85dd2f",
     "app/src/main/res/values/colors.xml": "1bcb30af80093dccc66fa6d6a52c2839b8b66f649890ee0d9147ad1b05c17aeb",
     "app/src/main/res/values/dimens.xml": "740fd300e6b47d584c62a888a8e4511c1ba49bfbc4e443af148f3874cd77bec2",
-    "app/src/main/res/values/strings.xml": "0fc590a177eb26cd4479802e5b0d90b77063d5deda3e42681a7119390726f245",
+    "app/src/main/res/values/strings.xml": "1535f38de42d5eb371d528086993de6896af5cd630b3977ac9184b31d87d9cd7",
     "app/src/main/res/values/themes.xml": "9583cba91f2816767eb2102bffab978016babb05f28f55612ddcf3b376b757f6",
     "app/src/main/res/xml/data_extraction_rules.xml": "b9c73925ccf0a6458cf2ee1319e2c650a9c47ef7e56620f7c4a5dfc24f0a2ed1",
     "app/src/main/res/xml/doctor_prefs.xml": "41c2ca2d33890d83aa06631924f4d79ef7192d88be2175394376a0c46cc8906d",
@@ -302,6 +302,6 @@
     "screenshots/Screen3S.png": "8c5d08386ec833c0e9b68d15557291834e246089eaa1515528a171ee2472ff3a",
     "settings.gradle": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
   },
-  "tree_sha256": "bb7c65ed1eaab6df96df720cbdd22893255c8792245ea665b826727c4562a713",
-  "board_sha256": "a9a59472fcce2d32af5aa5c19a655f66dc69111a89ef230675b48be7320880ba"
+  "tree_sha256": "59f0e9bb331fb48dd65da93c02803809e6f59d2c1f382d7f4be694bc4fae3d93",
+  "board_sha256": "df2de8254cc0c11110cc66866c30bf9b04826cf162243ab8f049d4da0435a4e1"
 }

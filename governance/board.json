@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:32:09Z",
+  "updated_at": "2026-12-23T18:33:40Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:32:09Z",
-    "last_reason": "K20 build-check workflow trigger de validacao no branch chore/k20",
-    "snapshot_tree_sha256": "bb7c65ed1eaab6df96df720cbdd22893255c8792245ea665b826727c4562a713",
+    "last_validated_at": "2026-12-23T18:33:40Z",
+    "last_reason": "K20 corrigir string debug ausente detectada pelo build-check",
+    "snapshot_tree_sha256": "59f0e9bb331fb48dd65da93c02803809e6f59d2c1f382d7f4be694bc4fae3d93",
     "file_count": 297,
     "topological_order": [
       "K01",
