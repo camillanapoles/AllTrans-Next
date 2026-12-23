@@ -241,8 +241,8 @@ class AttachBaseContextHookHandler extends XC_MethodHook {
             }
             cursor.close();
         }
-        utils.debugLog("Got Global Prefs in the app as" + globalPref);
-        utils.debugLog("Got local Prefs in the app as" + localPref);
+        utils.debugLog("Got Global Prefs in the app as" + utils.redactPrefsJson(globalPref));
+        utils.debugLog("Got local Prefs in the app as" + utils.redactPrefsJson(localPref));
         PreferenceList.getPref(globalPref, localPref, packageName);
 
         if (!PreferenceList.Enabled)

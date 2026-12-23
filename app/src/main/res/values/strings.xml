@@ -426,4 +426,184 @@
     <string name="Cantonese_Traditional_micro">"Cantonese (Traditional)"</string>
     <string name="Chinese_Simplified_micro">"Chinese Simplified"</string>
     <string name="Chinese_Traditional_micro">"Chinese Traditional"</string>
+
+    <!-- Diagnostics / Doctor / Backup -->
+    <string name="pref_cat_diagnostics">"Diagnostics &amp; Backup"</string>
+    <string name="doctor_title">"Doctor"</string>
+    <string name="doctor_summary">"Audit the system, module, translation service and target app with actionable fixes"</string>
+    <string name="doctor_actions_title">"Actions"</string>
+    <string name="doctor_rerun_title">"Run audit again"</string>
+    <string name="doctor_rerun_summary">"Re-run every check, including the live translation test"</string>
+    <string name="doctor_target_app_title">"Target app to test"</string>
+    <string name="doctor_target_app_summary_none">"No app selected — tap to choose"</string>
+    <string name="doctor_target_app_summary_missing">"App missing • %1$s"</string>
+    <string name="doctor_open_target_title">"Open target app and verify translation"</string>
+    <string name="doctor_open_target_summary">"Launch the app with step-by-step instructions and Termux log commands"</string>
+    <string name="doctor_copy_report_title">"Copy full report"</string>
+    <string name="doctor_copy_report_summary">"Copies all checks and Termux commands to the clipboard"</string>
+    <string name="doctor_summary_running">"Running checks…"</string>
+    <string name="doctor_summary_ok">"Ready — all checks passed"</string>
+    <string name="doctor_summary_warn">"Attention — %1$d warning(s), 0 failures"</string>
+    <string name="doctor_summary_fail">"Action required — %1$d failure(s), %2$d warning(s)"</string>
+    <string name="doctor_summary_detail">"Last run: %1$s • %2$d passed • %3$d warnings • %4$d failed"</string>
+    <string name="doctor_tap_for_fix">"Tap for details and Termux fix"</string>
+    <string name="doctor_fix_label">"How to fix:"</string>
+    <string name="doctor_termux_label">"Termux:"</string>
+    <string name="doctor_copy_termux">"Copy Termux"</string>
+    <string name="doctor_copied">"Copied to clipboard"</string>
+    <string name="doctor_termux_clip_label">"AllTrans Termux commands"</string>
+    <string name="doctor_report_clip_label">"AllTrans Doctor report"</string>
+    <string name="doctor_report_header">"AllTrans Next Doctor"</string>
+    <string name="doctor_report_overall">"Overall: %1$s"</string>
+    <string name="doctor_report_generated">"Generated: %1$s • App v%2$s"</string>
+
+    <string name="doctor_group_system">"System &amp; Framework"</string>
+    <string name="doctor_group_module">"AllTrans Module"</string>
+    <string name="doctor_group_provider">"Translation Service"</string>
+    <string name="doctor_group_target">"Target App"</string>
+    <string name="doctor_group_backup">"Backup"</string>
+
+    <string name="doctor_check_android_title">"Android / ABI / page size"</string>
+    <string name="doctor_check_android_detail">"Android %1$s (API %2$d) • %3$s • page size %4$s"</string>
+    <string name="doctor_check_android_unsupported">"Android API %1$d is below the minimum of 21."</string>
+    <string name="doctor_check_root_title">"Root / framework manager"</string>
+    <string name="doctor_check_root_found">"Detected: %1$s"</string>
+    <string name="doctor_check_root_none">"No known root/framework manager app was detected."</string>
+    <string name="doctor_fix_root_none">"Keep KernelSU, Magisk, APatch or the LSPosed/Vector manager installed so the framework can be managed."</string>
+    <string name="doctor_termux_root_check">"su -c &apos;ls /data/adb/modules /data/adb/lspd 2&gt;/dev/null&apos;"</string>
+    <string name="doctor_check_termux_title">"Termux (for fixes and logs)"</string>
+    <string name="doctor_check_termux_ok">"Termux is installed; the commands shown here can be run in it."</string>
+    <string name="doctor_check_termux_missing">"Termux was not found. You can still configure the app in the UI, but the Termux commands need it."</string>
+    <string name="doctor_fix_termux_missing">"Install Termux (F-Droid) to run the diagnostic commands."</string>
+    <string name="doctor_check_bridge_title">"Xposed/LSPosed bridge"</string>
+    <string name="doctor_check_bridge_ok">"Legacy Xposed bridge (content://me.weishu.exposed.CP) responded as active."</string>
+    <string name="doctor_check_bridge_unavailable">"The legacy bridge is unavailable (normal on Vector 2.x). Verify the framework in Termux with the command below; vector-cli should report success=true."</string>
+    <string name="doctor_fix_bridge_unavailable">"If the command fails, re-enable Vector/LSPosed in KernelSU/Magisk/APatch and reboot."</string>
+    <string name="doctor_cmd_framework_status">"su -c &apos;/data/adb/lspd/cli --json status&apos;"</string>
+
+    <string name="doctor_check_version_title">"Module version and metadata"</string>
+    <string name="doctor_check_version_ok">"AllTrans Next v%1$s (code %2$d) • targetSdk %3$d • Xposed metadata present"</string>
+    <string name="doctor_check_version_bad">"Xposed module metadata is missing from the installed APK."</string>
+    <string name="doctor_fix_version_bad">"Reinstall the release APK and enable the module again in LSPosed/Vector."</string>
+    <string name="doctor_termux_version_check">"su -c &apos;pm dump akhil.alltrans.next | grep -E \"versionName|versionCode|targetSdk\"&apos;"</string>
+    <string name="doctor_check_enabled_title">"Master switch (Enabled)"</string>
+    <string name="doctor_check_enabled_ok">"Enabled=true — the module is allowed to translate."</string>
+    <string name="doctor_check_enabled_off">"Enabled=false — no app will be translated."</string>
+    <string name="doctor_fix_enabled_off">"Turn on Master On/Off in Global Settings."</string>
+    <string name="doctor_check_prefs_title">"Preferences readable by hooked apps"</string>
+    <string name="doctor_check_prefs_ok">"AllTransPref.xml is world-readable and shared_prefs is traversable."</string>
+    <string name="doctor_check_prefs_missing">"AllTransPref.xml does not exist yet; it will be created when settings are saved."</string>
+    <string name="doctor_check_prefs_bad">"AllTransPref.xml or shared_prefs has restrictive permissions (file=%1$s, dir=%2$s). Hooked apps falling back to XSharedPreferences may read defaults."</string>
+    <string name="doctor_fix_prefs_bad">"Run the Termux command below, then reopen Global Settings once."</string>
+    <string name="doctor_cmd_prefs_permissions">"su -c &apos;chmod 644 /data/data/akhil.alltrans.next/shared_prefs/AllTransPref.xml &amp;&amp; chmod 755 /data/data/akhil.alltrans.next/shared_prefs&apos;"</string>
+    <string name="doctor_check_debug_title">"Debug logging"</string>
+    <string name="doctor_check_debug_on">"Debug=true — detailed logs are written to logcat. Turn it off after diagnosing."</string>
+    <string name="doctor_check_debug_off">"Debug=false — normal. Turn it on temporarily in Global Settings to see per-translation logs."</string>
+    <string name="doctor_check_framework_title">"Module enabled &amp; required scopes"</string>
+    <string name="doctor_check_framework_ok">"Bridge active; required scopes android and com.android.providers.settings are present."</string>
+    <string name="doctor_check_framework_missing">"Required scopes missing from the active list: %1$s."</string>
+    <string name="doctor_check_framework_unknown">"The legacy bridge cannot list scopes on this framework (Vector 2.x). Verify/enable the module and both required scopes in Termux."</string>
+    <string name="doctor_fix_framework">"Run the commands below. akhil.alltrans.next must be enabled and the scope must include android and com.android.providers.settings. Reboot or reopen the target app after changing scopes."</string>
+    <string name="doctor_cmd_framework_verify_fix">"su -c &apos;/data/adb/lspd/cli --json modules ls&apos;\nsu -c &apos;/data/adb/lspd/cli modules enable akhil.alltrans.next&apos;\nsu -c &apos;/data/adb/lspd/cli scope add akhil.alltrans.next android/0&apos;\nsu -c &apos;/data/adb/lspd/cli scope add akhil.alltrans.next com.android.providers.settings/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls akhil.alltrans.next&apos;"</string>
+
+    <string name="doctor_check_provider_title">"Translation provider"</string>
+    <string name="doctor_check_provider_ok">"Provider: %1$s (%2$s)."</string>
+    <string name="doctor_check_provider_bad">"Unknown provider value: %1$s."</string>
+    <string name="doctor_fix_provider_bad">"Select Google, Microsoft or Yandex in Global Settings &gt; Translate Settings."</string>
+    <string name="doctor_provider_google_label">"Google ML Kit (offline)"</string>
+    <string name="doctor_provider_microsoft_label">"Microsoft Azure Translator"</string>
+    <string name="doctor_provider_yandex_label">"Yandex Translate"</string>
+    <string name="doctor_check_key_title">"API key (SubscriptionKey)"</string>
+    <string name="doctor_check_key_ok">"Subscription key is saved for %1$s. (Value hidden.)"</string>
+    <string name="doctor_check_key_missing">"No subscription key configured for %1$s."</string>
+    <string name="doctor_fix_key_missing">"Open Global Settings, paste the Subscription Key, then tap Test Azure Translator Connection (Microsoft) or run the live test below."</string>
+    <string name="doctor_check_region_title">"Azure region"</string>
+    <string name="doctor_check_region_ok">"Region: %1$s — sent as Ocp-Apim-Subscription-Region."</string>
+    <string name="doctor_check_region_global">"Region: Global (blank) — no region header is sent. Use only for a Global Azure resource."</string>
+    <string name="doctor_check_region_bad">"Invalid region value: “%1$s”. Use the Azure resource Location (lowercase letters/digits, e.g. westus3) or leave blank only for a Global resource."</string>
+    <string name="doctor_fix_region_bad">"Fix Microsoft Azure Region in Global Settings, then run the live test."</string>
+    <string name="doctor_check_live_title">"Live translation test"</string>
+    <string name="doctor_check_live_running">"Sending a short sample translation with the saved settings…"</string>
+    <string name="doctor_check_live_skipped">"Live test skipped: configure a valid provider and API key first."</string>
+    <string name="doctor_probe_ok">"HTTP 200 — test translation: “%1$s” → “%2$s”"</string>
+    <string name="doctor_probe_azure_401">"HTTP 401 — key or region rejected. Check the Microsoft Subscription Key and the resource Location; leave region blank only for a Global resource."</string>
+    <string name="doctor_probe_403">"HTTP 403 — key recognized but access denied. Check the Azure resource status and F0 quota."</string>
+    <string name="doctor_probe_404">"HTTP 404 — endpoint/region not found. Check the region value or use a Global resource."</string>
+    <string name="doctor_probe_http_failed">"HTTP %1$d — %2$s"</string>
+    <string name="doctor_probe_empty_body">"(empty response)"</string>
+    <string name="doctor_probe_network">"Network error: %1$s. Check the internet connection and try again."</string>
+    <string name="doctor_fix_probe_azure">"Fix key/region in Global Settings and run the test again. To test outside the app, replace SUA_CHAVE_AQUI in the Termux command below."</string>
+    <string name="doctor_fix_probe_yandex">"Fix the Yandex key in Global Settings and run the test again. Replace SUA_CHAVE_AQUI in the Termux command to test outside the app."</string>
+    <string name="doctor_fix_probe_google">"Check the internet connection. If the language model is missing, change the target language in Global Settings and accept the model download."</string>
+    <string name="doctor_probe_google_ok">"ML Kit translation worked: “%1$s” → “%2$s” (pair %3$s→%4$s)"</string>
+    <string name="doctor_probe_google_fail">"ML Kit error: %1$s"</string>
+    <string name="doctor_cmd_logcat">"su -c &apos;logcat -d -s AllTrans | tail -80&apos;"</string>
+
+    <string name="doctor_check_target_installed_title">"Selected target app"</string>
+    <string name="doctor_check_target_none">"No target app selected."</string>
+    <string name="doctor_fix_target_none">"Tap &apos;Target app to test&apos; above and choose an app, or enable an app in Apps to Translate."</string>
+    <string name="doctor_check_target_installed_ok">"%1$s (%2$s) v%3$s is installed."</string>
+    <string name="doctor_check_target_missing">"Package %1$s is not installed anymore."</string>
+    <string name="doctor_fix_target_missing">"Choose an installed app as target above."</string>
+    <string name="doctor_check_target_enabled_title">"Enabled in AllTrans"</string>
+    <string name="doctor_check_target_enabled_ok">"%1$s is enabled in AllTrans (LocalEnabled=true)."</string>
+    <string name="doctor_check_target_enabled_off">"%1$s is not enabled in AllTrans."</string>
+    <string name="doctor_fix_target_enabled_off">"Open Apps to Translate, enable &apos;Translate This App&apos; for %1$s, then reopen the app."</string>
+    <string name="doctor_check_target_prefs_title">"Per-app preferences"</string>
+    <string name="doctor_check_target_prefs_ok">"Local preferences are consistent with global settings (LocalEnabled=true, OverRide=%1$s)."</string>
+    <string name="doctor_check_target_prefs_ok_no_file">"No custom per-app file yet; defaults/global settings are used (OverRide=false)."</string>
+    <string name="doctor_check_target_prefs_mismatch">"LocalEnabled in the app&apos;s preference file is %1$s but the global value is true. The hook uses the global value; reopening the app settings or toggling &apos;Translate This App&apos; rewrites the local file."</string>
+    <string name="doctor_check_target_prefs_perm">"The app&apos;s preference file is not world-readable (mode %1$s) while LocalEnabled=true."</string>
+    <string name="doctor_fix_target_prefs_mismatch">"Open the app&apos;s per-app screen from Apps to Translate and toggle &apos;Translate This App&apos; off/on, or toggle OverRide. Fix file permissions with the Termux command if needed."</string>
+    <string name="doctor_cmd_target_prefs_permissions">"su -c &apos;chmod 644 /data/data/akhil.alltrans.next/shared_prefs/%1$s.xml &amp;&amp; chmod 755 /data/data/akhil.alltrans.next/shared_prefs&apos;"</string>
+    <string name="doctor_check_target_scope_title">"Target app in LSPosed/Vector scope"</string>
+    <string name="doctor_check_target_scope_ok">"%1$s is in the active scope list."</string>
+    <string name="doctor_check_target_scope_missing">"%1$s is NOT in the active scope list."</string>
+    <string name="doctor_check_target_scope_unknown">"Cannot verify scopes in-app on this framework (Vector 2.x). Confirm/add the target app in Termux with the commands below."</string>
+    <string name="doctor_fix_target_scope">"Add the target app to the module scope, then force-stop and reopen the app."</string>
+    <string name="doctor_cmd_target_scope">"su -c &apos;/data/adb/lspd/cli scope add akhil.alltrans.next %1$s/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls akhil.alltrans.next&apos;"</string>
+    <string name="doctor_check_enabled_apps_title">"Apps enabled in AllTrans"</string>
+    <string name="doctor_check_enabled_apps_ok">"%1$d app(s) enabled: %2$s"</string>
+    <string name="doctor_check_enabled_apps_none">"No app is enabled in AllTrans, so no app will be translated."</string>
+    <string name="doctor_fix_enabled_apps_none">"Open Apps to Translate and enable at least one app."</string>
+    <string name="doctor_open_target_dialog_title">"Test target app: %1$s"</string>
+    <string name="doctor_open_target_dialog_message">"1. (Optional) Enable Debug in Global Settings to write per-translation logs.\n2. Force-stop the app before testing if you changed scopes/settings (see Termux commands).\n3. Open the app and browse to text that should be translated.\n4. Confirm the text is replaced by the translation.\n5. Check that hooks loaded with the Termux commands below; HTTP errors are logged even with Debug off.\n\nIf the text is not translated, fix the red items in Doctor, force-stop the app and test again."</string>
+    <string name="doctor_open_target_no_launcher">"This app has no launcher activity."</string>
+    <string name="doctor_open_target_btn">"Open app"</string>
+    <string name="doctor_open_target_copy">"Copy commands"</string>
+    <string name="doctor_app_picker_title">"Choose target app"</string>
+    <string name="doctor_search_apps_hint">"Search apps"</string>
+    <string name="doctor_app_enabled_badge">"Enabled • "</string>
+
+    <string name="doctor_check_backup_title">"Settings backup"</string>
+    <string name="doctor_check_backup_ok">"Latest backup: %1$s (v%2$s, %3$d apps). Safe before updating."</string>
+    <string name="doctor_check_backup_missing">"No backup found. Export a backup before updating/uninstalling the app."</string>
+    <string name="doctor_check_backup_old">"Latest backup is from v%1$s (%2$s), but the app is v%3$s. Export a new backup before updating."</string>
+    <string name="doctor_fix_backup">"Open Global Settings &gt; Diagnostics &amp; Backup &gt; Export backup."</string>
+
+    <string name="backup_export_title">"Export backup"</string>
+    <string name="backup_export_summary">"Save global and per-app settings to a JSON file before updating"</string>
+    <string name="backup_restore_title">"Restore backup"</string>
+    <string name="backup_restore_summary">"Restore settings from an AllTrans backup JSON file"</string>
+    <string name="backup_restore_summary_last">"Last backup: %1$s (v%2$s, %3$d apps). Tap to restore."</string>
+    <string name="backup_export_confirm_title">"Export backup?"</string>
+    <string name="backup_export_confirm_message">"The file will contain %1$d global settings and %2$d per-app configurations.\n\nWarning: the Microsoft/Yandex subscription key is included in plain text (if configured). Store the backup securely and do not share it."</string>
+    <string name="backup_export_action">"Export"</string>
+    <string name="backup_export_success">"Backup saved: %1$d global settings and %2$d apps. It contains your API key in plain text."</string>
+    <string name="backup_export_failed">"Could not save backup: %1$s"</string>
+    <string name="backup_reading_file">"Reading backup…"</string>
+    <string name="backup_invalid_title">"Invalid backup"</string>
+    <string name="backup_invalid_message">"This file is not a valid AllTrans backup.\n\n%1$s"</string>
+    <string name="backup_restore_confirm_title">"Restore this backup?"</string>
+    <string name="backup_restore_confirm_message">"Backup from %1$s (app v%2$s)\nContains %3$d global settings and %4$d per-app configurations%5$s.\n\nThis replaces ALL current settings, including per-app options and the saved API key. The current app version is v%6$s."</string>
+    <string name="backup_restore_contains_key">" (includes API key)"</string>
+    <string name="backup_restore_action">"Restore"</string>
+    <string name="backup_restore_success_title">"Backup restored"</string>
+    <string name="backup_restore_success_message">"Restored %1$d global settings and %2$d per-app configurations from v%3$s. Check the active provider/key/region and run Doctor again."</string>
+    <string name="backup_restore_failed_title">"Restore failed"</string>
+    <string name="backup_restore_failed_message">"Could not restore the backup.\n\n%1$s"</string>
+    <string name="backup_reading_failed">"Could not read the selected file: %1$s"</string>
+
+    <string name="test_app_in_doctor_title">"Test this app with Doctor"</string>
+    <string name="test_app_in_doctor_summary">"Audit AllTrans + this app and get Termux fixes"</string>
 </resources>

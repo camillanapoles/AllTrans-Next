@@ -41,6 +41,12 @@
         android:persistent="false"
         android:summary="@string/clear_cache_summary"
         android:title="@string/clear_cache" />
+    <Preference
+        app:iconSpaceReserved="false"
+        android:key="TestAppInDoctor"
+        android:persistent="false"
+        android:summary="@string/test_app_in_doctor_summary"
+        android:title="@string/test_app_in_doctor_title" />
 
     <PreferenceCategory android:title="@string/pref_cat_translate_settings" app:iconSpaceReserved="false">
 

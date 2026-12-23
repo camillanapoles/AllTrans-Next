@@ -22,9 +22,16 @@ package akhil.alltrans.next;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ProgressDialog;
+import android.content.ContentResolver;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.text.Collator;
 import java.util.concurrent.TimeUnit;
 import android.os.Bundle;
@@ -46,6 +53,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.TreeMap;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 
@@ -73,6 +82,10 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
     private static final String AZURE_TEST_TEXT = "Olá";
     private static final MediaType JSON_MEDIA_TYPE =
             MediaType.parse("application/json; charset=UTF-8");
+    private static final int MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+
+    private ActivityResultLauncher<String> exportBackupLauncher;
+    private ActivityResultLauncher<String[]> restoreBackupLauncher;
 
     private CharSequence[] withAutoDetectLanguage(CharSequence[] baseEntries) {
         CharSequence[] entriesWithAuto = new CharSequence[baseEntries.length + 1];
@@ -296,6 +309,194 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
         });
     }
 
+    private static String errorMessage(Throwable e) {
+        if (e == null) {
+            return "unknown error";
+        }
+        String message = e.getMessage();
+        return message == null || message.trim().isEmpty()
+                ? e.getClass().getSimpleName() : message;
+    }
+
+    private void registerBackupLaunchers() {
+        if (exportBackupLauncher == null) {
+            exportBackupLauncher = registerForActivityResult(
+                    new ActivityResultContracts.CreateDocument("application/json"),
+                    this::onExportBackupDestination);
+        }
+        if (restoreBackupLauncher == null) {
+            restoreBackupLauncher = registerForActivityResult(
+                    new ActivityResultContracts.OpenDocument(),
+                    this::onRestoreBackupSource);
+        }
+    }
+
+    private void openDoctor() {
+        Activity activity = getActivity();
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openDoctor(null);
+        }
+    }
+
+    private void updateBackupSummaries() {
+        Preference restoreBackup = findPreference("RestoreBackup");
+        Context context = getContext();
+        if (restoreBackup == null || context == null) {
+            return;
+        }
+        long lastBackupAt = BackupManager.getLastBackupAt(context);
+        if (lastBackupAt > 0L) {
+            restoreBackup.setSummary(getString(R.string.backup_restore_summary_last,
+                    BackupManager.formatDate(lastBackupAt),
+                    BackupManager.getLastBackupVersion(context),
+                    BackupManager.getLastBackupAppCount(context)));
+        } else {
+            restoreBackup.setSummary(R.string.backup_restore_summary);
+        }
+    }
+
+    private void startExportBackup() {
+        final Activity activity = getActivity();
+        final Context context = getContext();
+        if (activity == null || context == null) {
+            return;
+        }
+        final BackupManager.BackupInfo info = BackupManager.previewInfo(context);
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.backup_export_confirm_title)
+                .setMessage(getString(R.string.backup_export_confirm_message,
+                        info.globalCount, info.appCount))
+                .setPositiveButton(R.string.backup_export_action, (dialog, which) -> {
+                    if (exportBackupLauncher != null) {
+                        exportBackupLauncher.launch(BackupManager.suggestedFileName());
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void onExportBackupDestination(Uri uri) {
+        Context context = getContext();
+        if (uri == null || context == null) {
+            return;
+        }
+        try {
+            String json = BackupManager.buildBackupJson(context);
+            BackupManager.BackupInfo info = BackupManager.previewInfo(context);
+            ContentResolver resolver = context.getContentResolver();
+            try (OutputStream out = resolver.openOutputStream(uri, "wt")) {
+                if (out == null) {
+                    throw new IOException("Cannot open output stream");
+                }
+                out.write(json.getBytes(StandardCharsets.UTF_8));
+                out.flush();
+            }
+            BackupManager.recordBackup(context, info);
+            updateBackupSummaries();
+            Toast.makeText(context, getString(R.string.backup_export_success,
+                    info.globalCount, info.appCount), Toast.LENGTH_LONG).show();
+        } catch (Throwable e) {
+            Toast.makeText(context, getString(R.string.backup_export_failed,
+                    errorMessage(e)), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void startRestoreBackup() {
+        if (restoreBackupLauncher != null) {
+            restoreBackupLauncher.launch(new String[]{"*/*"});
+        }
+    }
+
+    private static String readBackupFile(Context context, Uri uri) throws IOException {
+        ContentResolver resolver = context.getContentResolver();
+        try (InputStream in = resolver.openInputStream(uri)) {
+            if (in == null) {
+                throw new IOException("Cannot open input stream");
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int total = 0;
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                total += read;
+                if (total > MAX_BACKUP_BYTES) {
+                    throw new IOException("Backup file is too large (limit 2 MB)");
+                }
+                out.write(buffer, 0, read);
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private void onRestoreBackupSource(Uri uri) {
+        final Context context = getContext();
+        if (uri == null || context == null) {
+            return;
+        }
+        final String json;
+        try {
+            json = readBackupFile(context, uri);
+        } catch (Throwable e) {
+            Toast.makeText(context, getString(R.string.backup_reading_failed,
+                    errorMessage(e)), Toast.LENGTH_LONG).show();
+            return;
+        }
+        final BackupManager.BackupInfo info;
+        try {
+            info = BackupManager.inspectBackupJson(json);
+        } catch (Throwable e) {
+            new MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.backup_invalid_title)
+                    .setMessage(getString(R.string.backup_invalid_message, errorMessage(e)))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        String keyNotice = info.hasSubscriptionKey
+                ? getString(R.string.backup_restore_contains_key) : "";
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.backup_restore_confirm_title)
+                .setMessage(getString(R.string.backup_restore_confirm_message,
+                        info.createdAtText, info.appVersion, info.globalCount, info.appCount,
+                        keyNotice, BuildConfig.VERSION_NAME))
+                .setPositiveButton(R.string.backup_restore_action,
+                        (dialog, which) -> restoreBackup(json))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void restoreBackup(String json) {
+        final Context context = getContext();
+        final Activity activity = getActivity();
+        if (context == null) {
+            return;
+        }
+        try {
+            BackupManager.RestoreResult result =
+                    BackupManager.restoreBackupJson(context, json);
+            updateAzureSummaries();
+            updateBackupSummaries();
+            new MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.backup_restore_success_title)
+                    .setMessage(getString(R.string.backup_restore_success_message,
+                            result.globalCount, result.appCount, result.backupVersion))
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                        if (activity != null && !activity.isFinishing()) {
+                            activity.recreate();
+                        }
+                    })
+                    .setCancelable(false)
+                    .show();
+        } catch (Throwable e) {
+            new MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.backup_restore_failed_title)
+                    .setMessage(getString(R.string.backup_restore_failed_message,
+                            errorMessage(e)))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        }
+    }
+
     private void handleProviderChange(String translatorProviderSelected){
         if (translatorProviderSelected.equals("y")) {
             ListPreference translateFromLanguage = findPreference("TranslateFromLanguage");
@@ -454,12 +655,36 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
         sharedPrefUtils.setWorldReadableMode(preferenceManager);
         preferenceManager.setSharedPreferencesName("AllTransPref");
         addPreferencesFromResource(R.xml.preferences);
+        registerBackupLaunchers();
 
         SharedPreferences preferences = preferenceManager.getSharedPreferences();
         if (!preferences.contains("AzureRegion")) {
             preferences.edit().putString("AzureRegion", "westus3").apply();
         }
         updateAzureSummaries();
+        updateBackupSummaries();
+
+        Preference runDoctorPreference = findPreference("RunDoctor");
+        if (runDoctorPreference != null) {
+            runDoctorPreference.setOnPreferenceClickListener(preference -> {
+                openDoctor();
+                return true;
+            });
+        }
+        Preference exportBackupPreference = findPreference("ExportBackup");
+        if (exportBackupPreference != null) {
+            exportBackupPreference.setOnPreferenceClickListener(preference -> {
+                startExportBackup();
+                return true;
+            });
+        }
+        Preference restoreBackupPreference = findPreference("RestoreBackup");
+        if (restoreBackupPreference != null) {
+            restoreBackupPreference.setOnPreferenceClickListener(preference -> {
+                startRestoreBackup();
+                return true;
+            });
+        }
 
         Preference subscriptionKeyPreference = findPreference("SubscriptionKey");
         if (subscriptionKeyPreference != null) {
@@ -553,6 +778,7 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
     public void onResume() {
         super.onResume();
         updateAzureSummaries();
+        updateBackupSummaries();
     }
 
     @Override

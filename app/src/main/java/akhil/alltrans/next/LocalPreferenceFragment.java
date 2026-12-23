@@ -289,6 +289,16 @@ public class LocalPreferenceFragment extends PreferenceFragmentCompat {
             }
         });
 
+        Preference testInDoctor = findPreference("TestAppInDoctor");
+        if (testInDoctor != null) {
+            testInDoctor.setOnPreferenceClickListener(preference -> {
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).openDoctor(applicationInfo.packageName);
+                }
+                return true;
+            });
+        }
+
         Preference localEnabled = findPreference("LocalEnabled");
         assert localEnabled != null;
         localEnabled.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {

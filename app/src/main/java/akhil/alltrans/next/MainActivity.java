@@ -165,6 +165,18 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
     }
 
+    /** Opens the Doctor, optionally preselecting the app being configured. */
+    public void openDoctor(String targetPackage) {
+        if (targetPackage != null && !targetPackage.isEmpty()) {
+            BackupManager.setTargetPackage(this, targetPackage);
+        }
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.toReplace, new DoctorFragment())
+                .addToBackStack(null)
+                .commitAllowingStateLoss();
+        setToolbarTitle(getString(R.string.doctor_title));
+    }
+
     /** Used by the per-app screen to show which app is being configured. */
     public void setToolbarTitle(String title) {
         if (toolbar != null) {

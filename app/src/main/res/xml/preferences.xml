@@ -129,6 +129,27 @@
             android:title="@string/delay_webview" />
 
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/pref_cat_diagnostics" app:iconSpaceReserved="false">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="RunDoctor"
+            android:persistent="false"
+            android:summary="@string/doctor_summary"
+            android:title="@string/doctor_title" />
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="ExportBackup"
+            android:persistent="false"
+            android:summary="@string/backup_export_summary"
+            android:title="@string/backup_export_title" />
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="RestoreBackup"
+            android:persistent="false"
+            android:summary="@string/backup_restore_summary"
+            android:title="@string/backup_restore_title" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/pref_cat_advanced_settings" app:iconSpaceReserved="false">
 
         <akhil.alltrans.next.MaterialSwitchPreference

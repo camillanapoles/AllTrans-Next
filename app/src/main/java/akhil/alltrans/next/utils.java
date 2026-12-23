@@ -33,6 +33,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+import org.json.JSONObject;
+
 import static de.robv.android.xposed.XposedHelpers.findAndHookMethod;
 
 class utils {
@@ -190,6 +192,22 @@ class utils {
             debugLog("Caller check failed: " + Log.getStackTraceString(t));
         }
         return false;
+    }
+
+    /** Keeps subscription keys out of logs even when Debug logging is on. */
+    public static String redactPrefsJson(String prefsJson) {
+        if (prefsJson == null || prefsJson.isEmpty()) {
+            return prefsJson;
+        }
+        try {
+            JSONObject obj = new JSONObject(prefsJson);
+            if (obj.has("SubscriptionKey")) {
+                obj.put("SubscriptionKey", "***");
+            }
+            return obj.toString();
+        } catch (Throwable ignored) {
+            return "<preferences redacted>";
+        }
     }
 
     public static void debugLog(String str) {

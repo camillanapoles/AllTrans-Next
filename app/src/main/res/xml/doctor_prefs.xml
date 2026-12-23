@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2017 Akhil Kedia
+  ~ This file is part of AllTrans.
+  ~
+  ~ AllTrans is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ AllTrans is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with AllTrans. If not, see <http://www.gnu.org/licenses/>.
+  ~
+  -->
+
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/doctor_actions_title"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="DoctorSummary"
+            android:persistent="false"
+            android:selectable="false" />
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="DoctorRerun"
+            android:persistent="false"
+            android:summary="@string/doctor_rerun_summary"
+            android:title="@string/doctor_rerun_title" />
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="DoctorTargetApp"
+            android:persistent="false"
+            android:summary="@string/doctor_target_app_summary_none"
+            android:title="@string/doctor_target_app_title" />
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="DoctorOpenTarget"
+            android:persistent="false"
+            android:summary="@string/doctor_open_target_summary"
+            android:title="@string/doctor_open_target_title" />
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="DoctorCopyReport"
+            android:persistent="false"
+            android:summary="@string/doctor_copy_report_summary"
+            android:title="@string/doctor_copy_report_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

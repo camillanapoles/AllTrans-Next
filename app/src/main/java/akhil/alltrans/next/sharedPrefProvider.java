@@ -74,11 +74,11 @@ public class sharedPrefProvider extends ContentProvider {
             globalPrefGson = new Gson().toJson(globalPref.getAll());
         }
         builder.add(globalPrefGson);
-        utils.debugLog("Got globalpref as - " + globalPrefGson + " for package " + packageName);
+        utils.debugLog("Got globalpref as - " + utils.redactPrefsJson(globalPrefGson) + " for package " + packageName);
         utils.debugLog("Got boolean as - " + globalPref.getBoolean(packageName, false) + " for package " + packageName);
         if (globalPref.getBoolean(packageName, false)) {
             String localPrefGson = new Gson().toJson(sharedPrefUtils.getSharedPreferences(this.getContext(), packageName).getAll());
-            utils.debugLog("Got localpref as - " + localPrefGson + " for package " + packageName);
+            utils.debugLog("Got localpref as - " + utils.redactPrefsJson(localPrefGson) + " for package " + packageName);
             builder = cursor.newRow();
             builder.add(localPrefGson);
         }
