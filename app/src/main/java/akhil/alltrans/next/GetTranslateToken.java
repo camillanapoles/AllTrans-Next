@@ -189,12 +189,18 @@ class GetTranslateToken {
                 String requestBodyJson = new JSONArray().put(new JSONObject().put("Text", getTranslate.stringToBeTrans)).toString();
                 RequestBody body = RequestBody.create(requestBodyJson, JSON_MEDIA_TYPE);
 
-                Request request = new Request.Builder()
+                Request.Builder requestBuilder = new Request.Builder()
                         .url(fullURL)
                         .method("POST", body)
                         .addHeader("Ocp-Apim-Subscription-Key", PreferenceList.SubscriptionKey)
-                        .addHeader("Content-Type", "application/json; charset=UTF-8")
-                        .build();
+                        .addHeader("Content-Type", "application/json; charset=UTF-8");
+
+                String azureRegion = PreferenceList.AzureRegion == null ? "" : PreferenceList.AzureRegion.trim();
+                if (!azureRegion.isEmpty()) {
+                    requestBuilder.addHeader("Ocp-Apim-Subscription-Region", azureRegion);
+                }
+
+                Request request = requestBuilder.build();
 
                 utils.debugLog("In Thread " + Thread.currentThread().getId() + "  Enqueuing Request for new translation for : " + getTranslate.stringToBeTrans);
                 httpsClient.newCall(request).enqueue(getTranslate);

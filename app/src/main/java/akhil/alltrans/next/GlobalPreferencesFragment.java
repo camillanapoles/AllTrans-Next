@@ -108,6 +108,11 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
             translateFromLanguage.setEnabled(true);
             subscriptionKey.setTitle(getString(R.string.subKey_yandex));
             subscriptionKey.setEnabled(true);
+            Preference azureRegion = findPreference("AzureRegion");
+            if (azureRegion != null) {
+                azureRegion.setVisible(false);
+                azureRegion.setEnabled(false);
+            }
         } else if (translatorProviderSelected.equals("m")){
             ListPreference translateFromLanguage = findPreference("TranslateFromLanguage");
             ListPreference translateToLanguage = findPreference("TranslateToLanguage");
@@ -123,6 +128,11 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
             translateFromLanguage.setEnabled(true);
             subscriptionKey.setTitle(getString(R.string.subKey_micro));
             subscriptionKey.setEnabled(true);
+            Preference azureRegion = findPreference("AzureRegion");
+            if (azureRegion != null) {
+                azureRegion.setVisible(true);
+                azureRegion.setEnabled(true);
+            }
         } else {
             ListPreference translateFromLanguage = findPreference("TranslateFromLanguage");
             ListPreference translateToLanguage = findPreference("TranslateToLanguage");
@@ -141,6 +151,11 @@ public class GlobalPreferencesFragment extends PreferenceFragmentCompat {
             translateFromLanguage.setVisible(false);
             translateFromLanguage.setEnabled(false);
             subscriptionKey.setEnabled(false);
+            Preference azureRegion = findPreference("AzureRegion");
+            if (azureRegion != null) {
+                azureRegion.setVisible(false);
+                azureRegion.setEnabled(false);
+            }
         }
     }
 

@@ -28,6 +28,7 @@ import org.json.JSONArray;
 import java.io.IOException;
 
 import androidx.annotation.NonNull;
+import de.robv.android.xposed.XposedBridge;
 import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.Response;
@@ -45,6 +46,11 @@ public class GetTranslate implements Callback {
         try {
 //            Error in Response
             if (response.code() != 200) {
+                String provider = PreferenceList.TranslatorProvider == null ? "?" : PreferenceList.TranslatorProvider;
+                String hint = ("m".equals(provider) && response.code() == 401)
+                        ? " (check Microsoft subscription key and Azure region)" : "";
+                XposedBridge.log("AllTrans: translation failed HTTP " + response.code()
+                        + " provider=" + provider + hint);
                 utils.debugLog("Got response code as : " + response.code());
                 translatedString = stringToBeTrans;
                 try {

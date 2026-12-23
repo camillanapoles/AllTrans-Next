@@ -93,6 +93,10 @@
     <string name="subKey_summary">"Enter the Subscription Key for Microsoft Azure or Yandex Translation API, whichever is enabled above"</string>
     <string name="subKey_defaultValue">"Enter Your Microsoft or Yandex Subscription Key"</string>
 
+    <!-- Microsoft Azure Translator region -->
+    <string name="azureRegion">"Microsoft Azure Region"</string>
+    <string name="azureRegion_summary">"Region of the Microsoft Azure Translator resource (for example westus3). Leave blank for a Global-region resource."</string>
+
     <!--Translate From -->
     <string name="transFrom">"Translate From Language"</string>
     <string name="transFrom_summary">"Language the app is originally in."</string>
