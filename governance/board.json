@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:41:53Z",
+  "updated_at": "2026-12-23T18:44:21Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:41:53Z",
-    "last_reason": "K20 build-check valida DN e fingerprint SHA-256 da nova assinatura",
-    "snapshot_tree_sha256": "4a96620e6119b9b99c343b1ba74c1a5a619cb0e81b4d256a35cc587f8498d917",
+    "last_validated_at": "2026-12-23T18:44:21Z",
+    "last_reason": "K20 finalizar workflow build-check apenas workflow_dispatch apos validacao bem-sucedida",
+    "snapshot_tree_sha256": "64ec4a54500bdab6f4931e020618e6abf7ae6a3d62f9c0ea2454bf11f989bfd5",
     "file_count": 297,
     "topological_order": [
       "K01",

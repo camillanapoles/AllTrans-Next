@@ -1,9 +1,6 @@
 name: Android Build Check
 
 on:
-  push:
-    branches:
-      - chore/k20
   workflow_dispatch:
 
 permissions:
