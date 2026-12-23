@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T18:36:00Z",
+  "updated_at": "2026-12-23T18:39:24Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T18:36:00Z",
-    "last_reason": "K20 remover traducoes orfas de analytics apontadas pelo lint do build-check",
-    "snapshot_tree_sha256": "3980c4b22985484a09201e0b0a533ae23fa6d4819e1c191e260a3cf3578227c9",
+    "last_validated_at": "2026-12-23T18:39:24Z",
+    "last_reason": "K20 tornar verificacao de assinatura do build-check explicita e diagnostica",
+    "snapshot_tree_sha256": "43cc0e43de73c70390eaeaa599da7cdeb679d9fede3035db147fa691bb2c35b5",
     "file_count": 297,
     "topological_order": [
       "K01",

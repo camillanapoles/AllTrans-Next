@@ -54,10 +54,16 @@ jobs:
           test -f "$APK"
           ls -l "$APK"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          BADGING=$("$BUILD_TOOLS/aapt" dump badging "$APK" | head -1)
-          echo "$BADGING"
-          echo "$BADGING" | grep -q "name='io.github.cnmfs.alltransnext'"
-          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256 digest)"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" > "$RUNNER_TEMP/badging.txt"
+          head -1 "$RUNNER_TEMP/badging.txt"
+          grep -F "name='io.github.cnmfs.alltransnext'" "$RUNNER_TEMP/badging.txt"
+          if ! "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/apksigner.txt" 2>&1; then
+            cat "$RUNNER_TEMP/apksigner.txt"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/apksigner.txt"
+          grep -F "Signer #1 certificate DN:" "$RUNNER_TEMP/apksigner.txt"
+          grep -F "Signer #1 certificate SHA-256 digest:" "$RUNNER_TEMP/apksigner.txt"
 
       - name: Upload Release Check APK
         uses: actions/upload-artifact@v6
