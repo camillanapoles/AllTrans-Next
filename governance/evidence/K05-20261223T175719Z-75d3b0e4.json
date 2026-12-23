@@ -1,0 +1,35 @@
+{
+  "task_id": "K05",
+  "test_id": "K05-backup-roundtrip",
+  "result": "pass",
+  "tested_at": "2026-12-23T17:57:19Z",
+  "tester": "agente+adb/uiautomator",
+  "checks": [
+    {
+      "criterion": "Exportar backup JSON via SAF em Configuracoes Globais -> Export backup e confirmar que o arquivo contem global e perApp",
+      "expected": "backup JSON via SAF contendo global e perApp",
+      "observed": "Exportar backup em Configuracoes Globais abriu o seletor SAF com o nome AllTrans-backup-v1.9.11-20261223-144643.json; arquivo JSON salvo com 1409 bytes contendo as chaves de topo format, schema, createdAt, appVersion=1.9.11, appVersionCode=201, global (19 configuracoes) e perApp (presente, 0 apps).",
+      "passed": true
+    },
+    {
+      "criterion": "Restaurar o mesmo backup via SAF e confirmar toast de sucesso com contagem de prefs/apps",
+      "expected": "restauracao via SAF com dialogo de sucesso e contagem",
+      "observed": "Restaurar backup selecionou o mesmo arquivo JSON via SAF; dialogo de sucesso 'Backup restaurado' informou 'Restauradas 19 configuracoes globais e 0 configuracoes por app da versao v1.9.11'.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar que o backup inclui aviso de SubscriptionKey em texto puro e que nenhuma chave foi copiada para chat/log/repositorio",
+      "expected": "aviso de chave em texto puro sem vazamento para chat/log/repo",
+      "observed": "O dialogo de exportacao avisou que a chave Microsoft/Yandex e incluida em texto puro; confirmado no JSON que o campo SubscriptionKey esta presente (valor nunca exibido); nenhuma chave foi copiada para chat, log, evidencia ou repositorio; o arquivo exportado foi movido para diretorio privado modo 600 fora do repo e removido de Download.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar que o app permanece funcional apos restaurar (prefs preservadas)",
+      "expected": "app funcional com prefs preservadas apos restaurar",
+      "observed": "Apos restaurar, as Configuracoes Globais preservaram provider Microsoft (m), regiao westus3, chave salva oculta, tema e idiomas; o teste de conexao Azure retornou HTTP 200 e o app permaneceu funcional.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "Round-trip real via SAF na v1.9.11; sem segredos na evidencia."
+}
