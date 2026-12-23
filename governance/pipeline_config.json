@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "repo": "camillanapoles/AllTrans-Next",
+  "remote": "fork",
+  "base_branch": "feat/azure-region",
+  "base_worktree": "../AllTrans-Next",
+  "required_workflows": [
+    "Kanban Governance"
+  ],
+  "required_events": [
+    "push",
+    "pull_request"
+  ],
+  "merge_method": "merge",
+  "poll_interval_seconds": 10,
+  "wait_timeout_seconds": 1800,
+  "max_attempts": 5,
+  "git_timeout_seconds": 120,
+  "gh_timeout_seconds": 120,
+  "rectify_timeout_seconds": 600,
+  "cleanup_worktree_on_success": false,
+  "merge_sync_retries": 3,
+  "merge_sync_delay_seconds": 1
+}
