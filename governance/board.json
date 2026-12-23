@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T21:41:36Z",
+  "updated_at": "2026-12-23T21:54:47Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T21:41:21Z",
-    "last_reason": "K15 + pipeline handler exit 78 blocked manual; build-check run 51443868280 validado",
-    "snapshot_tree_sha256": "089a187104d322dedd7ce2a8035ad9601e511898f2b01a79446980d50ad76310",
+    "last_validated_at": "2026-12-23T21:54:47Z",
+    "last_reason": "dispatch automatico de proximo passo: NEXT_STEP.md gerado + agent_command fallback handler exit78, config/ignore/docs/tests",
+    "snapshot_tree_sha256": "0df3e04b744dfeced17acac41da5121cf5b1a9fa6f4347591fc0afaf78556725",
     "file_count": 297,
     "topological_order": [
       "K01",

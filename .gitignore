@@ -24,3 +24,4 @@
 /governance/pipeline_events.jsonl
 __pycache__/
 *.pyc
+/governance/NEXT_STEP.md

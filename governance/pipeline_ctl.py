@@ -61,6 +61,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "auto_start_next": True,
     "continuous_max_cycles": 50,
     "handler_timeout_seconds": 600,
+    "agent_command": "",
+    "agent_timeout_seconds": 3600,
     "cleanup_worktree_on_success": False,
 }
 
@@ -1321,6 +1323,9 @@ def _invoke_handler(
     trigger: Dict[str, Any],
     cfg: Dict[str, Any],
     evidence_file: Optional[Path] = None,
+    extra_env: Optional[Dict[str, str]] = None,
+    timeout: Optional[float] = None,
+    stdin_trigger: bool = True,
 ) -> Tuple[int, str, str]:
     shell = "/bin/sh" if Path("/bin/sh").exists() else None
     env = dict(os.environ)
@@ -1332,23 +1337,31 @@ def _invoke_handler(
     })
     if evidence_file is not None:
         env["PIPELINE_EVIDENCE_FILE"] = str(evidence_file)
+    if extra_env:
+        env.update(extra_env)
     payload = json.dumps(trigger, ensure_ascii=False)
+    run_kwargs: Dict[str, Any] = {
+        "cwd": str(worktree),
+        "capture_output": True,
+        "text": True,
+        "errors": "replace",
+        "timeout": float(timeout if timeout is not None else cfg.get("handler_timeout_seconds", 600)),
+        "env": env,
+    }
+    if stdin_trigger:
+        run_kwargs["input"] = payload
+    else:
+        run_kwargs["stdin"] = subprocess.DEVNULL
     try:
         proc = subprocess.run(
             [shell or "sh", "-c", command],
-            cwd=str(worktree),
-            input=payload,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=float(cfg.get("handler_timeout_seconds", 600)),
-            env=env,
+            **run_kwargs,
         )
         return proc.returncode, proc.stdout or "", proc.stderr or ""
     except subprocess.TimeoutExpired as exc:
         out = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
         err = exc.stderr if isinstance(exc.stderr, str) else (exc.stderr or b"").decode("utf-8", "replace")
-        return 124, out, (err + "\nhandler timeout").strip()
+        return 124, out, (err + "\nworker timeout").strip()
     except OSError as exc:
         return 127, "", "%s: %s" % (type(exc).__name__, exc)
 
@@ -1380,6 +1393,149 @@ def _continuous_ready(worktree: Path, cfg: Dict[str, Any], task: Optional[str], 
     return None
 
 
+def _board_task(worktree: Path, task_id: Optional[str]) -> Dict[str, Any]:
+    try:
+        raw = json.loads((worktree / "governance" / "board.json").read_text(encoding="utf-8"))
+        for task in raw.get("tasks", []):
+            if task.get("id") == task_id:
+                return task if isinstance(task, dict) else {}
+    except Exception:
+        pass
+    return {}
+
+
+def _build_next_step_prompt(
+    worktree: Path,
+    gate: Dict[str, Any],
+    state: Dict[str, Any],
+    task_data: Dict[str, Any],
+    gate_action: str,
+    evidence_file: Optional[Path],
+) -> str:
+    task_id = gate.get("task_id") or str(task_data.get("id") or "")
+    title = str(task_data.get("title") or "")
+    notes = str(task_data.get("notes") or "")
+    ver = task_data.get("verification") if isinstance(task_data.get("verification"), dict) else {}
+    criteria = ver.get("criteria") if isinstance(ver.get("criteria"), list) else []
+    trigger = _make_trigger("next", gate, state, worktree, _current_branch(worktree, load_pipeline_config(worktree)), action_executed="agent")
+    lines = [
+        "# Próximo passo gerado automaticamente pelo pipeline — AllTrans Next",
+        "",
+        "Você é um subagente/worker acionado automaticamente pelo fluxo gate-driven. Trabalhe somente no worktree abaixo e leve a tarefa até o fim.",
+        "",
+        "- **Tarefa:** %s — %s" % (task_id, title),
+        "- **Worktree:** `%s`" % worktree,
+        "- **Gate/ação:** `%s` `%s`" % (gate_action, task_id),
+        "- **Estado da tarefa:** `DOING`" if task_data.get("state") == "DOING" else "- **Estado da tarefa:** `%s`" % str(task_data.get("state")),
+        "",
+        "## Regras obrigatórias",
+        "- Leia `governance/KANBAN_GOVERNANCE.md` e `governance/AGENTS.md` antes de agir.",
+        "- Não altere `governance/board.json`, `snapshot.json`, `BOARD.md`, `events.jsonl` nem chame comandos de transição de status (`event`, `run-test`, `accept`). O pipeline fará revalidate/commit/submit_test/run-test/accept/CI/merge.",
+        "- Não faça push/PR manualmente; o pipeline cuida do GitOps.",
+        "- Nunca leia, imprima, grave ou inclua chaves/segredos em arquivos, logs, evidências, commits, issues ou respostas. Evite expor a `SubscriptionKey` em texto claro em logs.",
+        "- Preserve GPLv3 e não adicione keystores/credenciais ao repositório.",
+        "",
+        "## Notas da tarefa",
+        notes or "(sem notas)",
+        "",
+        "## Critérios de verificação",
+    ]
+    if criteria:
+        for crit in criteria:
+            lines.append("- %s" % crit)
+    else:
+        lines.append("- (sem critérios cadastrados)")
+    lines.append("")
+    if gate_action == "RUN_TEST_MANUAL":
+        lines.extend([
+            "## Ação exigida: RUN_TEST_MANUAL",
+            "Execute a verificação real com os critérios acima e escreva a evidência JSON em `%s` (variável de ambiente `PIPELINE_EVIDENCE_FILE`)." % (evidence_file or ""),
+            "Formato: task_id, test_id, result (`pass` ou `fail`), tested_at ISO-8601 UTC, tester, checks com `criterion` exatamente igual a cada critério, `expected`, `observed` sem segredos e `passed` booleano, artifacts opcional.",
+            "Não inclua chaves, tokens ou valores secretos. Ao terminar com sucesso, saia com código 0.",
+        ])
+    else:
+        lines.extend([
+            "## Ação exigida: SUBMIT_TEST",
+            "Implemente a tarefa completa no worktree, incluindo código/docs/testes necessários para cumprir os critérios. Deixe os arquivos salvos; o pipeline revalida, commita, executa `submit_test`, o teste falsificável e o GitOps.",
+            "Se precisar de validação local, rode os testes/checks que não alterem status. Ao terminar com sucesso, saia com código 0.",
+        ])
+    lines.extend([
+        "",
+        "## Trigger atual (JSON, sem segredos)",
+        "```json",
+        json.dumps(trigger, ensure_ascii=False, indent=2),
+        "```",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def _generate_next_step(
+    worktree: Path,
+    gate: Dict[str, Any],
+    state: Dict[str, Any],
+    gate_action: str,
+    evidence_file: Optional[Path] = None,
+) -> Dict[str, Any]:
+    task_data = _board_task(worktree, gate.get("task_id"))
+    prompt = _build_next_step_prompt(worktree, gate, state, task_data, gate_action, evidence_file)
+    next_step_path = worktree / "governance" / "NEXT_STEP.md"
+    kc.write_text_atomic(next_step_path, prompt)
+    info = {
+        "task_id": gate.get("task_id"),
+        "title": str(task_data.get("title") or ""),
+        "action": gate_action,
+        "command": gate.get("command"),
+        "worktree": str(worktree),
+        "branch": _current_branch(worktree, load_pipeline_config(worktree)),
+        "next_step_file": str(next_step_path),
+        "prompt": prompt,
+    }
+    append_pipeline_event(worktree, {
+        "type": "pipeline_next_step_generated",
+        "task_id": gate.get("task_id"),
+        "action": gate_action,
+        "worktree": str(worktree),
+        "next_step_file": str(next_step_path),
+        "prompt_chars": len(prompt),
+    })
+    return info
+
+
+def _dispatch_agent(
+    command: str,
+    worktree: Path,
+    trigger: Dict[str, Any],
+    cfg: Dict[str, Any],
+    next_step: Dict[str, Any],
+    evidence_file: Optional[Path] = None,
+) -> Tuple[int, str, str]:
+    prompt = str(next_step.get("prompt") or "")
+    extra_env = {
+        "PIPELINE_AGENT_PROMPT": prompt,
+        "PIPELINE_NEXT_STEP_FILE": str(next_step.get("next_step_file") or ""),
+        "PIPELINE_NEXT_STEP_JSON": json.dumps({k: v for k, v in next_step.items() if k != "prompt"}, ensure_ascii=False),
+    }
+    append_pipeline_event(worktree, {
+        "type": "pipeline_agent_dispatched",
+        "task_id": trigger.get("task_id"),
+        "action": trigger.get("gate_action"),
+        "worktree": str(worktree),
+        "next_step_file": str(next_step.get("next_step_file") or ""),
+        "agent_command_sha256": kc.sha256_text(command),
+    })
+    return _invoke_handler(
+        command,
+        worktree,
+        trigger,
+        cfg,
+        evidence_file=evidence_file,
+        extra_env=extra_env,
+        timeout=float(cfg.get("agent_timeout_seconds", 3600)),
+        stdin_trigger=False,
+    )
+
+
 def continuous_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[str, Any]]:
     """Continuous gate-trigger loop until COMPLETE or a blocked/error gate.
 
@@ -1391,6 +1547,7 @@ def continuous_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[
     """
     cfg = load_pipeline_config(root)
     handler_cmd = getattr(args, "handler_command", None) or str(cfg.get("handler_command") or "")
+    agent_cmd = getattr(args, "agent_command", None) or str(cfg.get("agent_command") or "")
     max_cycles = int(getattr(args, "max_cycles", None) or cfg.get("continuous_max_cycles", 50))
     max_attempts = int(getattr(args, "max_attempts", None) or cfg.get("max_attempts", 5))
     if max_cycles <= 0:
@@ -1496,69 +1653,108 @@ def continuous_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[
             continue
 
         if action == "SUBMIT_TEST":
-            if not handler_cmd:
+            next_step = _generate_next_step(wt, gate, state, "SUBMIT_TEST")
+            ns_brief = {k: v for k, v in next_step.items() if k != "prompt"}
+            used_agent = False
+            trig_in = _make_trigger("next", gate, state, wt, branch, action_executed="handler", reason="implementar tarefa")
+            if handler_cmd:
+                rc_h, out_h, err_h = _invoke_handler(handler_cmd, wt, trig_in, cfg)
+                state["last_handler_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
+                state["last_handler_exit"] = rc_h
+                save_state(wt, state)
+                if rc_h == 78 and agent_cmd:
+                    used_agent = True
+                    trig_ag = _make_trigger("next", gate, state, wt, branch, action_executed="agent", reason="disparar agente para implementar tarefa")
+                    rc_h, out_h, err_h = _dispatch_agent(agent_cmd, wt, trig_ag, cfg, next_step)
+                    state["last_agent_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
+                    state["last_agent_exit"] = rc_h
+                    save_state(wt, state)
+            elif agent_cmd:
+                used_agent = True
+                trig_ag = _make_trigger("next", gate, state, wt, branch, action_executed="agent", reason="disparar agente para implementar tarefa")
+                rc_h, out_h, err_h = _dispatch_agent(agent_cmd, wt, trig_ag, cfg, next_step)
+                state["last_agent_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
+                state["last_agent_exit"] = rc_h
+                save_state(wt, state)
+            else:
                 return _finish(
                     1, "blocked", gate, "noop", "blocked",
-                    reason="SUBMIT_TEST %s requer --handler-command no worktree %s" % (task, wt),
-                    extra={"required_handler": "SUBMIT_TEST", "command": gate.get("command")},
+                    reason="SUBMIT_TEST %s requer --handler-command ou --agent-command no worktree %s" % (task, wt),
+                    extra={"required_handler": "SUBMIT_TEST", "command": gate.get("command"), "next_step": ns_brief, "next_step_file": ns_brief.get("next_step_file")},
                 )
-            trig_in = _make_trigger("next", gate, state, wt, branch, action_executed="handler", reason="implementar tarefa")
-            rc_h, out_h, err_h = _invoke_handler(handler_cmd, wt, trig_in, cfg)
-            state["last_handler_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
-            state["last_handler_exit"] = rc_h
-            save_state(wt, state)
             if rc_h != 0:
+                worker = "agent" if used_agent else "handler"
                 if rc_h == 78:
                     return _finish(
-                        1, "blocked", gate, "handler", "blocked",
-                        reason="handler solicitou bloqueio manual (exit 78): %s" % sanitize(err_h or out_h, 400),
-                        extra={"required_handler": "SUBMIT_TEST", "handler_exit": 78, "command": gate.get("command")},
+                        1, "blocked", gate, worker, "blocked",
+                        reason="%s solicitou bloqueio manual (exit 78): %s" % (worker, sanitize(err_h or out_h, 400)),
+                        extra={"required_handler": "SUBMIT_TEST", "handler_exit": 78, "next_step": ns_brief, "next_step_file": ns_brief.get("next_step_file"), "command": gate.get("command")},
                     )
                 local_failures += 1
-                _emit("rectify", gate, "handler", reason="handler exit %d: %s" % (rc_h, sanitize(err_h or out_h, 400)))
+                _emit("rectify", gate, worker, reason="%s exit %d: %s" % (worker, rc_h, sanitize(err_h or out_h, 400)), extra={"next_step_file": ns_brief.get("next_step_file")})
                 if local_failures >= max_attempts:
-                    return _finish(1, "error", gate, "handler", "rectify", reason="handler falhou %d vezes" % local_failures)
+                    return _finish(1, "error", gate, worker, "rectify", reason="%s falhou %d vezes" % (worker, local_failures), extra={"next_step": ns_brief, "next_step_file": ns_brief.get("next_step_file")})
                 continue
-            prep_err = _continuous_ready(wt, cfg, task, "implement %s via continuous handler" % task)
+            prep_err = _continuous_ready(wt, cfg, task, "implement %s via continuous %s" % (task, "agent" if used_agent else "handler"))
             if prep_err:
                 return _finish(1, "error", gate, "prepare", "rectify", reason=prep_err)
             rc_s, _, raw_s = kanban(wt, "event", "--task", task, "--event", "submit_test")
             if rc_s != 0:
                 return _finish(1, "error", gate, "submit_test", "rectify", reason="submit_test falhou: %s" % sanitize(raw_s, 400))
             state = load_state(wt)
-            _emit("next", gate_of(wt), "submit_test")
+            _emit("next", gate_of(wt), "agent" if used_agent else "handler", extra={"next_step_file": ns_brief.get("next_step_file"), "next_step": ns_brief, "agent_dispatched": used_agent})
             continue
 
         if action in ("RUN_TEST_AUTO", "RUN_TEST_MANUAL"):
             evidence_path: Optional[Path] = None
+            manual_next_step: Optional[Dict[str, Any]] = None
+            manual_used_agent = False
             try:
                 if action == "RUN_TEST_MANUAL":
-                    if not handler_cmd:
-                        return _finish(
-                            1, "blocked", gate, "noop", "blocked",
-                            reason="RUN_TEST_MANUAL %s requer --handler-command (deve escrever PIPELINE_EVIDENCE_FILE)" % task,
-                            extra={"required_handler": "RUN_TEST_MANUAL", "command": gate.get("command")},
-                        )
                     evidence_path = (wt.parent / (".continuous-evidence-%s-%d.json" % (task, cycles))).resolve()
                     with contextlib.suppress(OSError):
                         if evidence_path.exists():
                             evidence_path.unlink()
+                    manual_next_step = _generate_next_step(wt, gate, state, "RUN_TEST_MANUAL", evidence_file=evidence_path)
+                    ns_brief = {k: v for k, v in manual_next_step.items() if k != "prompt"}
                     trig_in = _make_trigger("next", gate, state, wt, branch, action_executed="handler", reason="produzir evidencia manual")
-                    rc_h, out_h, err_h = _invoke_handler(handler_cmd, wt, trig_in, cfg, evidence_file=evidence_path)
-                    state["last_handler_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
-                    state["last_handler_exit"] = rc_h
-                    save_state(wt, state)
+                    if handler_cmd:
+                        rc_h, out_h, err_h = _invoke_handler(handler_cmd, wt, trig_in, cfg, evidence_file=evidence_path)
+                        state["last_handler_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
+                        state["last_handler_exit"] = rc_h
+                        save_state(wt, state)
+                        if rc_h == 78 and agent_cmd:
+                            manual_used_agent = True
+                            trig_ag = _make_trigger("next", gate, state, wt, branch, action_executed="agent", reason="disparar agente para evidencia manual")
+                            rc_h, out_h, err_h = _dispatch_agent(agent_cmd, wt, trig_ag, cfg, manual_next_step, evidence_file=evidence_path)
+                            state["last_agent_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
+                            state["last_agent_exit"] = rc_h
+                            save_state(wt, state)
+                    elif agent_cmd:
+                        manual_used_agent = True
+                        trig_ag = _make_trigger("next", gate, state, wt, branch, action_executed="agent", reason="disparar agente para evidencia manual")
+                        rc_h, out_h, err_h = _dispatch_agent(agent_cmd, wt, trig_ag, cfg, manual_next_step, evidence_file=evidence_path)
+                        state["last_agent_preview"] = sanitize((out_h or "") + "\n" + (err_h or ""), 600)
+                        state["last_agent_exit"] = rc_h
+                        save_state(wt, state)
+                    else:
+                        return _finish(
+                            1, "blocked", gate, "noop", "blocked",
+                            reason="RUN_TEST_MANUAL %s requer --handler-command ou --agent-command (deve escrever PIPELINE_EVIDENCE_FILE)" % task,
+                            extra={"required_handler": "RUN_TEST_MANUAL", "command": gate.get("command"), "next_step": ns_brief, "next_step_file": ns_brief.get("next_step_file")},
+                        )
                     if rc_h != 0 or not evidence_path.is_file():
+                        worker = "agent" if manual_used_agent else "handler"
                         if rc_h == 78:
                             return _finish(
-                                1, "blocked", gate, "handler", "blocked",
-                                reason="handler solicitou bloqueio manual (exit 78): %s" % sanitize(err_h or out_h, 400),
-                                extra={"required_handler": "RUN_TEST_MANUAL", "handler_exit": 78, "command": gate.get("command")},
+                                1, "blocked", gate, worker, "blocked",
+                                reason="%s solicitou bloqueio manual (exit 78): %s" % (worker, sanitize(err_h or out_h, 400)),
+                                extra={"required_handler": "RUN_TEST_MANUAL", "handler_exit": 78, "next_step": ns_brief, "next_step_file": ns_brief.get("next_step_file"), "command": gate.get("command")},
                             )
                         local_failures += 1
-                        _emit("rectify", gate, "handler", reason="handler manual rc=%d evidence=%s" % (rc_h, evidence_path.is_file()))
+                        _emit("rectify", gate, worker, reason="%s manual rc=%d evidence=%s" % (worker, rc_h, evidence_path.is_file()), extra={"next_step_file": ns_brief.get("next_step_file")})
                         if local_failures >= max_attempts:
-                            return _finish(1, "error", gate, "handler", "rectify", reason="falha ao gerar evidencia manual")
+                            return _finish(1, "error", gate, worker, "rectify", reason="falha ao gerar evidencia manual", extra={"next_step": ns_brief, "next_step_file": ns_brief.get("next_step_file")})
                         continue
                     rc_t, test_data, raw_t = kanban(wt, "run-test", "--task", task, "--evidence", str(evidence_path))
                 else:
@@ -1579,7 +1775,14 @@ def continuous_command(args: argparse.Namespace, root: Path) -> Tuple[int, Dict[
                     return _finish(1, "error", gate_fail, "run-test", "rectify", reason="max_attempts de teste atingido")
                 continue
             gate_pass = gate_of(wt)
-            _emit("next", gate_pass, "run-test")
+            pass_extra = None
+            if action == "RUN_TEST_MANUAL" and manual_next_step is not None:
+                pass_extra = {
+                    "next_step_file": manual_next_step.get("next_step_file"),
+                    "next_step": {k: v for k, v in manual_next_step.items() if k != "prompt"},
+                    "agent_dispatched": manual_used_agent,
+                }
+            _emit("next", gate_pass, "run-test", extra=pass_extra)
             rc_a, _, raw_a = kanban(wt, "event", "--task", task, "--event", "accept")
             if rc_a != 0:
                 return _finish(1, "error", gate_pass, "accept", "rectify", reason="accept falhou: %s" % sanitize(raw_a, 400))
@@ -1956,6 +2159,8 @@ def audit_report(root: Path) -> Dict[str, Any]:
             "auto_start_next": cfg.get("auto_start_next"),
             "continuous_max_cycles": cfg.get("continuous_max_cycles"),
             "handler_timeout_seconds": cfg.get("handler_timeout_seconds"),
+            "agent_command_configured": bool(cfg.get("agent_command")),
+            "agent_timeout_seconds": cfg.get("agent_timeout_seconds"),
         },
         "gate": gate,
         "state": state,
@@ -1998,6 +2203,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_cont = sub.add_parser("continuous", help="Continuous gate-trigger loop until COMPLETE/blocked (START->handler->test->accept->GitOps merge->auto-START next; errors rectify)")
     p_cont.add_argument("--handler-command", default=None, help="Shell command for SUBMIT_TEST/RUN_TEST_MANUAL; receives trigger JSON on stdin and env PIPELINE_*")
+    p_cont.add_argument("--agent-command", default=None, help="Agent command used when no handler or handler exits 78; receives generated NEXT_STEP.md prompt in PIPELINE_AGENT_PROMPT and trigger JSON in env")
     p_cont.add_argument("--max-cycles", type=int, default=None)
     p_cont.add_argument("--max-attempts", type=int, default=None)
     p_cont.add_argument("--no-auto-start-next", action="store_true")
