@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T22:27:23Z",
+  "updated_at": "2026-12-23T22:46:07Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T22:22:18Z",
-    "last_reason": "implement K21 via continuous agent",
-    "snapshot_tree_sha256": "2b6ac44ba9204dc2051a1a076eee23ec4d23ee5894450adbf0aaa2b7ab5cf479",
-    "file_count": 298,
+    "last_validated_at": "2026-12-23T22:46:07Z",
+    "last_reason": "implement K17 via continuous agent",
+    "snapshot_tree_sha256": "4bc777cc16922a0fc171b8f9f671c062c968720c113eaccb15c94d64d689afac",
+    "file_count": 302,
     "topological_order": [
       "K01",
       "K02",

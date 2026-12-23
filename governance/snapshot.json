@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "sha256",
   "created_at": "2026-12-23T15:22:42Z",
-  "updated_at": "2026-12-23T22:27:23Z",
+  "updated_at": "2026-12-23T22:46:07Z",
   "files": {
     ".github/workflows/android-build-check.yml": "13127a5881d74bad8452956532065cf5db15d1856d644cb9645f6f3bda181b27",
     ".github/workflows/build.yml": "3cbf7459970abec7718ec4a7a4dd6c96610d4d4405bf8f1df4375367c382c702",
@@ -274,6 +274,10 @@
     "docs/favicon.ico": "7906adf03498e1cbd1bcfa3abc11d75fb7e68aa20e250ffaa0c822448aae02d0",
     "docs/index.markdown": "210dbb4f9f151950bfc33da44a3b52d9c267877c0d1763f2d684ce841c9d4187",
     "docs/release-verification-1.9.11-public.md": "5524d9c1f5997acba87ee6eb205121ea067c2c12cdc198b3b9b0f8bbaa61a196",
+    "docs/xposed-submission/CHANGELOG-201-1.9.11.md": "60032ce7bdff28d76962023904e8dcad13fbb837a352ecba4ffd5d1b2310ae43",
+    "docs/xposed-submission/README.md": "30aa250e339524f085ffdb029f0d6c50ee947ed1b996877aa2692622bef9f555",
+    "docs/xposed-submission/SUBMISSION.md": "850ea9574c3e1b610e13d75232100f17a7400cc02ca67eb3b6a297c17571a3d8",
+    "docs/xposed-submission/SUMMARY.md": "0b8e42800b04aac579f19e76c68f7b2114a99bb1a89d983a65f62deff484ae18",
     "governance/AGENTS.md": "90a6635e7656a4804c954bd407dc501aba29a8c1a35cf79ea121e06eab79dc88",
     "governance/KANBAN_GOVERNANCE.md": "422338012894f7f4448e10b50d41919c3c0732b45073f8309518f64855525801",
     "governance/config.json": "7a108caedc6733f43eb93547f85cce1a494d4e244ac92aa19b5533fadb72c445",
@@ -303,6 +307,6 @@
     "screenshots/Screen3S.png": "8c5d08386ec833c0e9b68d15557291834e246089eaa1515528a171ee2472ff3a",
     "settings.gradle": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
   },
-  "tree_sha256": "2b6ac44ba9204dc2051a1a076eee23ec4d23ee5894450adbf0aaa2b7ab5cf479",
-  "board_sha256": "5bf1f0ac4699da71b552751d64321c78f3999a5844e52c9cbfa5ab4c7c67c434"
+  "tree_sha256": "4bc777cc16922a0fc171b8f9f671c062c968720c113eaccb15c94d64d689afac",
+  "board_sha256": "1bff4ae535b70c741d0e1d11b582575c1041e6a9175cc38ea6eb750ea69a638d"
 }
