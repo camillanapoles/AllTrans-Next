@@ -1,0 +1,35 @@
+{
+  "task_id": "K17",
+  "test_id": "K17-xposed-submission",
+  "result": "pass",
+  "tested_at": "2026-12-24T00:46:10Z",
+  "tester": "continuous-handler K17 + gh repo/release checks",
+  "checks": [
+    {
+      "criterion": "Repo Xposed-Modules-Repo/<applicationId> criado com descricao=nome do modulo, SUMMARY.md e README.md sem codigo-fonte",
+      "expected": "repo criado com descricao, SUMMARY.md e README.md sem codigo-fonte",
+      "observed": "Repositorio Xposed-Modules-Repo/io.github.camillanapoles.alltransnext criado pelo XposedBot via issue #3357; convite aceito (permissao maintain); descricao definida via UI web contendo 'AllTrans Next...' confirmada por gh repo view; branch main contem apenas README.md e SUMMARY.md, sem codigo-fonte; pacote alinhado io.github.camillanapoles.alltransnext.",
+      "passed": true
+    },
+    {
+      "criterion": "Release com tag <versionCode>-<versionName>, titulo=versionName, changelog no corpo e APK release anexado",
+      "expected": "release 201-1.9.11 com titulo, changelog e APK release anexado",
+      "observed": "Release tag 201-1.9.11 titulada 1.9.11 publicada em https://github.com/Xposed-Modules-Repo/io.github.camillanapoles.alltransnext/releases/tag/201-1.9.11; corpo com changelog completo (2572 caracteres, inclui hash); asset AllTrans-1.9.11-release.apk 37.345.544 bytes com digest sha256 94283b76...ed4db8c2.",
+      "passed": true
+    },
+    {
+      "criterion": "Issue [submission] <applicationId> aberta em Xposed-Modules-Repo/submission",
+      "expected": "issue de submissao aberta e aceita",
+      "observed": "Issue #3357 [submission] io.github.camillanapoles.alltransnext aberta em Xposed-Modules-Repo/submission e aceita pelo XposedBot (fechada com criacao do repo); issues #3355 (cnmfs invalida) e #3356 (appeal) fechadas.",
+      "passed": true
+    },
+    {
+      "criterion": "Links, hashes e assinatura conferidos",
+      "expected": "links, hashes e assinatura conferidos sem segredos",
+      "observed": "Links, hashes e assinatura conferidos: Android Build Check run 51458991856 success; package io.github.camillanapoles.alltransnext versionName 1.9.11 versionCode 201; SHA-256 94283b76...ed4db8c2; signer DN CN=cnmfs, OU=AllTrans Next, O=cnmfs, C=BR; fingerprint 14:44:FD:25:...:E5:DF; alinhamento 16KB em arm64-v8a/x86_64 e 4KB em 32-bit (limitacao upstream ML Kit); docs release-verification-1.9.11-public.md; reteste em tela dispensado por waiver (funcionalidade inalterada desde K13/K21); sem chaves ou segredos.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "Evidencia manual K17; sem chaves ou segredos; reteste runtime waived per governance rule."
+}

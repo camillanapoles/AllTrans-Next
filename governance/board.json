@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T23:18:48Z",
+  "updated_at": "2026-12-24T00:46:11Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T23:18:48Z",
     "last_reason": "K17 docs release 201-1.9.11 asset publicado; descricao do repo Xposed pendente UI web",
@@ -643,7 +643,7 @@
     {
       "id": "K17",
       "title": "Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId>",
-      "state": "DOING",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -671,6 +671,15 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-24T00:46:10Z",
+        "test_id": "K17-xposed-submission",
+        "evidence_file": "governance/evidence/K17-20261224T004610Z-73d71c36.json",
+        "evidence_sha256": "73d71c361e1a64f00c58cc4891577d8b8be9fb861a8dc32bc1d88d9757922b69",
+        "checks": 4
       }
     },
     {
