@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-24T00:51:31Z",
+  "updated_at": "2026-12-24T00:51:32Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T23:18:48Z",
     "last_reason": "K17 docs release 201-1.9.11 asset publicado; descricao do repo Xposed pendente UI web",
@@ -643,7 +643,7 @@
     {
       "id": "K17",
       "title": "Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId>",
-      "state": "TEST-ERROR",
+      "state": "DOING",
       "impact": "high",
       "dependencies": [
         {
