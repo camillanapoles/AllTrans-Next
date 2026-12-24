@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "sha256",
   "created_at": "2026-12-23T15:22:42Z",
-  "updated_at": "2026-12-24T00:53:21Z",
+  "updated_at": "2026-12-24T00:54:31Z",
   "files": {
     ".github/workflows/android-build-check.yml": "002cdcbbfb1a9ac4a71b20c2d619ce2ec14d656abab4bdc4dc1b4a428997004c",
     ".github/workflows/build.yml": "3cbf7459970abec7718ec4a7a4dd6c96610d4d4405bf8f1df4375367c382c702",
@@ -280,7 +280,7 @@
     "docs/xposed-submission/SUMMARY.md": "0b8e42800b04aac579f19e76c68f7b2114a99bb1a89d983a65f62deff484ae18",
     "governance/AGENTS.md": "90a6635e7656a4804c954bd407dc501aba29a8c1a35cf79ea121e06eab79dc88",
     "governance/KANBAN_GOVERNANCE.md": "422338012894f7f4448e10b50d41919c3c0732b45073f8309518f64855525801",
-    "governance/config.json": "7a108caedc6733f43eb93547f85cce1a494d4e244ac92aa19b5533fadb72c445",
+    "governance/config.json": "1bdb436d47d171c976a2e2e3c6a24d46d3811cd23c027bc4fe651463a4da0717",
     "governance/kanban_ctl.py": "6128515c754fe8ea6715de3996896013dd8c6ff49dbd2037ee02125c38605e52",
     "governance/pipeline_config.json": "ea7c0fe98e0f03ecef6d88640093302710be871d03d3d24c8a26d9dadb30d30a",
     "governance/pipeline_ctl.py": "ecc78b2363b42e2d6bb1c7bf59ea4bb6ff4d808c06e50676269b213fcc7a96df",
@@ -290,7 +290,6 @@
     "gradle/wrapper/gradle-wrapper.properties": "ef02d8fe6df48d7e49abb80fea9caa3eb0fc562ee361380a480dabbba0ef07c5",
     "gradlew": "f96a757581fe5292465e3f3393380bd11fd8086d450b92e7c693da6513f583fe",
     "gradlew.bat": "af835f98787e9269af5a046edcb821a592fed372139df7b947b471a63cfc236b",
-    "local.properties": "894f133f8b1eb1d6b75395a2fb359c2ef85522d05c8e3cdd6d378723e45adf3c",
     "screenshots/AllTransNext-app.png": "8e74ef425ff539b98e7410d20b98cc8724f99f42da32cd05d17d513f482f9281",
     "screenshots/AllTransNext-apps.png": "cba1351e8d4dd25431972b068705fbab9ddf59bd3880da6bc987ed13d9f30c62",
     "screenshots/AllTransNext-settings.png": "7a7ed42c6b6a4fa446bda5e7609c7f47546b3d7312a460d0a3465e42eb11f4d7",
@@ -308,6 +307,6 @@
     "screenshots/Screen3S.png": "8c5d08386ec833c0e9b68d15557291834e246089eaa1515528a171ee2472ff3a",
     "settings.gradle": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
   },
-  "tree_sha256": "0ba64bcb325b3d75c02096a0a4e15e8371c3b092ac3e3dc9f9837f2cc5b685ae",
-  "board_sha256": "4c3a7e822c53257a00136056338ffff4d766dccba4ac3ee1b3eeb57a37a38498"
+  "tree_sha256": "3c9d644d6afcdbe989c9a8912f1687fda19df735d71048ab89ca43966c48454c",
+  "board_sha256": "c7d5c26aa03ba44af97ad1346fbb4cdcaf9cac640514cebac874121701b2b78f"
 }
