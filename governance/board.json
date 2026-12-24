@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-24T00:53:18Z",
+  "updated_at": "2026-12-24T00:53:21Z",
   "revalidation": {
     "last_validated_at": "2026-12-23T23:18:48Z",
     "last_reason": "K17 docs release 201-1.9.11 asset publicado; descricao do repo Xposed pendente UI web",
@@ -643,7 +643,7 @@
     {
       "id": "K17",
       "title": "Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId>",
-      "state": "DOING",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -673,15 +673,13 @@
         "timeout_seconds": 60
       },
       "last_test": {
-        "result": "fail",
-        "mode": "github_actions",
-        "tested_at": "2026-12-24T00:53:17Z",
-        "workflow": "Kanban Governance",
-        "run_id": "51476942129",
-        "url": "https://github.com/camillanapoles/AllTrans-Next/actions/runs/51476942129",
-        "conclusion": "failure",
-        "head_sha": "e3704c1f800a614c56db33f2f1dec3949ae78e0b",
-        "reason": "GitHub Actions CI failed for head e3704c1f800a614c56db33f2f1dec3949ae78e0b (runs: 51476942129, 51476948085)"
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-24T00:53:20Z",
+        "test_id": "K17-xposed-submission",
+        "evidence_file": "governance/evidence/K17-20261224T005320Z-4d539ad8.json",
+        "evidence_sha256": "4d539ad88c0b6b2af13d2c1d82e98f37f85d9c3276d6792b5ab1aa6b4cc13b05",
+        "checks": 4
       }
     },
     {
