@@ -70,9 +70,6 @@
 	<string name="scroll">"Uzun tərcümə edilmiş mətni tumarla"</string>
 	<string name="scroll_summary_off">"Əgər çox uzundursa, tərcümə olunmuş mətni silmə. Mətnin gövdəsini sındıra bilər, lakin proqramın skrolling/kliklənməsinə mane olmayacaq. Uzun tərcümələri tumarın."</string>
 	<string name="scroll_summary_on">"Əgər çox uzun olsa, tərcümə edilmiş mətni srolling. Bu, proqramın skrolling/kliklənməsinə mane ola bilər. Bu skrollingi qeyri-fəal etmək üçün söndürün."</string>
-	<string name="analytics">"Anonim Qəza və İstifadə Məlumatlarını Göndər"</string>
-	<string name="analytics_summary_off">"Anonim qəza və istifadə məlumatlarını göndərmə. Anonim qəza məlumatlarının göndərilməsi developerə proqramı daha yaxşı etməyə kömək edir."</string>
-	<string name="analytics_summary_on">"Anonim qəza və istifadə məlumatlarının göndərilməsi. Heç bir şəxsi məlumat ötürülmür. Anonim qəza məlumatları developerə proqramı daha yaxşı etməyə kömək edir"</string>
 	<string name="debug">"Advanced : Debug Mode&apos;ü aç."</string>
 	<string name="debug_summary_off">"Xəta anı modu sönüb. Debug data yazmaq olmaz logcat üçün. Xəta raportları göndərmədən əvvəl bu söndür"</string>
 	<string name="debug_summary_on">"Xəta anı moduna keçir. Logcat üçün yazı qeydləri. Bu, performansı azaldır - lazım deyilsə, söndürün."</string>

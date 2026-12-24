@@ -42,11 +42,11 @@ android {
 //    buildToolsVersion '32.0.0'
 
     defaultConfig {
-        applicationId "akhil.alltrans.next"
+        applicationId "io.github.camillanapoles.alltransnext"
         minSdkVersion 21
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 35
-        versionCode 199
+        versionCode 202
         versionName "1.9.12"
         multiDexEnabled true
         if (hasReleaseSigning) {
@@ -66,7 +66,7 @@ android {
     buildFeatures {
         buildConfig true
     }
-    namespace 'akhil.alltrans.next'
+    namespace 'io.github.camillanapoles.alltransnext'
 }
 
 repositories {

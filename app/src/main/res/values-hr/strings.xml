@@ -70,9 +70,6 @@
 	<string name="scroll">"Pomicanje dugo prevedenog teksta"</string>
 	<string name="scroll_summary_off">"Ne pomicanje prevedenog teksta ako je predug. Tekst može biti skraćen, ali neće ometati pomicanje/klikanje aplikacije. Uključite da biste pomicali duge prijevode."</string>
 	<string name="scroll_summary_on">"Pomicanje prevedenog teksta ako je predug. To može ometati pomicanje/klikanje aplikacije. Isključite da biste onemogućili ovo pomicanje."</string>
-	<string name="analytics">"Slanje anonimnih podataka o padu sustava i korištenju"</string>
-	<string name="analytics_summary_off">"Ne slanje anonimnih podataka o padu sustava i korištenju. Slanje anonimnih podataka o padu sustava pomaže razvojnom programeru da poboljša aplikaciju."</string>
-	<string name="analytics_summary_on">"Slanje anonimnih podataka o padu sustava i korištenju. Osobni podaci se ne prenose. Anonimni podaci o padu sustava pomažu razvojnom programeru da poboljša aplikaciju"</string>
 	<string name="debug">"Napredno : Uključite način ispravljanja pogrešaka."</string>
 	<string name="debug_summary_off">"Način ispravljanja pogrešaka je isključen. Ne pisanje debug podataka logcat. Uključite ovo prije slanja izvješća o pogreškama"</string>
 	<string name="debug_summary_on">"Uključen je način ispravljanja pogrešaka. Zapisujem logcat. To smanjuje performanse - isključite ako nije potrebno."</string>

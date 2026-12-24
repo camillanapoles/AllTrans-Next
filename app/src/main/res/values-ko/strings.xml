@@ -70,9 +70,6 @@
 	<string name="scroll">"긴 번역된 텍스트 스크롤"</string>
 	<string name="scroll_summary_off">"너무 길면 번역된 텍스트를 스크롤하지 않습니다. 텍스트가 잘릴 수 있지만 앱의 스크롤/클릭을 방해하지는 않습니다. 길게 번역된 스크롤을 켭니다."</string>
 	<string name="scroll_summary_on">"너무 길면 번역된 텍스트를 스크롤합니다. 이렇게 하면 앱의 스크롤/클릭이 방해가 될 수 있습니다. 이 스크롤을 사용하지 않도록 설정하려면 끕니다."</string>
-	<string name="analytics">"익명 충돌 및 사용 데이터 보내기"</string>
-	<string name="analytics_summary_off">"익명 충돌 및 사용 데이터를 보내지 않습니다. 익명 충돌 데이터를 전송하면 개발자가 앱을 더 잘 만들 수 있습니다."</string>
-	<string name="analytics_summary_on">"익명 충돌 및 사용 데이터 전송. 개인 정보는 전송되지 않습니다. 익명 충돌 데이터는 개발자가 앱을 더 좋게 만드는 데 도움이 됩니다."</string>
 	<string name="debug">"고급 : 디버그 모드를 켭니다."</string>
 	<string name="debug_summary_off">"디버그 모드가 꺼져 있습니다. 디버그 데이터를 로그캣에 쓰지 않습니다. 오류 보고서를 보내기 전에 이 것을 켭니다."</string>
 	<string name="debug_summary_on">"디버그 모드가 켜되었습니다. 로그캣에 로그를 작성합니다. 이렇게 하면 성능이 저하됩니다 - 필요하지 않은 경우 꺼집니다."</string>

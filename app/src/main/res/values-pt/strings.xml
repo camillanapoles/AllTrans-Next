@@ -18,6 +18,7 @@
 	<string name="feedback_formHint">"Diga-nos onde podemos melhorar"</string>
 	<string name="feedback_formSubmitText">"Enviar"</string>
 	<string name="feedback_formCancelText">"Cancelar"</string>
+	<string name="feedback_local_only">"O feedback não é enviado automaticamente. Abra uma issue na página do GitHub do projeto e não inclua chaves de API ou dados pessoais."</string>
 	<string name="pref_cat_translate_settings">"Traduzir Definições"</string>
 	<string name="pref_cat_troubleshooting_info">"Traduzir definições para corrigir apps que se despenham ou não traduzem"</string>
 	<string name="pref_cat_advanced_settings">"Definições Avançadas"</string>
@@ -41,6 +42,28 @@
 	<string name="subKey_yandex">"Chave de subscrição Yandex"</string>
 	<string name="subKey_summary">"Introduza a chave de subscrição para Microsoft Azure ou Yandex Translation API, o que estiver ativado acima"</string>
 	<string name="subKey_defaultValue">"Insira a sua chave de subscrição Microsoft ou Yandex"</string>
+	<string name="azureRegion">"Região do Microsoft Azure"</string>
+	<string name="azureRegion_summary">"Local/região do recurso Microsoft Azure Translator (ex.: eastus). Recursos regionais devem informar a região; deixe em branco apenas para um recurso Global."</string>
+	<string name="azureRegion_summary_value">"Região atual: %1$s. Recursos regionais devem corresponder ao Local (Location) do recurso no Portal do Azure; deixe em branco apenas para um recurso Global."</string>
+	<string name="azureRegion_summary_global">"Região atual: Global (nenhum cabeçalho de região é enviado). Use apenas para recurso Azure Global; recursos regionais devem informar a região."</string>
+	<string name="subKey_summary_unset">"Obrigatória para Microsoft Azure ou Yandex. Cole a chave de assinatura do portal do provedor."</string>
+	<string name="subKey_summary_set">"Chave de assinatura salva. Toque para substituir."</string>
+	<string name="test_azure_title">"Testar conexão com o Azure Translator"</string>
+	<string name="test_azure_summary">"Envia uma tradução curta de teste com a chave e a região salvas e mostra o resultado ou o erro exato."</string>
+	<string name="azure_test_progress">"Testando a conexão com o Azure Translator…"</string>
+	<string name="azure_test_missing_key_title">"Chave de assinatura obrigatória"</string>
+	<string name="azure_test_missing_key_message">"Informe acima a chave de assinatura do Microsoft Azure Translator e execute o teste novamente."</string>
+	<string name="azure_test_ok_title">"Conexão bem-sucedida"</string>
+	<string name="azure_test_ok_message">"HTTP 200\nTradução de teste: “%1$s” → “%2$s”\n\nChave e região funcionando."</string>
+	<string name="azure_test_failed_title">"Falha na conexão (HTTP %1$d)"</string>
+	<string name="azure_test_failed_message">"%1$s\n\nResposta do servidor: %2$s"</string>
+	<string name="azure_test_hint_401">"Verifique se a chave pertence a este recurso Azure Translator e se a região corresponde ao Location (deixe em branco somente para recurso Global)."</string>
+	<string name="azure_test_hint_403">"A chave foi reconhecida, mas o acesso foi negado. Verifique o status do recurso, a cota F0 e a região."</string>
+	<string name="azure_test_hint_404">"Endpoint ou região não encontrado. Verifique a região (ex.: eastus) ou use um recurso Global."</string>
+	<string name="azure_test_hint_generic">"Verifique a chave de assinatura, a região, a conexão de rede e o status do recurso no Azure."</string>
+	<string name="azure_test_network_title">"Erro de rede"</string>
+	<string name="azure_test_network_message">"Não foi possível acessar o Azure Translator.\n\n%1$s\n\nVerifique sua conexão com a internet e tente novamente."</string>
+	<string name="azure_test_empty_body">"(resposta vazia)"</string>
 	<string name="transFrom">"Traduzir A partir da Linguagem"</string>
 	<string name="transFrom_summary">"Idioma em que a aplicação está originalmente dentro."</string>
 	<string name="transTo">"Traduzir para a língua"</string>
@@ -70,9 +93,6 @@
 	<string name="scroll">"Rolar texto traduzido longo"</string>
 	<string name="scroll_summary_off">"Não deslocar texto traduzido se for muito longo. O texto pode ser truncado, mas não interferirá com o scrolling/click da aplicação. Ligue para rolar longas traduções."</string>
 	<string name="scroll_summary_on">"Desloque o texto traduzido se for muito longo. Isto pode interferir com o scrolling/click da aplicação. Desligue para desativar este deslocamento."</string>
-	<string name="analytics">"Enviar dados de crash e uso anónimos"</string>
-	<string name="analytics_summary_off">"Não enviar dados anónimos de acidente e utilização. O envio de dados anónimos de falhas ajuda o desenvolvedor a melhorar a aplicação."</string>
-	<string name="analytics_summary_on">"A enviar dados anónimos de acidente e utilização. Nenhuma informação pessoal é transmitida. Dados anónimos de crash ajudam o desenvolvedor a melhorar a app"</string>
 	<string name="debug">"Avançado : Ligue o modo Debug."</string>
 	<string name="debug_summary_off">"O modo Debug está desligado. Não escrever dados de depuração para registar. Ligue isto antes de enviar relatórios de erro"</string>
 	<string name="debug_summary_on">"O modo Debug está ligado. Escrever registos para registar. Isto diminui o desempenho - desligue se não for necessário."</string>
@@ -305,4 +325,184 @@
 	<string name="Cantonese_Traditional_micro">"Cantonês (Tradicional)"</string>
 	<string name="Chinese_Simplified_micro">"Chinês simplificado"</string>
 	<string name="Chinese_Traditional_micro">"Chinês tradicional"</string>
+
+	<!-- Diagnóstico / Doctor / Backup -->
+	<string name="pref_cat_diagnostics">"Diagnóstico e Backup"</string>
+	<string name="doctor_title">"Doctor"</string>
+	<string name="doctor_summary">"Audita sistema, módulo, tradutor e app alvo com correções passo a passo"</string>
+	<string name="doctor_actions_title">"Ações"</string>
+	<string name="doctor_rerun_title">"Executar auditoria novamente"</string>
+	<string name="doctor_rerun_summary">"Repete todas as verificações, incluindo o teste real de tradução"</string>
+	<string name="doctor_target_app_title">"App alvo do teste"</string>
+	<string name="doctor_target_app_summary_none">"Nenhum app selecionado — toque para escolher"</string>
+	<string name="doctor_target_app_summary_missing">"App ausente • %1$s"</string>
+	<string name="doctor_open_target_title">"Abrir app alvo e verificar tradução"</string>
+	<string name="doctor_open_target_summary">"Abre o app com instruções passo a passo e comandos de log no Termux"</string>
+	<string name="doctor_copy_report_title">"Copiar relatório completo"</string>
+	<string name="doctor_copy_report_summary">"Copia todas as verificações e comandos Termux para a área de transferência"</string>
+	<string name="doctor_summary_running">"Executando verificações…"</string>
+	<string name="doctor_summary_ok">"Pronto — todas as verificações passaram"</string>
+	<string name="doctor_summary_warn">"Atenção — %1$d aviso(s), 0 falhas"</string>
+	<string name="doctor_summary_fail">"Ação necessária — %1$d falha(s), %2$d aviso(s)"</string>
+	<string name="doctor_summary_detail">"Última execução: %1$s • %2$d ok • %3$d avisos • %4$d falhas"</string>
+	<string name="doctor_tap_for_fix">"Toque para ver detalhes e correção no Termux"</string>
+	<string name="doctor_fix_label">"Como corrigir:"</string>
+	<string name="doctor_termux_label">"Termux:"</string>
+	<string name="doctor_copy_termux">"Copiar Termux"</string>
+	<string name="doctor_copied">"Copiado para a área de transferência"</string>
+	<string name="doctor_termux_clip_label">"Comandos Termux do AllTrans"</string>
+	<string name="doctor_report_clip_label">"Relatório do AllTrans Doctor"</string>
+	<string name="doctor_report_header">"AllTrans Next Doctor"</string>
+	<string name="doctor_report_overall">"Resultado geral: %1$s"</string>
+	<string name="doctor_report_generated">"Gerado em: %1$s • App v%2$s"</string>
+
+	<string name="doctor_group_system">"Sistema e Framework"</string>
+	<string name="doctor_group_module">"Módulo AllTrans"</string>
+	<string name="doctor_group_provider">"Serviço de Tradução"</string>
+	<string name="doctor_group_target">"App Alvo"</string>
+	<string name="doctor_group_backup">"Backup"</string>
+
+	<string name="doctor_check_android_title">"Android / ABI / tamanho de página"</string>
+	<string name="doctor_check_android_detail">"Android %1$s (API %2$d) • %3$s • página %4$s"</string>
+	<string name="doctor_check_android_unsupported">"Android API %1$d está abaixo do mínimo 21."</string>
+	<string name="doctor_check_root_title">"Gerenciador root / framework"</string>
+	<string name="doctor_check_root_found">"Detectado: %1$s"</string>
+	<string name="doctor_check_root_none">"Nenhum app gerenciador root/framework conhecido foi detectado."</string>
+	<string name="doctor_fix_root_none">"Mantenha o KernelSU, Magisk, APatch ou o gerenciador LSPosed/Vector instalado para poder gerenciar o framework."</string>
+	<string name="doctor_termux_root_check">"su -c &apos;ls /data/adb/modules /data/adb/lspd 2&gt;/dev/null&apos;"</string>
+	<string name="doctor_check_termux_title">"Termux (para correções e logs)"</string>
+	<string name="doctor_check_termux_ok">"Termux instalado; os comandos exibidos aqui podem ser executados nele."</string>
+	<string name="doctor_check_termux_missing">"Termux não encontrado. Você ainda pode configurar tudo pela interface, mas os comandos Termux precisam dele."</string>
+	<string name="doctor_fix_termux_missing">"Instale o Termux (F-Droid) para executar os comandos de diagnóstico."</string>
+	<string name="doctor_check_bridge_title">"Ponte Xposed/LSPosed"</string>
+	<string name="doctor_check_bridge_ok">"A ponte legada do Xposed (content://me.weishu.exposed.CP) respondeu ativa."</string>
+	<string name="doctor_check_bridge_unavailable">"A ponte legada não está disponível (normal no Vector 2.x). Confirme o framework no Termux com o comando abaixo; o vector-cli deve retornar success=true."</string>
+	<string name="doctor_fix_bridge_unavailable">"Se o comando falhar, reative o Vector/LSPosed no KernelSU/Magisk/APatch e reinicie."</string>
+	<string name="doctor_cmd_framework_status">"su -c &apos;/data/adb/lspd/cli --json status&apos;"</string>
+
+	<string name="doctor_check_version_title">"Versão e metadados do módulo"</string>
+	<string name="doctor_check_version_ok">"AllTrans Next v%1$s (código %2$d) • targetSdk %3$d • metadados Xposed presentes"</string>
+	<string name="doctor_check_version_bad">"Os metadados de módulo Xposed estão ausentes no APK instalado."</string>
+	<string name="doctor_fix_version_bad">"Reinstale o APK release e habilite o módulo novamente no LSPosed/Vector."</string>
+	<string name="doctor_termux_version_check">"su -c &apos;pm dump io.github.camillanapoles.alltransnext | grep -E \"versionName|versionCode|targetSdk\"&apos;"</string>
+	<string name="doctor_check_enabled_title">"Interruptor principal (Enabled)"</string>
+	<string name="doctor_check_enabled_ok">"Enabled=true — o módulo pode traduzir."</string>
+	<string name="doctor_check_enabled_off">"Enabled=false — nenhum app será traduzido."</string>
+	<string name="doctor_fix_enabled_off">"Ative o Master On/Off em Configurações Globais."</string>
+	<string name="doctor_check_prefs_title">"Preferências legíveis pelos apps hookados"</string>
+	<string name="doctor_check_prefs_ok">"AllTransPref.xml está legível por outros apps e shared_prefs é acessível."</string>
+	<string name="doctor_check_prefs_missing">"AllTransPref.xml ainda não existe; será criado ao salvar as configurações."</string>
+	<string name="doctor_check_prefs_bad">"AllTransPref.xml ou shared_prefs está com permissões restritivas (arquivo=%1$s, diretório=%2$s). Apps hookados usando XSharedPreferences como fallback podem ler padrões."</string>
+	<string name="doctor_fix_prefs_bad">"Execute o comando Termux abaixo e reabra Configurações Globais uma vez."</string>
+	<string name="doctor_cmd_prefs_permissions">"su -c &apos;chmod 644 /data/data/io.github.camillanapoles.alltransnext/shared_prefs/AllTransPref.xml &amp;&amp; chmod 755 /data/data/io.github.camillanapoles.alltransnext/shared_prefs&apos;"</string>
+	<string name="doctor_check_debug_title">"Logs de depuração"</string>
+	<string name="doctor_check_debug_on">"Debug=true — logs detalhados são gravados no logcat. Desative após diagnosticar."</string>
+	<string name="doctor_check_debug_off">"Debug=false — normal. Ative temporariamente em Configurações Globais para ver logs de cada tradução."</string>
+	<string name="doctor_check_framework_title">"Módulo habilitado e escopos obrigatórios"</string>
+	<string name="doctor_check_framework_ok">"Ponte ativa; os escopos obrigatórios android e com.android.providers.settings estão presentes."</string>
+	<string name="doctor_check_framework_missing">"Escopos obrigatórios ausentes na lista ativa: %1$s."</string>
+	<string name="doctor_check_framework_unknown">"A ponte legada não lista escopos neste framework (Vector 2.x). Verifique/habilite o módulo e os dois escopos obrigatórios no Termux."</string>
+	<string name="doctor_fix_framework">"Execute os comandos abaixo. io.github.camillanapoles.alltransnext deve estar habilitado e o escopo deve conter android e com.android.providers.settings. Reinicie ou reabra o app alvo após alterar escopos."</string>
+	<string name="doctor_cmd_framework_verify_fix">"su -c &apos;/data/adb/lspd/cli --json modules ls&apos;\nsu -c &apos;/data/adb/lspd/cli modules enable io.github.camillanapoles.alltransnext&apos;\nsu -c &apos;/data/adb/lspd/cli scope add io.github.camillanapoles.alltransnext android/0&apos;\nsu -c &apos;/data/adb/lspd/cli scope add io.github.camillanapoles.alltransnext com.android.providers.settings/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls io.github.camillanapoles.alltransnext&apos;"</string>
+
+	<string name="doctor_check_provider_title">"Provedor de tradução"</string>
+	<string name="doctor_check_provider_ok">"Provedor: %1$s (%2$s)."</string>
+	<string name="doctor_check_provider_bad">"Valor de provedor desconhecido: %1$s."</string>
+	<string name="doctor_fix_provider_bad">"Selecione Google, Microsoft ou Yandex em Configurações Globais &gt; Translate Settings."</string>
+	<string name="doctor_provider_google_label">"Google ML Kit (offline)"</string>
+	<string name="doctor_provider_microsoft_label">"Microsoft Azure Translator"</string>
+	<string name="doctor_provider_yandex_label">"Yandex Translate"</string>
+	<string name="doctor_check_key_title">"Chave de API (SubscriptionKey)"</string>
+	<string name="doctor_check_key_ok">"Chave de assinatura salva para %1$s. (Valor oculto.)"</string>
+	<string name="doctor_check_key_missing">"Nenhuma chave de assinatura configurada para %1$s."</string>
+	<string name="doctor_fix_key_missing">"Abra Configurações Globais, cole a Subscription Key e toque em Testar conexão com o Azure Translator (Microsoft) ou execute o teste real abaixo."</string>
+	<string name="doctor_check_region_title">"Região do Azure"</string>
+	<string name="doctor_check_region_ok">"Região: %1$s — enviada como Ocp-Apim-Subscription-Region."</string>
+	<string name="doctor_check_region_global">"Região: Global (em branco) — nenhum cabeçalho de região é enviado. Use apenas para recurso Azure Global."</string>
+	<string name="doctor_check_region_bad">"Valor de região inválido: “%1$s”. Use o Location do recurso Azure (letras minúsculas/números, ex.: eastus) ou deixe em branco apenas para recurso Global."</string>
+	<string name="doctor_fix_region_bad">"Corrija Microsoft Azure Region em Configurações Globais e execute o teste real."</string>
+	<string name="doctor_check_live_title">"Teste real de tradução"</string>
+	<string name="doctor_check_live_running">"Enviando uma tradução curta de teste com as configurações salvas…"</string>
+	<string name="doctor_check_live_skipped">"Teste real não executado: configure um provedor e uma chave de API válidos primeiro."</string>
+	<string name="doctor_probe_ok">"HTTP 200 — tradução de teste: “%1$s” → “%2$s”"</string>
+	<string name="doctor_probe_azure_401">"HTTP 401 — chave ou região rejeitadas. Confira a Microsoft Subscription Key e o Location do recurso; deixe a região em branco apenas para recurso Global."</string>
+	<string name="doctor_probe_403">"HTTP 403 — chave reconhecida, mas acesso negado. Verifique o status do recurso e a cota F0 no Azure."</string>
+	<string name="doctor_probe_404">"HTTP 404 — endpoint/região não encontrado. Verifique a região ou use um recurso Global."</string>
+	<string name="doctor_probe_http_failed">"HTTP %1$d — %2$s"</string>
+	<string name="doctor_probe_empty_body">"(resposta vazia)"</string>
+	<string name="doctor_probe_network">"Erro de rede: %1$s. Verifique a conexão com a internet e tente novamente."</string>
+	<string name="doctor_fix_probe_azure">"Corrija chave/região em Configurações Globais e repita o teste. Para testar fora do app, substitua SUA_CHAVE_AQUI no comando Termux abaixo."</string>
+	<string name="doctor_fix_probe_yandex">"Corrija a chave do Yandex em Configurações Globais e repita o teste. Substitua SUA_CHAVE_AQUI no comando Termux para testar fora do app."</string>
+	<string name="doctor_fix_probe_google">"Verifique a internet. Se o modelo de idioma estiver faltando, altere o idioma de destino em Configurações Globais e aceite o download do modelo."</string>
+	<string name="doctor_probe_google_ok">"Tradução ML Kit funcionou: “%1$s” → “%2$s” (par %3$s→%4$s)"</string>
+	<string name="doctor_probe_google_fail">"Erro no ML Kit: %1$s"</string>
+	<string name="doctor_cmd_logcat">"su -c &apos;logcat -d -s AllTrans | tail -80&apos;"</string>
+
+	<string name="doctor_check_target_installed_title">"App alvo selecionado"</string>
+	<string name="doctor_check_target_none">"Nenhum app alvo selecionado."</string>
+	<string name="doctor_fix_target_none">"Toque em &apos;App alvo do teste&apos; acima e escolha um app, ou ative um app em Apps to Translate."</string>
+	<string name="doctor_check_target_installed_ok">"%1$s (%2$s) v%3$s está instalado."</string>
+	<string name="doctor_check_target_missing">"O pacote %1$s não está mais instalado."</string>
+	<string name="doctor_fix_target_missing">"Escolha um app instalado como alvo acima."</string>
+	<string name="doctor_check_target_enabled_title">"Ativado no AllTrans"</string>
+	<string name="doctor_check_target_enabled_ok">"%1$s está ativado no AllTrans (LocalEnabled=true)."</string>
+	<string name="doctor_check_target_enabled_off">"%1$s não está ativado no AllTrans."</string>
+	<string name="doctor_fix_target_enabled_off">"Abra Apps to Translate, ative &apos;Translate This App&apos; para %1$s e reabra o app."</string>
+	<string name="doctor_check_target_prefs_title">"Preferências por app"</string>
+	<string name="doctor_check_target_prefs_ok">"As preferências locais estão coerentes com as globais (LocalEnabled=true, OverRide=%1$s)."</string>
+	<string name="doctor_check_target_prefs_ok_no_file">"Ainda não há arquivo personalizado do app; padrões/configurações globais são usados (OverRide=false)."</string>
+	<string name="doctor_check_target_prefs_mismatch">"LocalEnabled no arquivo do app é %1$s, mas o valor global é true. O hook usa o valor global; reabra as configurações do app ou alterne &apos;Translate This App&apos; para regravar o arquivo local."</string>
+	<string name="doctor_check_target_prefs_perm">"O arquivo de preferências do app não está legível por outros apps (modo %1$s) enquanto LocalEnabled=true."</string>
+	<string name="doctor_fix_target_prefs_mismatch">"Abra a tela do app em Apps to Translate e alterne &apos;Translate This App&apos; desligado/ligado, ou alterne OverRide. Corrija as permissões com o comando Termux se necessário."</string>
+	<string name="doctor_cmd_target_prefs_permissions">"su -c &apos;chmod 644 /data/data/io.github.camillanapoles.alltransnext/shared_prefs/%1$s.xml &amp;&amp; chmod 755 /data/data/io.github.camillanapoles.alltransnext/shared_prefs&apos;"</string>
+	<string name="doctor_check_target_scope_title">"App alvo no escopo LSPosed/Vector"</string>
+	<string name="doctor_check_target_scope_ok">"%1$s está na lista ativa de escopos."</string>
+	<string name="doctor_check_target_scope_missing">"%1$s NÃO está na lista ativa de escopos."</string>
+	<string name="doctor_check_target_scope_unknown">"Não é possível verificar escopos no app neste framework (Vector 2.x). Confirme/adicionar o app alvo no Termux com os comandos abaixo."</string>
+	<string name="doctor_fix_target_scope">"Adicione o app alvo ao escopo do módulo, force a parada e reabra o app."</string>
+	<string name="doctor_cmd_target_scope">"su -c &apos;/data/adb/lspd/cli scope add io.github.camillanapoles.alltransnext %1$s/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls io.github.camillanapoles.alltransnext&apos;"</string>
+	<string name="doctor_check_enabled_apps_title">"Apps ativados no AllTrans"</string>
+	<string name="doctor_check_enabled_apps_ok">"%1$d app(s) ativado(s): %2$s"</string>
+	<string name="doctor_check_enabled_apps_none">"Nenhum app está ativado no AllTrans, então nenhum app será traduzido."</string>
+	<string name="doctor_fix_enabled_apps_none">"Abra Apps to Translate e ative pelo menos um app."</string>
+	<string name="doctor_open_target_dialog_title">"Testar app alvo: %1$s"</string>
+	<string name="doctor_open_target_dialog_message">"1. (Opcional) Ative Debug em Configurações Globais para gravar logs de cada tradução.\n2. Force a parada do app antes de testar se alterou escopos/configurações (veja comandos Termux).\n3. Abra o app e navegue até textos que devem ser traduzidos.\n4. Confirme se o texto foi substituído pela tradução.\n5. Verifique se os hooks carregaram com os comandos Termux abaixo; erros HTTP são registrados mesmo com Debug desativado.\n\nSe o texto não for traduzido, corrija os itens vermelhos no Doctor, force a parada do app e teste novamente."</string>
+	<string name="doctor_open_target_no_launcher">"Este app não tem activity inicial (launcher)."</string>
+	<string name="doctor_open_target_btn">"Abrir app"</string>
+	<string name="doctor_open_target_copy">"Copiar comandos"</string>
+	<string name="doctor_app_picker_title">"Escolher app alvo"</string>
+	<string name="doctor_search_apps_hint">"Pesquisar apps"</string>
+	<string name="doctor_app_enabled_badge">"Ativado • "</string>
+
+	<string name="doctor_check_backup_title">"Backup das configurações"</string>
+	<string name="doctor_check_backup_ok">"Último backup: %1$s (v%2$s, %3$d apps). Seguro para atualizar."</string>
+	<string name="doctor_check_backup_missing">"Nenhum backup encontrado. Exporte um backup antes de atualizar/desinstalar o app."</string>
+	<string name="doctor_check_backup_old">"O último backup é da v%1$s (%2$s), mas o app está na v%3$s. Exporte um novo backup antes de atualizar."</string>
+	<string name="doctor_fix_backup">"Abra Configurações Globais &gt; Diagnóstico e Backup &gt; Exportar backup."</string>
+
+	<string name="backup_export_title">"Exportar backup"</string>
+	<string name="backup_export_summary">"Salva as configurações globais e por app em um arquivo JSON antes de atualizar"</string>
+	<string name="backup_restore_title">"Restaurar backup"</string>
+	<string name="backup_restore_summary">"Restaura as configurações de um arquivo JSON de backup do AllTrans"</string>
+	<string name="backup_restore_summary_last">"Último backup: %1$s (v%2$s, %3$d apps). Toque para restaurar."</string>
+	<string name="backup_export_confirm_title">"Exportar backup?"</string>
+	<string name="backup_export_confirm_message">"O arquivo conterá %1$d configurações globais e %2$d configurações por app.\n\nAviso: a chave de assinatura Microsoft/Yandex é incluída em texto puro (se configurada). Guarde o backup com segurança e não o compartilhe."</string>
+	<string name="backup_export_action">"Exportar"</string>
+	<string name="backup_export_success">"Backup salvo: %1$d configurações globais e %2$d apps. Ele contém sua chave de API em texto puro."</string>
+	<string name="backup_export_failed">"Não foi possível salvar o backup: %1$s"</string>
+	<string name="backup_reading_file">"Lendo backup…"</string>
+	<string name="backup_invalid_title">"Backup inválido"</string>
+	<string name="backup_invalid_message">"Este arquivo não é um backup válido do AllTrans.\n\n%1$s"</string>
+	<string name="backup_restore_confirm_title">"Restaurar este backup?"</string>
+	<string name="backup_restore_confirm_message">"Backup de %1$s (app v%2$s)\nContém %3$d configurações globais e %4$d configurações por app%5$s.\n\nIsto substitui TODAS as configurações atuais, incluindo opções por app e a chave de API salva. A versão atual do app é v%6$s."</string>
+	<string name="backup_restore_contains_key">" (inclui chave de API)"</string>
+	<string name="backup_restore_action">"Restaurar"</string>
+	<string name="backup_restore_success_title">"Backup restaurado"</string>
+	<string name="backup_restore_success_message">"Restauradas %1$d configurações globais e %2$d configurações por app da versão v%3$s. Confira provedor/chave/região ativos e execute o Doctor novamente."</string>
+	<string name="backup_restore_failed_title">"Falha ao restaurar"</string>
+	<string name="backup_restore_failed_message">"Não foi possível restaurar o backup.\n\n%1$s"</string>
+	<string name="backup_reading_failed">"Não foi possível ler o arquivo selecionado: %1$s"</string>
+
+	<string name="test_app_in_doctor_title">"Testar este app no Doctor"</string>
+	<string name="test_app_in_doctor_summary">"Audita o AllTrans + este app e mostra correções no Termux"</string>
 </resources>

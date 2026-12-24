@@ -70,9 +70,6 @@
 	<string name="scroll">"Raici vakatotolo ni itukutuku makawa"</string>
 	<string name="scroll_summary_off">"Sega ni sogo na itukutuku ni vakadewataki ke sa rui balavu. E rawa ni dresuki na itukutuku, ia ena sega ni vakataotaka na sogo/kiliki ena app. Cega mo dau raica na kena e balavu."</string>
 	<string name="scroll_summary_on">"Sogo na qaqana kevaka e sa rui balavu. Oqo ena rawa ni vakataotaka na sogo/kiliki ena app. Vuki laivi mo disable na sogo oqo."</string>
-	<string name="analytics">"Vakauta na vakayagataki ni takasa kei na itukutuku ni vakau tawakilai"</string>
-	<string name="analytics_summary_off">"Kakua ni vakauta na vakayagataki ni voca kei na itukutuku ni sega ni vakau. Vakauta na itukutuku ni voca tawakilai e vukea na gacagaca me vinaka cake kina na app."</string>
-	<string name="analytics_summary_on">"Vakauta na vakayagataki ni voca kei na kena itukutuku. E sega ni vakau e dua na itukutuku ni tamata yadua. Na itukutuku ni voca tawakilai ena vukea na gacagaca me vinaka cake kina na app"</string>
 	<string name="debug">"Torocake: vuki ki na Debug ena kena ivakarau."</string>
 	<string name="debug_summary_off">"Debug na kena ivakarau. Sega ni volai na itukutuku debug me logcat. Vukica oqo ni bera ni vakau na Ripote ni cala"</string>
 	<string name="debug_summary_on">"Sa tiko na kena Debug. Volai ni ivola ni volavola ki na logcat. Na decreases oqo ena vuki laivi ke sega ni gadrevi."</string>

@@ -70,9 +70,6 @@
 	<string name="scroll">"Uzun Çevrilmiş Metni Kaydırma"</string>
 	<string name="scroll_summary_off">"Çevrilmiş metni çok uzunsa kaydırmamak. Metin kesilmiş olabilir, ancak uygulamanın kaydırma/tıklatma ile ilgili müdahale etmez. Uzun çevirileri kaydırmak için açın."</string>
 	<string name="scroll_summary_on">"Çevrilmiş metni çok uzunsa kaydırma. Bu, uygulamanın kaydırma/tıklatma işlemlerini etkileyebilir. Kaydırma yı devre dışı bırakarak kapatın."</string>
-	<string name="analytics">"Anonim Kilitlenme ve Kullanım Verilerini Gönder"</string>
-	<string name="analytics_summary_off">"Anonim kilitlenme ve Kullanım verilerini göndermeme. Anonim kilitlenme verileri göndermek, geliştiricinin uygulamayı daha iyi hale getirmesine yardımcı olur."</string>
-	<string name="analytics_summary_on">"Anonim kilitlenme ve kullanım verileri gönderme. Hiçbir kişisel bilgi aktarılmadı. Anonim kilitlenme verileri, geliştiricinin uygulamayı daha iyi hale getirmenize yardımcı olur"</string>
 	<string name="debug">"Gelişmiş : Hata Ayıklama Modunu açın."</string>
 	<string name="debug_summary_off">"Hata ayıklama modu kapalı. Giriş hatası verilerini logcat&apos;e yazmama. Hata raporları göndermeden önce bunu açın"</string>
 	<string name="debug_summary_on">"Hata ayıklama modu açıktır. Logcat&apos;e günlük yazma. Bu performansı düşürür - gerekirse kapatın."</string>

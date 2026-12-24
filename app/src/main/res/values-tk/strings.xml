@@ -70,9 +70,6 @@
 	<string name="scroll">"Terjime edilen teksti uzyn süýşürmek"</string>
 	<string name="scroll_summary_off">"Terjime edilen teksti uzyn bolsa, süýşürme. Teksti kesilip biliner, ýöne programmanyň süýşmegine/basmagyna böwet bolmaz. Soňra uzyn terjimeleri ýazyň."</string>
 	<string name="scroll_summary_on">"Eger-de ol gaty uzyn bolsa, terjime edilen teksti süýşürmek. Bu bolsa programmanyň süýşmegine/basmagyna päsgel berip biler. Bu scrolling-i öçürmek üçin öçür."</string>
-	<string name="analytics">"Anonim heläkçilik we onuň ulanylyşy maglumatlary iber"</string>
-	<string name="analytics_summary_off">"Anonim heläkçilik we ulanylyşyň maglumatlaryny ibermezlik. Anonim heläkçilik maglumatlaryny ibermek developeriň programmany gowulandyrmagyna kömek edýär."</string>
-	<string name="analytics_summary_on">"Anonim heläkçilik we onuň ulanylyşy baradaky maglumatlary ibermek. Şahsy maglumatlar ýaýradylmaýar. Anonim heläkçilik maglumatlary developeriň programmany gowulandyrmaga kömek edýär"</string>
 	<string name="debug">"Advanced : Debug Mode aç."</string>
 	<string name="debug_summary_off">"Bu gaýd etmek modi öçürilýär. Debug maglumatlaryny logkata ýazmandyr. Hata hasabatlaryny ibermezden öň muny öçür"</string>
 	<string name="debug_summary_on">"Bu gaýd etmek modi: Logkata logika ýazmak. Bu bolsa ýerine ýetirilişini peseldýär - gerek bolmasa öçüriň."</string>

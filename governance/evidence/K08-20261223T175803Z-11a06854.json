@@ -1,0 +1,35 @@
+{
+  "task_id": "K08",
+  "test_id": "K08-azure-ux",
+  "result": "pass",
+  "tested_at": "2026-12-23T17:58:03Z",
+  "tester": "agente+adb/uiautomator",
+  "checks": [
+    {
+      "criterion": "Em Configuracoes Globais, confirmar resumos de chave mascarada e regiao Azure",
+      "expected": "resumos de chave mascarada e regiao Azure em pt-BR",
+      "observed": "Em Configuracoes Globais, o resumo da chave exibiu 'Chave de assinatura salva. Toque para substituir.' (mascarada, sem valor em claro) e o resumo da regiao exibiu 'Regiao atual: westus3' com os novos textos em pt-BR.",
+      "passed": true
+    },
+    {
+      "criterion": "Executar Test Azure Translator Connection com key/region validos e confirmar 200 na UI",
+      "expected": "HTTP 200 confirmado na UI",
+      "observed": "Toque em Testar conexao com o Azure Translator exibiu o dialogo 'Conexao bem-sucedida' com 'HTTP 200 / Traducao de teste: Ola -> Hello / Chave e regiao funcionando'; o logcat registrou 'Azure Translator test succeeded HTTP 200'.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar que a UI em pt-BR exibe os textos novos sem crash",
+      "expected": "UI pt-BR sem crash",
+      "observed": "A UI em pt-BR exibiu os textos novos (Configuracoes Globais, Doctor, Exportar backup, Restaurar backup, Testar conexao com o Azure Translator, resumos de chave/regiao) sem crash e o app permaneceu em execucao.",
+      "passed": true
+    },
+    {
+      "criterion": "Confirmar que a chave nao aparece em texto claro na tela nem em log",
+      "expected": "chave ausente da tela e dos logs",
+      "observed": "A chave nao apareceu em texto claro na tela nem em log; a UI dump, o logcat AllTrans e os logs Vector foram verificados programaticamente e a confirmacao booleana de ausencia da chave foi verdadeira.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "UX Azure validada na v1.9.11 com HTTP 200 real e protecao da chave; sem segredos."
+}

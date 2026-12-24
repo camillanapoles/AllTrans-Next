@@ -70,9 +70,6 @@
 	<string name="scroll">"Gulir teks terjemahan panjang"</string>
 	<string name="scroll_summary_off">"Tidak bergulir diterjemahkan teks jika terlalu panjang. Teks mungkin terpotong, tetapi tidak akan mengganggu pengguliran/klik aplikasi. Aktifkan untuk menggulir terjemahan yang panjang."</string>
 	<string name="scroll_summary_on">"Bergulir diterjemahkan teks jika terlalu panjang. Hal ini mungkin mengganggu aplikasi bergulir/mengklik. Matikan untuk menonaktifkan bergulir ini."</string>
-	<string name="analytics">"Kirim data kecelakaan dan penggunaan anonim"</string>
-	<string name="analytics_summary_off">"Tidak mengirim anonim crash dan data penggunaan. Mengirim data crash anonim membantu pengembang membuat aplikasi lebih baik."</string>
-	<string name="analytics_summary_on">"Mengirim data kecelakaan dan penggunaan anonim. Tidak ada informasi pribadi yang ditransmisikan. Data crash Anonymous membantu pengembang membuat aplikasi lebih baik"</string>
 	<string name="debug">"Lanjutan: nyalakan mode debug."</string>
 	<string name="debug_summary_off">"Mode debug dimatikan. Tidak menulis data debug untuk logcat. Mengaktifkan ini sebelum mengirim laporan kesalahan"</string>
 	<string name="debug_summary_on">"Mode debug aktif. Menulis log untuk logcat. Hal ini mengurangi kinerja-Matikan jika tidak diperlukan."</string>

@@ -17,7 +17,7 @@ def main(argv):
 			scope='https://www.googleapis.com/auth/androidpublisher')
 
 	# Process flags and read their values.
-	package_name = 'akhil.alltrans'
+	package_name = 'io.github.camillanapoles.alltransnext'
 	import os
 
 	d = './translations'

@@ -70,9 +70,6 @@
 	<string name="scroll">"Horonan-taratasy Voadika Maharitra"</string>
 	<string name="scroll_summary_off">"Tsy fikisahana arakaraky ny lahatsoratra voadika raha toa ka lava loatra izany. Mety ho truncated ny lahatsoratra fa tsy hanelingelina amin&apos; ny fikisahana arakaraky ny application/fanindriana. Velomy ny horonan-taratasy lava."</string>
 	<string name="scroll_summary_on">"Fikisahana arakaraky lahatsoratra nandika raha toa ka lava loatra izany. Izany dia mety hanelingelina amin&apos; ny fikisahana arakaraky/fanindriana. Vonoy ny hanakana ity fikisahana arakaraky ity."</string>
-	<string name="analytics">"Alefaso Tsy ny Fampiasana sy ny Tahirin-Kevitra"</string>
-	<string name="analytics_summary_off">"Tsy fandefasana tsy sy Fampiasana ny tahirin-kevitra. Ny fandefasana tsy-piaramanidina dia manampy ny developer hahatonga ny rafibaovao ho tsara kokoa."</string>
-	<string name="analytics_summary_on">"Mandefa tsy sy fampiasana ireo tahirin-kevitra. Tsy misy fampahalalana momba ny tena manokana izay ampitaina. Ny tsy dia manampy ny developer hanao ny rafibaovao ho tsara kokoa."</string>
 	<string name="debug">"Faratampony: Mitodiha amin&apos; ny Fomba Debug."</string>
 	<string name="debug_summary_off">"Debug ny fomba fanaovana izany. Tsy nanoratra debug logcat. Mitodiha alohan&apos; ny handefasana tatitra diso izany."</string>
 	<string name="debug_summary_on">"Debug ny fomba fanaovana izany. Manoratra hazo fisaka ve mba logcat. Ity decreases ity dia manalavitra raha toa ka tsy ilaina."</string>

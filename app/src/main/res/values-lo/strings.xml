@@ -70,9 +70,6 @@
 	<string name="scroll">"Scroll ຂໍ້ຄວາມແປຍາວ"</string>
 	<string name="scroll_summary_off">"ບໍ່scrolling ຂໍ້ຄວາມແປຖ້າຫາກວ່າມັນຍາວເກີນໄປ. ຂໍ້ຄວາມອາດຈະຖືກtruncated, ແຕ່ຈະບໍ່ຂັດຂວາງການscrolling/clicking ຂອງapp. ຫັນໄປມ້ຽນຄໍາແປຍາວ."</string>
 	<string name="scroll_summary_on">"Scrolling ແປຂໍ້ຄວາມຖ້າຫາກວ່າມັນຍາວເກີນໄປ. ນີ້ອາດຈະຂັດຂວາງການມ້ວນ/ຄິກຂອງແອັບ. ປິດປິດເພື່ອປິດການມ້ວນນີ້."</string>
-	<string name="analytics">"ສົ່ງຂໍ້ມູນຄວາມລົ້ມເຫຼວແບບບໍ່ລະບຸຊື່ ແລະ ການໃຊ້ງານ"</string>
-	<string name="analytics_summary_off">"ບໍ່ສົ່ງຂໍ້ມູນທີ່ບໍ່ໄດ້ລະບຸຊື່ແລະການໃຊ້ງານ. ການສົ່ງຂໍ້ມູນຄວາມລົ້ມເຫຼວແບບບໍ່ລະບຸຊື່ຊ່ວຍໃຫ້ຜູ້ພັດທະນາເຮັດໃຫ້ແອັບນີ້ດີຂຶ້ນ."</string>
-	<string name="analytics_summary_on">"ການສົ່ງຂໍ້ມູນທີ່ບໍ່ໄດ້ລະບຸຊື່ແລະການນໍາໃຊ້. ບໍ່ມີການຖ່າຍທອດຂໍ້ມູນສ່ວນຕົວ. ຂໍ້ມູນລົ້ມເຫຼວແບບບໍ່ລະບຸຊື່ຊ່ວຍໃຫ້ຜູ້ພັດທະນາເຮັດໃຫ້ແອັບນີ້ດີຂຶ້ນ"</string>
 	<string name="debug">"Advanced : ເປີດMode Debug."</string>
 	<string name="debug_summary_off">"Debug mode ປິດ. ບໍ່ຂຽນຂໍ້ມູນdebug ເພື່ອ logcat. ເປີດນີ້ກ່ອນທີ່ຈະສົ່ງລາຍງານຄວາມຜິດພາດ"</string>
 	<string name="debug_summary_on">"ຮູບແບບDebug ແມ່ນຢູ່. ການຂຽນບົດບັນທຶກເພື່ອ logcat. ນີ້ຫຼຸດການປະຕິບັດງານ - ປິດຖ້າບໍ່ຈໍາເປັນ."</string>

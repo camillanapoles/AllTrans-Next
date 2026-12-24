@@ -70,9 +70,6 @@
 	<string name="scroll">"Cuộn văn bản đã dịch dài"</string>
 	<string name="scroll_summary_off">"Không cuộn văn bản đã dịch nếu quá dài. Văn bản có thể bị cắt bớt, nhưng sẽ không ảnh hưởng đến việc di chuyển/nhấp chuột của ứng dụng. Bật để cuộn bản dịch dài."</string>
 	<string name="scroll_summary_on">"Di chuyển văn bản đã dịch nếu quá dài. Điều này có thể ảnh hưởng đến việc di chuyển/nhấp chuột của ứng dụng. Tắt để tắt tính năng cuộn này."</string>
-	<string name="analytics">"Gửi dữ liệu sử dụng và sụp đổ vô danh"</string>
-	<string name="analytics_summary_off">"Không gửi lỗi ẩn danh và dữ liệu sử dụng. Gửi dữ liệu sự cố ẩn danh giúp nhà phát triển làm cho ứng dụng trở nên tốt hơn."</string>
-	<string name="analytics_summary_on">"Gửi dữ liệu sử dụng và sự cố ẩn danh. Không có thông tin cá nhân được truyền. Dữ liệu sự cố ẩn danh giúp nhà phát triển làm cho ứng dụng trở nên tốt hơn"</string>
 	<string name="debug">"Nâng cao: bật chế độ gỡ lỗi."</string>
 	<string name="debug_summary_off">"Chế độ gỡ lỗi tắt. Không viết gỡ lỗi dữ liệu để logcat. Bật tính năng này trước khi gửi báo cáo lỗi"</string>
 	<string name="debug_summary_on">"Chế độ debug đang bật. Viết nhật ký để logcat. Điều này làm giảm hiệu suất-tắt nếu không cần thiết."</string>

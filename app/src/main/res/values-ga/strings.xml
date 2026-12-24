@@ -70,9 +70,6 @@
 	<string name="scroll">"Scrollaigh Téacs Aistrithe Fada"</string>
 	<string name="scroll_summary_off">"Gan scrollú téacs aistrithe má tá sé ró-fhada. Is féidir téacs a theascadh, ach ní chuirfidh sé isteach ar scrollú / cliceáil an fheidhmchláir. Cas air chun scrollaigh aistriúcháin fhada."</string>
 	<string name="scroll_summary_on">"Scrollaigh téacs aistrithe má tá sé ró-fhada. D&apos;fhéadfadh sé seo cur isteach ar scrollaigh / cliceáil an fheidhmchláir. Cas as chun an scrollú seo a dhíchumasú."</string>
-	<string name="analytics">"Seol Sonraí Tuairteála agus Úsáide Gan Ainm"</string>
-	<string name="analytics_summary_off">"Gan sonraí tuairteála agus úsáide gan ainm a sheoladh. Cuidíonn sonraí tuairteála gan ainm leis an bhforbróir an t-iarratas a dhéanamh níos fearr."</string>
-	<string name="analytics_summary_on">"Sonraí tuairteála agus úsáide gan ainm a sheoladh. Ní tharchuirtear aon fhaisnéis phearsanta. Cuidíonn sonraí tuairteála gan ainm leis an bhforbróir an t-iarratas a dhéanamh níos fearr"</string>
 	<string name="debug">"Casta: Cas ar Mód Debug."</string>
 	<string name="debug_summary_off">"Tá mód dífhabhtaithe as. Gan sonraí dífhabhtaithe a scríobh chun logáil isteach. Cas air seo sula seoltar tuarascálacha earráide"</string>
 	<string name="debug_summary_on">"Tá mód dífhabhtaithe ar siúl. Logaí a scríobh le logáil isteach. Laghdaíonn sé seo feidhmíocht - múch mura bhfuil gá leis."</string>

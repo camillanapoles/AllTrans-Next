@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "watch": {
+    "roots": [
+      "."
+    ],
+    "exclude_prefixes": [
+      "AGENTS.md",
+      "governance/board.json",
+      "governance/snapshot.json",
+      "governance/events.jsonl",
+      "governance/BOARD.md",
+      "governance/.lock",
+      "governance/.tmp/",
+      "governance/evidence/",
+      "governance/__pycache__/",
+      "governance/pipeline_state.json",
+      "governance/pipeline_events.jsonl",
+      "governance/NEXT_STEP.md",
+      "governance/.next_step.md",
+      "local.properties",
+      "governance/device_authorization.json",
+      "governance/device_guard.log"
+    ],
+    "exclude_components": [
+      ".git",
+      ".gradle",
+      "build",
+      ".idea",
+      "__pycache__"
+    ],
+    "exclude_suffixes": [
+      ".apk",
+      ".aab",
+      ".jks",
+      ".keystore",
+      ".so",
+      ".dex",
+      ".class",
+      ".jar",
+      ".pyc",
+      ".log"
+    ],
+    "max_file_bytes": 5242880
+  }
+}

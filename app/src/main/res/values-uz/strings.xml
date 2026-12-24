@@ -70,9 +70,6 @@
 	<string name="scroll">"Uzun tarjima qilingan matnni oʻchirish"</string>
 	<string name="scroll_summary_off">"Agar u juda uzun bo&apos;lsa, tarjima qilingan matnni aylantirmaslik. Matn kesilgan bo&apos;lishi mumkin, ammo ilovaning skrining/bosilishiga xalaqit bermaydi. Uzoq tarjimalarni o&apos;qishga o&apos;ting."</string>
 	<string name="scroll_summary_on">"Agar juda uzun bo&apos;lsa, tarjima qilingan matnni aylantirish. Bu ilovaning scrolling/clickingiga xalaqit berishi mumkin. Ushbu varaqlashni oʻchirish uchun oʻchirish."</string>
-	<string name="analytics">"Anonim xatolar va foydalanish ma&apos;lumotlarini yuborish"</string>
-	<string name="analytics_summary_off">"Anonim halokat va foydalanish ma&apos;lumotlarini jo&apos;natmaslik. Anonim halokat ma&apos;lumotlarini yuborish dasturchiga ilovani yaxshiroq qilishga yordam beradi."</string>
-	<string name="analytics_summary_on">"Anonim halokat va foydalanish maʼlumotlarini joʻnatish. Shaxsiy ma&apos;lumotlar uzatilmaydi. Anonim halokat ma&apos;lumotlari dasturchiga ilovani yaxshiroq qilishga yordam beradi"</string>
 	<string name="debug">"Advanced: Debug rejimini yoqing."</string>
 	<string name="debug_summary_off">"Debag usuli o&apos;chirilgan. Logcat uchun debag maʼlumoti yozilmadi. Xato xabarlarini joʻnatishdan oldin buni yoqish"</string>
 	<string name="debug_summary_on">"Debag usuli yoqilmoqda. Logcatga loglar yozish. Bu ishlashni pasaytiradi - kerak bo&apos;lmasa o&apos;chiring."</string>

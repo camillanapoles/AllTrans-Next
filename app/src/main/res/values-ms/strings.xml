@@ -70,9 +70,6 @@
 	<string name="scroll">"Tatal teks terjemahan panjang"</string>
 	<string name="scroll_summary_off">"Tidak menatal teks terjemahan jika terlalu panjang. Teks mungkin dipendekkan, tetapi tidak akan mengganggu dengan menatal/klik apl. Hidupkan untuk menatal terjemahan panjang."</string>
 	<string name="scroll_summary_on">"Menatal teks diterjemah jika ia terlalu panjang. Ini mungkin akan mengganggu menatal/klik apl. Matikan untuk menyahdayakan menatal ini."</string>
-	<string name="analytics">"Hantar kemalangan dan data penggunaan tanpa nama"</string>
-	<string name="analytics_summary_off">"Tidak menghantar kemalangan tanpa nama dan data penggunaan. Menghantar data kemalangan tanpa nama membantu pemaju membuat App lebih baik."</string>
-	<string name="analytics_summary_on">"Penghantaran kemalangan tanpa nama dan data penggunaan. Tiada maklumat peribadi dihantar. Data kemalangan tanpa nama membantu pemaju membuat aplikasi yang lebih baik"</string>
 	<string name="debug">"Lanjutan: Hidupkan mod nyahpepijat."</string>
 	<string name="debug_summary_off">"Mod nyahpepijat dimatikan. Tidak menulis data nyahpepijat kepada logcat. Hidupkan ini sebelum menghantar laporan ralat"</string>
 	<string name="debug_summary_on">"Mod nyahpepijat dihidupkan. Menulis balak ke logcat. Ini mengurangkan prestasi-mematikan jika tidak diperlukan."</string>

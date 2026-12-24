@@ -1,0 +1,35 @@
+{
+  "task_id": "K20",
+  "test_id": "K20-public-identity",
+  "result": "pass",
+  "tested_at": "2026-12-23T18:44:22Z",
+  "tester": "agente+GitHub Actions build-check e revisao estatica",
+  "checks": [
+    {
+      "criterion": "Decisao registrada: novo app ID proprio + keystore nova (recomendado) ou consentimento/merge upstream",
+      "expected": "decisao por novo app ID proprio + keystore nova",
+      "observed": "Decisao registrada: Opcao A (novo app ID proprio + keystore nova) em README/PRIVACY/SECURITY e board; identidade publica cnmfs com pacote io.github.cnmfs.alltransnext; nao foi necessaria espera por consentimento ou merge upstream.",
+      "passed": true
+    },
+    {
+      "criterion": "Se novo ID: applicationId/namespace proprio definido e manifest/providers/constantes atualizados",
+      "expected": "applicationId/namespace, manifest, providers, xposed_init e constantes atualizados",
+      "observed": "app/build.gradle define applicationId e namespace io.github.cnmfs.alltransnext; 32 arquivos Java migrados para io/github/cnmfs/alltransnext; AndroidManifest com providers sharedPrefProvider/gtransProvider usando authorities e classes novas; assets/xposed_init aponta para io.github.cnmfs.alltransnext.alltrans; strings do Doctor e prefs XML atualizados; build-check run 51409691574 compilou release APK com package name='io.github.cnmfs.alltransnext', versionCode 201, versionName 1.9.11 e sem referencias restantes a akhil.alltrans.next em app/README.",
+      "passed": true
+    },
+    {
+      "criterion": "Nova keystore gerada e armazenada fora do repo/em secrets; assinatura registrada",
+      "expected": "keystore nova fora do repo/em secrets e assinatura registrada",
+      "observed": "Nova keystore PKCS12 gerada em ~/.config/alltrans-next-public/ fora do repo (modo 600, alias cnmfs-alltransnext, senhas apenas em arquivos privados); secrets do fork KEYSTORE, KEYSTORE_PASSWORD, KEYSTORE_ALIAS e KEYSTORE_ALIAS_PASSWORD atualizados sem exibir valores; build-check run 51409691574 confirmou assinatura com certificado DN CN=cnmfs, OU=AllTrans Next, O=cnmfs, C=BR e SHA-256 14:44:FD:25:...:E5:DF (fingerprint publico registrado).",
+      "passed": true
+    },
+    {
+      "criterion": "Nenhum segredo versionado e GPLv3 preservada",
+      "expected": "sem segredos versionados e GPLv3 preservada",
+      "observed": "Varredura de segredos no working tree com 0 achados; git ls-files sem keystore, client_secrets, google-services, fabric ou keys.xml; .gitignore cobre *.jks/*.keystore e arquivos legados; LICENSE.GPL preservado e README declara GPLv3 com fonte neste repositorio; nenhum valor sensivel em commit, evidencia, board ou log.",
+      "passed": true
+    }
+  ],
+  "artifacts": [],
+  "notes": "Identidade publica cnmfs / io.github.cnmfs.alltransnext; build-check 51409691574 validou compilacao release e assinatura nova; nenhum segredo incluido."
+}
