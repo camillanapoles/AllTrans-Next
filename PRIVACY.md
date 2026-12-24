@@ -2,7 +2,7 @@
 
 This document describes what AllTrans Next stores, sends over the network and excludes from
 backup. It applies to the hardened public-release line (public identity **cnmfs**, package
-`io.github.cnmfs.alltransnext`, repository `camillanapoles/AllTrans-Next`).
+`io.github.camillanapoles.alltransnext`, repository `camillanapoles/AllTrans-Next`).
 
 ## No developer telemetry
 

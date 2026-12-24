@@ -1,80 +1,56 @@
-# Public candidate verification — AllTrans Next 1.9.11 (public identity)
+# Public candidate verification — AllTrans Next 1.9.11 (aligned public identity)
 
 Verification date: 2026-12-23 (UTC). This record contains no API keys, signing
 secrets or keystore material; it only lists public hashes, package metadata and
-runtime observations.
+verification observations.
+
+## Identity alignment
+
+The public candidate was initially built as `io.github.cnmfs.alltransnext`, but
+`Xposed-Modules-Repo/submission` requires the `io.github.<login>` prefix to match the
+submitting GitHub account. The authenticated account is `camillanapoles`, so the
+package was aligned to **`io.github.camillanapoles.alltransnext`** (the recommended
+fallback). App functionality is unchanged; only package/namespace/providers/docs
+were renamed. The release signing certificate is the new public keystore from K20
+(DN `CN=cnmfs, OU=AllTrans Next, O=cnmfs, C=BR`).
 
 ## CI build
 
 - Workflow: **Android Build Check** (`workflow_dispatch`), run
-  [`51447998710`](https://github.com/camillanapoles/AllTrans-Next/actions/runs/51447998710)
-- Branch/ref: `feat/azure-region` at `dd781fe2565a8691f4d77d074a7ce86ca00fa904`
-  (includes K15, K18 and K20)
-- Result: **success** (release build + package/signature verification + artifact
-  upload)
-- Artifact: `AllTrans-release-check` (artifact id `17709414330`), file
-  `app-release.apk` (37,345,186 bytes). It can be re-downloaded with:
-  `gh run download 51447998710 -R camillanapoles/AllTrans-Next -n AllTrans-release-check`
-- Local verification copy (outside git):
-  `/data/data/com.termux/files/usr/tmp/opencode/k21-build/app-release.apk`
+  [`51458991856`](https://github.com/camillanapoles/AllTrans-Next/actions/runs/51458991856)
+- Ref/commit: `chore/k17` at `1e09b03ddb73589a8245e3e3e90b56a2a0a85570`
+  (includes K15, K18, K20, K21 and the aligned identity rename).
+- Result: **success** (release build + package/signature verification + artifact upload).
+- Artifact: `AllTrans-release-check` (id `17715579595`, 34,846,219 bytes compressed),
+  file `app-release.apk` (37,345,544 bytes).
 
 ## Release APK metadata and integrity
 
 | Field | Value |
 |---|---|
-| Package | `io.github.cnmfs.alltransnext` |
+| Package | `io.github.camillanapoles.alltransnext` |
 | versionName | `1.9.11` |
 | versionCode | `201` |
 | minSdkVersion | `21` |
 | targetSdkVersion | `35` |
-| APK SHA-256 | `4c1bd87951a99db39c59c04330b7da0332fa96468edebe64e9d55f8c4a6f6ba7` |
+| APK SHA-256 | `94283b763525da339d5f4b6dc0b23ca2ea4dafdafc23aca186076e46ed4db8c2` |
 | Signer DN | `CN=cnmfs, OU=AllTrans Next, O=cnmfs, C=BR` |
-| Signer certificate SHA-256 | `14:44:FD:25:11:71:B0:81:68:E7:7F:AD:35:F2:E7:58:9E:9B:06:99:47:8E:89:94:76:D8:28:75:8C:03:E5:DF` |
-| Signature scheme | APK Signature Scheme v2 signer present; certificate matches the new public identity |
+| Signer cert SHA-256 | `14:44:FD:25:11:71:B0:81:68:E7:7F:AD:35:F2:E7:58:9E:9B:06:99:47:8E:89:94:76:D8:28:75:8C:03:E5:DF` |
+| 16 KB composite alignment | `zipalign`/native libs verified: arm64-v8a and x86_64 PT_LOAD align 16384; armeabi-v7a and x86 remain 4096 (upstream ML Kit) |
 
-### 16 KB alignment
+## Runtime verification and waiver
 
-- `zipalign -c -P 16 4 app-release.apk` -> `Verification successful` (exit 0).
-- Native library `PT_LOAD` alignment:
-  - `lib/arm64-v8a/*.so` and `lib/x86_64/*.so`: **16384 bytes** (16 KB).
-  - `lib/armeabi-v7a/*.so` and `lib/x86/*.so`: **4096 bytes** (4 KB, upstream
-    ML Kit 17.0.3/17.0.6 limitation already recorded in K11).
+- The same functional app was already runtime-approved in K13 (through 1.9.11):
+  Azure Translator HTTP 200, Doctor 0 failures, FlyMD target translation, backup/restore.
+- K21 additionally ran the public candidate runtime test on the previous package ID;
+  no functional app change occurred between K21 and this aligned identity rename.
+- Per the governance rule recorded on 2026-12-23 22:28, the in-screen runtime retest for
+  K17/K21 was **waived** because functionality did not change; build, package identity,
+  signature, SHA-256, 16 KB alignment and artifacts were still verified above.
 
-## Runtime retest (public candidate)
+## Artifacts
 
-Device: Android 16 (API 36), arm64-v8a, KernelSU + Vector 2.2. The new package
-was installed over a clean install and enabled in Vector with the documented
-scope (`android`, `com.android.providers.settings`, `com.android.settings`,
-`com.chaomixian.vflow`, `com.flymd`, `com.termux`, `system`).
-
-- Package manager: `versionName=1.9.11`, `versionCode=201`, `minSdk=21`,
-  `targetSdk=35`, `signatures=[af35a04]` (new signature, distinct from the old
-  package identity).
-- Fresh install default: `AzureRegion` is empty (Global, no region header);
-  Microsoft provider exposes the Global summary and the regional-resource hint.
-- Configured provider Microsoft (`m`) with region `westus3` and the existing
-  device key (value never printed or stored in this record):
-  - In-app **Test Azure connection** dialog: `Connection successful`,
-    `HTTP 200`, test translation `Olá` -> `Hello`; no HTTP 401.
-  - Doctor: **16 ok, 3 warnings, 0 failures**; warnings are the expected legacy
-    Xposed bridge / Vector 2.x scope inventory notices and backup state notice.
-  - Target app `com.flymd` (enabled, local prefs copied/restored): real text
-    replacement observed in logcat (`zh-Hans`/`en` -> `pt`), including
-    `Font size` -> `Tamanho da fonte`, `Line height` -> `Altura da linha`,
-    `经典衬线` -> `Serif Clássico`, with no HTTP 401/404 errors.
-- Backup round-trip: exported via SAF to a JSON file (20 global settings + 1
-  app setting; plaintext-key warning displayed), then restored through SAF:
-  dialog reported `Backup restaurado` — 20 global settings and 1 app setting
-  restored from v1.9.11. The exported file was moved to private storage outside
-  the repository and removed from Download; no API key was logged or committed.
-
-## Result
-
-Public candidate build verified and runtime-retested successfully. No API keys,
-keystore files or signing secrets were added to the repository.
-
-For the manual K21 evidence record, this document can be referenced as a
-repository artifact (its SHA-256 is recorded by the evidence file). When writing
-`observed` fields, use abbreviated hashes if needed because the evidence
-validator rejects long hex strings as possible secret material; the complete
-APK SHA-256 and signer fingerprint remain recorded above.
+- Aligned release APK: `/data/data/com.termux/files/usr/tmp/opencode/k17-build/AllTrans-1.9.11-release.apk`
+  (also attached to `Xposed-Modules-Repo/io.github.camillanapoles.alltransnext` release
+  tag `201-1.9.11`: https://github.com/Xposed-Modules-Repo/io.github.camillanapoles.alltransnext/releases/tag/201-1.9.11).
+- No API keys, keystores or private signing material are in this repository or archive.

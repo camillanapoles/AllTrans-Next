@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-23T22:25:37Z",
+  "updated_at": "2026-12-24T00:54:31Z",
   "revalidation": {
-    "last_validated_at": "2026-12-23T22:22:18Z",
-    "last_reason": "implement K21 via continuous agent",
-    "snapshot_tree_sha256": "2b6ac44ba9204dc2051a1a076eee23ec4d23ee5894450adbf0aaa2b7ab5cf479",
-    "file_count": 298,
+    "last_validated_at": "2026-12-24T00:54:31Z",
+    "last_reason": "excluir local.properties (SDK local ignorado pelo git) do snapshot; corrige CI K17/K21",
+    "snapshot_tree_sha256": "3c9d644d6afcdbe989c9a8912f1687fda19df735d71048ab89ca43966c48454c",
+    "file_count": 302,
     "topological_order": [
       "K01",
       "K02",
@@ -643,7 +643,7 @@
     {
       "id": "K17",
       "title": "Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId>",
-      "state": "TO DO",
+      "state": "DONE",
       "impact": "high",
       "dependencies": [
         {
@@ -671,6 +671,15 @@
         ],
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "manual",
+        "tested_at": "2026-12-24T00:53:20Z",
+        "test_id": "K17-xposed-submission",
+        "evidence_file": "governance/evidence/K17-20261224T005320Z-4d539ad8.json",
+        "evidence_sha256": "4d539ad88c0b6b2af13d2c1d82e98f37f85d9c3276d6792b5ab1aa6b4cc13b05",
+        "checks": 4
       }
     },
     {

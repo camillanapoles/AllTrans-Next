@@ -53,7 +53,7 @@ jobs:
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BUILD_TOOLS/aapt" dump badging "$APK" > "$RUNNER_TEMP/badging.txt"
           head -1 "$RUNNER_TEMP/badging.txt"
-          grep -F "name='io.github.cnmfs.alltransnext'" "$RUNNER_TEMP/badging.txt"
+          grep -F "name='io.github.camillanapoles.alltransnext'" "$RUNNER_TEMP/badging.txt"
           if ! "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/apksigner.txt" 2>&1; then
             cat "$RUNNER_TEMP/apksigner.txt"
             exit 1
