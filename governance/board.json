@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-24T00:54:31Z",
+  "updated_at": "2026-12-24T00:56:21Z",
   "revalidation": {
     "last_validated_at": "2026-12-24T00:54:31Z",
     "last_reason": "excluir local.properties (SDK local ignorado pelo git) do snapshot; corrige CI K17/K21",
@@ -685,7 +685,7 @@
     {
       "id": "K12",
       "title": "Limpar rascunho antigo v1.9.10",
-      "state": "TO DO",
+      "state": "DOING",
       "impact": "low",
       "dependencies": [
         {
