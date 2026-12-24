@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "sha256",
   "created_at": "2026-12-23T15:22:42Z",
-  "updated_at": "2026-12-24T01:13:55Z",
+  "updated_at": "2026-12-24T19:28:24Z",
   "files": {
     ".github/workflows/android-build-check.yml": "002cdcbbfb1a9ac4a71b20c2d619ce2ec14d656abab4bdc4dc1b4a428997004c",
     ".github/workflows/build.yml": "3cbf7459970abec7718ec4a7a4dd6c96610d4d4405bf8f1df4375367c382c702",
@@ -96,7 +96,7 @@
     "_config.yml": "91330137f6537697be5cf6f4f05651b945d920325cbea69601d95e3d06a68019",
     "app/.classpath": "2b15db92621be007e4f6886ec82165c9658358b060e1d5918b58f1bd6b17d223",
     "app/.gitignore": "5b46eb48d96e8571e8c93e4ef4f6ffbe6807b6d7350664a36a064e1167a32718",
-    "app/build.gradle": "a662d336920ad21b892e44a711f6b0b1a33e623bf55377aeef0e8c8131388b1f",
+    "app/build.gradle": "c2fe6a868fe0ca31eb28cf266eca340a6bfe24d6ef4aaf5e7d00e615a75fc636",
     "app/proguard-rules.pro": "9dab280adacfadc65b94f09d8ad805caafdd79f42a479cd01642f1a52980d196",
     "app/src/main/AndroidManifest.xml": "bedcb4a06999a7fa016847ce325269d4fa7c5faf1e187b6053a941c64f3be92f",
     "app/src/main/assets/README.md": "81ea6663bb5177201ee1787809f8f4bfd78b4e22a98e6ab3987db29953f2dc90",
@@ -320,6 +320,6 @@
     "screenshots/Screen3S.png": "8c5d08386ec833c0e9b68d15557291834e246089eaa1515528a171ee2472ff3a",
     "settings.gradle": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
   },
-  "tree_sha256": "39c364ab3fbce8d14d01e806af3a7e3e6fe6eac2ff3478d0886e298917f610c1",
-  "board_sha256": "30f497c850790d0e930a7d1c1d07e819b941bfebcc157009c26a69cf30266733"
+  "tree_sha256": "3bdc9964fe402dac27f8a88caca0c97e8ea90ea5552570104e597a83879f3232",
+  "board_sha256": "f15c3a9b7ec6053c7ccbe1d4b2b082ff82c866237fae7f2ec1705329a3cffdf2"
 }

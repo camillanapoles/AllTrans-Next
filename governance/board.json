@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-24T01:13:55Z",
+  "updated_at": "2026-12-24T19:28:24Z",
   "revalidation": {
-    "last_validated_at": "2026-12-24T01:13:55Z",
-    "last_reason": "bloqueio deterministico de dispositivo/tela: device_guard, shims obrigatorios em workers, politica e testes",
-    "snapshot_tree_sha256": "39c364ab3fbce8d14d01e806af3a7e3e6fe6eac2ff3478d0886e298917f610c1",
+    "last_validated_at": "2026-12-24T19:28:24Z",
+    "last_reason": "Release 1.9.12 (versionCode 202) em master: atualizar snapshot SHA-256 apos bump de app/build.gradle",
+    "snapshot_tree_sha256": "3bdc9964fe402dac27f8a88caca0c97e8ea90ea5552570104e597a83879f3232",
     "file_count": 315,
     "topological_order": [
       "K01",
