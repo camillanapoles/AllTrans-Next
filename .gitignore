@@ -25,3 +25,5 @@
 __pycache__/
 *.pyc
 /governance/NEXT_STEP.md
+/governance/device_authorization.json
+/governance/device_guard.log

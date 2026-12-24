@@ -18,7 +18,9 @@
       "governance/pipeline_events.jsonl",
       "governance/NEXT_STEP.md",
       "governance/.next_step.md",
-      "local.properties"
+      "local.properties",
+      "governance/device_authorization.json",
+      "governance/device_guard.log"
     ],
     "exclude_components": [
       ".git",

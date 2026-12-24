@@ -446,7 +446,13 @@ Códigos de saída:
 3. Commitar `board.json`, `snapshot.json`, `BOARD.md` e o que mudou; seguir fluxo GitOps (CI/PR/merge).
 4. Mudanças de estado continuam proibidas fora de `event`/`run-test`.
 
-## 12. Segurança
+## 12. Segurança e bloqueio determinístico de dispositivo/tela
+
+- **Obrigatório (deny-by-default):** nenhum worker/agente pode executar acesso ao dispositivo ou à tela (adb, input, uiautomator, screencap, pm, am, cmd, settings, content, su) sem autorização explícita do usuário em `~/.config/alltrans-next-device/authorization.json` (ou `ALLTRANS_DEVICE_AUTH_FILE`), com `authorized=true`, `granted_by`, `reason`, `scopes`, `expires_at` futuro e `task_id` compatível. Ver `governance/DEVICE_ACCESS_POLICY.md`.
+- **Enforcement determinístico:** `pipeline_ctl` prepende `governance/device_shims` no PATH de handlers/agentes; shims (`adb`, `su`, `input`, `uiautomator`, `screencap`, `pm`, `am`, `cmd`, `settings`, `content`) chamam `governance/device_guard.py` e retornam exit 4/`DEVICE_AUTHORIZATION_REQUIRED` sem executar nada quando não autorizado. Handlers/agentes não podem criar/renovar o arquivo de autorização autonomamente; sem autorização devem parar/retornar blocked pedindo autorização clara ao usuário. Tentar burlar via caminho absoluto/alias é violação da governança.
+- `NEXT_STEP.md` inclui a regra; testes em `governance/tests/test_device_guard.py`; log externo sem argumentos/segredos em `~/.config/alltrans-next-device/device_guard.log`.
+
+## 12.1 Segurança de segredos
 
 - Comandos de verificação que usam `gh`, `git ls-remote` ou rede (K01/K10/K11/K12) exigem `gh` autenticado, remotes e conectividade no ambiente onde `run-test`/`accept` é executado; o CI de governança apenas valida schema/snapshot/gate, não executa esses testes remotos.
 - Nunca colocar `SubscriptionKey`, tokens, keystore ou segredos em `board.json`, `snapshot.json`, `events.jsonl`, evidências, commits, issues ou logs.
