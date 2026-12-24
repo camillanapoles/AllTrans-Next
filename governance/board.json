@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-24T00:56:21Z",
+  "updated_at": "2026-12-24T00:59:39Z",
   "revalidation": {
     "last_validated_at": "2026-12-24T00:54:31Z",
     "last_reason": "excluir local.properties (SDK local ignorado pelo git) do snapshot; corrige CI K17/K21",
@@ -685,7 +685,7 @@
     {
       "id": "K12",
       "title": "Limpar rascunho antigo v1.9.10",
-      "state": "DOING",
+      "state": "DONE",
       "impact": "low",
       "dependencies": [
         {
@@ -705,6 +705,17 @@
         "expected_exit": 0,
         "requires_task": null,
         "timeout_seconds": 60
+      },
+      "last_test": {
+        "result": "pass",
+        "mode": "command",
+        "tested_at": "2026-12-24T00:59:36Z",
+        "command": "! gh release view v1.9.10 -R camillanapoles/AllTrans-Next >/dev/null 2>&1 && gh release view v1.9.11 -R camillanapoles/AllTrans-Next --json isDraft --jq .isDraft | grep -qx false",
+        "exit_code": 0,
+        "expected_exit": 0,
+        "timed_out": false,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_preview": ""
       }
     },
     {
