@@ -6,8 +6,8 @@
 - **Instruções para agentes:** [AGENTS.md](AGENTS.md)
 - **Validação:** híbrida (Pydantic quando disponível + camada determinística sempre ativa)
 - **Snapshot SHA-256:** `clean` (tree `0ba64bcb325b3d75`)
-- **Gate atual:** `START` `K12` — Primeira tarefa TO DO pronta na ordem topologica (impacto/prioridade).
-- **Próximo comando:** `python3 governance/kanban_ctl.py event --task K12 --event start`
+- **Gate atual:** `RETRY` `K17` — Tarefa com teste falsiavel falhou; corrigir e reenviar para teste.
+- **Próximo comando:** `python3 governance/kanban_ctl.py event --task K17 --event retry --reason '<correcao>'`
 
 ## Agrupamento por estado (Kanban)
 
@@ -17,10 +17,10 @@
 | `[DOING]` | 0 | — |
 | `[DO-TEST]` | 0 | — |
 | `[TEST-DONE]` | 2 | K09, K11 |
-| `[TEST-ERROR]` | 0 | — |
-| `[DONE]` | 17 | K01, K02, K03, K04, K05, K06, K07, K08, K10, K13, K18, K20, K22, K15, K21, K17, K19 |
+| `[TEST-ERROR]` | 1 | K17 |
+| `[DONE]` | 16 | K01, K02, K03, K04, K05, K06, K07, K08, K10, K13, K18, K20, K22, K15, K21, K19 |
 
-Resumo: [TO DO]=3, [DOING]=0, [DO-TEST]=0, [TEST-DONE]=2, [TEST-ERROR]=0, [DONE]=17
+Resumo: [TO DO]=3, [DOING]=0, [DO-TEST]=0, [TEST-DONE]=2, [TEST-ERROR]=1, [DONE]=16
 
 ## Ordem topológica sequencial (dependências + impacto)
 
@@ -43,7 +43,7 @@ Resumo: [TO DO]=3, [DOING]=0, [DO-TEST]=0, [TEST-DONE]=2, [TEST-ERROR]=0, [DONE]
 | 15 | K22 | Pipeline automático GitHub Actions -> retorno local -> merge/retry -> próximo gate | `[DONE]` | high | K01(DONE), K10(DONE) | `command` |
 | 16 | K15 | Ajustar default de AzureRegion para branco/Global e textos para lancamento publico | `[DONE]` | medium | K02, K13 | `manual` |
 | 17 | K21 | Build CI + verificacao do candidato publico (novo versionCode/assinatura) + reteste runtime | `[DONE]` | high | K15, K18, K20, K13, K11 | `manual` |
-| 18 | K17 | Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId> | `[DONE]` | high | K20, K21, K18 | `manual` |
+| 18 | K17 | Criar repo Xposed-Modules-Repo/<applicationId> e abrir issue [submission] <applicationId> | `[TEST-ERROR]` | high | K20, K21, K18 | `manual` |
 | 19 | K12 | Limpar rascunho antigo v1.9.10 | `[TO DO]` | low | K10 | `command` |
 | 20 | K19 | Registrar handoff/estado no AGENTS.md do workspace e do repo | `[DONE]` | low | K10, K11 | `command` |
 | 21 | K14 | Rotacionar a chave Azure exposta no chat | `[TO DO]` | optional | K13(DONE) | `manual` |
