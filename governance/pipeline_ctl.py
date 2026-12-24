@@ -1337,6 +1337,12 @@ def _invoke_handler(
     })
     if evidence_file is not None:
         env["PIPELINE_EVIDENCE_FILE"] = str(evidence_file)
+    # Mandatory deterministic device/screen guard: governed workers get PATH shims.
+    shim_dir = HERE / "device_shims"
+    if shim_dir.is_dir():
+        env["PATH"] = str(shim_dir) + os.pathsep + env.get("PATH", "")
+        env["ALLTRANS_DEVICE_GUARD"] = "1"
+        env["ALLTRANS_DEVICE_GUARD_DIR"] = str(shim_dir)
     if extra_env:
         env.update(extra_env)
     payload = json.dumps(trigger, ensure_ascii=False)
@@ -1434,6 +1440,7 @@ def _build_next_step_prompt(
         "- Não faça push/PR manualmente; o pipeline cuida do GitOps.",
         "- Nunca leia, imprima, grave ou inclua chaves/segredos em arquivos, logs, evidências, commits, issues ou respostas. Evite expor a `SubscriptionKey` em texto claro em logs.",
         "- Preserve GPLv3 e não adicione keystores/credenciais ao repositório.",
+        "- **BLOQUEIO DE DISPOSITIVO/TELA (obrigatório):** é proibido executar qualquer acesso ao dispositivo ou tela (adb, adb shell/install/uninstall, input tap/swipe/text/keyevent, uiautomator, screencap, pm, am, cmd, settings, content, su) sem autorização explícita do usuário registrada em `~/.config/alltrans-next-device/authorization.json` (ou `ALLTRANS_DEVICE_AUTH_FILE`), conforme `governance/DEVICE_ACCESS_POLICY.md`. Os workers do pipeline recebem shims determinísticos em `governance/device_shims`; sem autorização válida o comando é bloqueado com exit 4 e `DEVICE_AUTHORIZATION_REQUIRED` sem executar nada. NUNCA crie/edite/renove o arquivo de autorização autonomamente; se precisar de tela/dispositivo, pare e peça autorização clara ao usuário.",
         "",
         "## Notas da tarefa",
         notes or "(sem notas)",

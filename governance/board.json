@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-24T00:59:39Z",
+  "updated_at": "2026-12-24T01:13:55Z",
   "revalidation": {
-    "last_validated_at": "2026-12-24T00:54:31Z",
-    "last_reason": "excluir local.properties (SDK local ignorado pelo git) do snapshot; corrige CI K17/K21",
-    "snapshot_tree_sha256": "3c9d644d6afcdbe989c9a8912f1687fda19df735d71048ab89ca43966c48454c",
-    "file_count": 302,
+    "last_validated_at": "2026-12-24T01:13:55Z",
+    "last_reason": "bloqueio deterministico de dispositivo/tela: device_guard, shims obrigatorios em workers, politica e testes",
+    "snapshot_tree_sha256": "39c364ab3fbce8d14d01e806af3a7e3e6fe6eac2ff3478d0886e298917f610c1",
+    "file_count": 315,
     "topological_order": [
       "K01",
       "K02",
