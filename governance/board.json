@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-25T11:08:18Z",
+  "updated_at": "2026-12-25T11:21:20Z",
   "revalidation": {
-    "last_validated_at": "2026-12-25T11:08:18Z",
-    "last_reason": "fix Doctor Termux am commands to use /system/bin/am force-stop (Termux am wrapper lacks force-stop)",
-    "snapshot_tree_sha256": "5b7ddacdba2c1e960778e45388428960d3a1f8b1bdcae05a648b109b7fdc6072",
-    "file_count": 316,
+    "last_validated_at": "2026-12-25T11:21:20Z",
+    "last_reason": "Doctor shows target and enabled apps versions plus module versionCode in report",
+    "snapshot_tree_sha256": "7a12e063036f0b23565bee709340f36c6a218006ed9a6198d371d0816451e8a9",
+    "file_count": 317,
     "topological_order": [
       "K01",
       "K02",

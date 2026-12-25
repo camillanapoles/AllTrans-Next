@@ -354,7 +354,7 @@
 	<string name="doctor_report_clip_label">"Relatório do AllTrans Doctor"</string>
 	<string name="doctor_report_header">"AllTrans Next Doctor"</string>
 	<string name="doctor_report_overall">"Resultado geral: %1$s"</string>
-	<string name="doctor_report_generated">"Gerado em: %1$s • App v%2$s"</string>
+	<string name="doctor_report_generated">"Gerado em: %1$s • App v%2$s (%3$d)"</string>
 
 	<string name="doctor_group_system">"Sistema e Framework"</string>
 	<string name="doctor_group_module">"Módulo AllTrans"</string>
