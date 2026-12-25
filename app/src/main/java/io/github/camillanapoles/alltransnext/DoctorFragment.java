@@ -63,15 +63,21 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -101,6 +107,8 @@ public class DoctorFragment extends PreferenceFragmentCompat {
     private static final String AZURE_TEST_TEXT = "Olá";
     private static final MediaType JSON_MEDIA_TYPE =
             MediaType.parse("application/json; charset=UTF-8");
+    private static final byte[] COMPOSE_UI_MARKER =
+            "Landroidx/compose/ui/platform/AndroidComposeView;".getBytes(StandardCharsets.US_ASCII);
 
     private enum Status {PASS, WARN, FAIL, RUNNING}
 
@@ -960,6 +968,7 @@ public class DoctorFragment extends PreferenceFragmentCompat {
 
                 buildTargetLocalPrefsCheck(context, pm, targetPkg, enabledInApp);
                 buildTargetScopeCheck(context, targetPkg);
+                buildTargetComposeCheck(pm, targetPkg);
             }
         }
 
@@ -1076,6 +1085,112 @@ public class DoctorFragment extends PreferenceFragmentCompat {
                     getString(R.string.doctor_check_target_scope_missing, targetPkg));
             scopeCheck.withFix(getString(R.string.doctor_fix_target_scope), termux);
         }
+    }
+
+    private void buildTargetComposeCheck(PackageManager pm, String targetPkg) {
+        final Check uiCheck = addCheck(GROUP_TARGET, R.string.doctor_group_target,
+                getString(R.string.doctor_check_target_ui_title),
+                Status.RUNNING, getString(R.string.doctor_check_target_ui_running));
+        final int generation = auditGeneration;
+        new Thread(() -> {
+            Boolean compose = detectJetpackCompose(pm, targetPkg);
+            mainHandler.post(() -> {
+                if (generation != auditGeneration || !isAdded()) {
+                    return;
+                }
+                if (compose == null) {
+                    uiCheck.status = Status.WARN;
+                    uiCheck.detail = getString(R.string.doctor_check_target_ui_unknown);
+                } else if (compose) {
+                    uiCheck.status = Status.WARN;
+                    uiCheck.detail = getString(R.string.doctor_check_target_ui_compose);
+                    uiCheck.fix = getString(R.string.doctor_fix_target_ui_compose);
+                } else {
+                    uiCheck.status = Status.PASS;
+                    uiCheck.detail = getString(R.string.doctor_check_target_ui_views);
+                }
+                render();
+            });
+        }, "AllTrans-ComposeCheck").start();
+    }
+
+    /** Returns TRUE/FALSE when the APK was readable, NULL when inspection failed. */
+    private static Boolean detectJetpackCompose(PackageManager pm, String packageName) {
+        try {
+            ApplicationInfo info = pm.getApplicationInfo(packageName, 0);
+            List<String> apks = new ArrayList<>();
+            if (info.sourceDir != null) {
+                apks.add(info.sourceDir);
+            }
+            if (info.splitSourceDirs != null) {
+                Collections.addAll(apks, info.splitSourceDirs);
+            }
+            for (String apkPath : apks) {
+                if (apkPath == null || apkPath.isEmpty()) {
+                    continue;
+                }
+                ZipFile zip = null;
+                try {
+                    zip = new ZipFile(apkPath);
+                    Enumeration<? extends ZipEntry> entries = zip.entries();
+                    while (entries.hasMoreElements()) {
+                        ZipEntry entry = entries.nextElement();
+                        String name = entry.getName();
+                        if (name == null || !name.startsWith("classes")
+                                || !name.endsWith(".dex")) {
+                            continue;
+                        }
+                        InputStream in = null;
+                        try {
+                            in = zip.getInputStream(entry);
+                            if (streamContains(in, COMPOSE_UI_MARKER)) {
+                                return Boolean.TRUE;
+                            }
+                        } finally {
+                            if (in != null) {
+                                try {
+                                    in.close();
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                        }
+                    }
+                } finally {
+                    if (zip != null) {
+                        try {
+                            zip.close();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            }
+            return Boolean.FALSE;
+        } catch (Throwable e) {
+            utils.debugLog("Doctor: Compose detection failed for " + packageName + ": "
+                    + e);
+            return null;
+        }
+    }
+
+    private static boolean streamContains(InputStream in, byte[] needle) throws IOException {
+        byte[] buffer = new byte[64 * 1024];
+        int matched = 0;
+        int read;
+        while ((read = in.read(buffer)) != -1) {
+            for (int i = 0; i < read; i++) {
+                byte b = buffer[i];
+                while (matched > 0 && b != needle[matched]) {
+                    matched = 0;
+                }
+                if (b == needle[matched]) {
+                    matched++;
+                    if (matched == needle.length) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------------

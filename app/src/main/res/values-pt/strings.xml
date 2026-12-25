@@ -461,6 +461,12 @@
 	<string name="doctor_check_target_scope_unknown">"Não é possível verificar escopos no app neste framework (Vector 2.x). Confirme/adicionar o app alvo no Termux com os comandos abaixo."</string>
 	<string name="doctor_fix_target_scope">"Adicione o app alvo ao escopo do módulo, force a parada e reabra o app."</string>
 	<string name="doctor_cmd_target_scope">"su -c &apos;/data/adb/lspd/cli scope add io.github.camillanapoles.alltransnext %1$s/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls io.github.camillanapoles.alltransnext&apos;"</string>
+	<string name="doctor_check_target_ui_title">"Framework de UI"</string>
+	<string name="doctor_check_target_ui_running">"Verificando se o app usa Jetpack Compose…"</string>
+	<string name="doctor_check_target_ui_compose">"Jetpack Compose detectado — o AllTrans intercepta TextView/Canvas, não o layout Compose. A tradução padrão não verá os textos Compose."</string>
+	<string name="doctor_fix_target_ui_compose">"Tente o Modo Agressivo nas configurações deste app (experimental; pode cortar/desalinhar textos) ou use uma versão do app sem Compose. Suporte real a Compose exige hooks dedicados."</string>
+	<string name="doctor_check_target_ui_views">"Jetpack Compose não detectado no APK (Views/XML ou outro toolkit)."</string>
+	<string name="doctor_check_target_ui_unknown">"Não foi possível inspecionar o APK do app alvo para detectar Jetpack Compose."</string>
 	<string name="doctor_check_enabled_apps_title">"Apps ativados no AllTrans"</string>
 	<string name="doctor_check_enabled_apps_ok">"%1$d app(s) ativado(s): %2$s"</string>
 	<string name="doctor_check_enabled_apps_none">"Nenhum app está ativado no AllTrans, então nenhum app será traduzido."</string>
