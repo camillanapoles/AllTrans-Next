@@ -146,6 +146,7 @@ public class DoctorFragment extends PreferenceFragmentCompat {
     private long lastRunAt = 0L;
     private String currentTargetPackage = "";
     private String currentTargetLabel = "";
+    private String currentTargetVersion = "";
     private boolean targetInstalled = false;
 
     private static final String SYMBOL_PASS = "\u2713";
@@ -221,6 +222,7 @@ public class DoctorFragment extends PreferenceFragmentCompat {
         liveTestCheck = null;
         currentTargetPackage = "";
         currentTargetLabel = "";
+        currentTargetVersion = "";
         targetInstalled = false;
         lastRunAt = System.currentTimeMillis();
 
@@ -937,6 +939,7 @@ public class DoctorFragment extends PreferenceFragmentCompat {
                 currentTargetLabel = String.valueOf(pm.getApplicationLabel(targetInfo));
                 String version = targetPkgInfo != null && targetPkgInfo.versionName != null
                         ? targetPkgInfo.versionName : "?";
+                currentTargetVersion = version;
                 addCheck(GROUP_TARGET, R.string.doctor_group_target,
                         getString(R.string.doctor_check_target_installed_title),
                         Status.PASS,
@@ -971,11 +974,20 @@ public class DoctorFragment extends PreferenceFragmentCompat {
             for (int i = 0; i < enabledPackages.size() && i < 5; i++) {
                 String pkg = enabledPackages.get(i);
                 String label = pkg;
+                String version = null;
                 try {
                     label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+                    PackageInfo info = pm.getPackageInfo(pkg, 0);
+                    if (info.versionName != null && !info.versionName.trim().isEmpty()) {
+                        version = info.versionName.trim();
+                    }
                 } catch (Throwable ignored) {
                 }
-                shortNames.add(label + " (" + pkg + ")");
+                String entry = label + " (" + pkg + ")";
+                if (version != null) {
+                    entry += " v" + version;
+                }
+                shortNames.add(entry);
             }
             if (enabledPackages.size() > 5) {
                 shortNames.add("+" + (enabledPackages.size() - 5) + "…");
@@ -1198,7 +1210,12 @@ public class DoctorFragment extends PreferenceFragmentCompat {
             if (currentTargetPackage.isEmpty()) {
                 targetPreference.setSummary(R.string.doctor_target_app_summary_none);
             } else if (targetInstalled) {
-                targetPreference.setSummary(currentTargetLabel + " (" + currentTargetPackage + ")");
+                String summary = currentTargetLabel + " (" + currentTargetPackage + ")";
+                if (currentTargetVersion != null && !currentTargetVersion.isEmpty()
+                        && !"?".equals(currentTargetVersion)) {
+                    summary += " v" + currentTargetVersion;
+                }
+                targetPreference.setSummary(summary);
             } else {
                 targetPreference.setSummary(getString(
                         R.string.doctor_target_app_summary_missing, currentTargetPackage));
@@ -1255,7 +1272,7 @@ public class DoctorFragment extends PreferenceFragmentCompat {
         report.append(getString(R.string.doctor_report_header)).append('\n');
         report.append(getString(R.string.doctor_report_generated,
                 BackupManager.formatDate(System.currentTimeMillis()),
-                BuildConfig.VERSION_NAME)).append('\n');
+                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)).append('\n');
         int pass = 0;
         int warn = 0;
         int fail = 0;

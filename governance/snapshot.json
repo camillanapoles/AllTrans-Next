@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "sha256",
   "created_at": "2026-12-23T15:22:42Z",
-  "updated_at": "2026-12-25T11:08:18Z",
+  "updated_at": "2026-12-25T11:21:20Z",
   "files": {
     ".github/workflows/android-build-check.yml": "002cdcbbfb1a9ac4a71b20c2d619ce2ec14d656abab4bdc4dc1b4a428997004c",
     ".github/workflows/build.yml": "3cbf7459970abec7718ec4a7a4dd6c96610d4d4405bf8f1df4375367c382c702",
@@ -96,7 +96,7 @@
     "_config.yml": "91330137f6537697be5cf6f4f05651b945d920325cbea69601d95e3d06a68019",
     "app/.classpath": "2b15db92621be007e4f6886ec82165c9658358b060e1d5918b58f1bd6b17d223",
     "app/.gitignore": "5b46eb48d96e8571e8c93e4ef4f6ffbe6807b6d7350664a36a064e1167a32718",
-    "app/build.gradle": "c2fe6a868fe0ca31eb28cf266eca340a6bfe24d6ef4aaf5e7d00e615a75fc636",
+    "app/build.gradle": "08b33b721abbd8e2a1319a12534f2e754a87251688081b0946928768821182de",
     "app/proguard-rules.pro": "9dab280adacfadc65b94f09d8ad805caafdd79f42a479cd01642f1a52980d196",
     "app/src/main/AndroidManifest.xml": "bedcb4a06999a7fa016847ce325269d4fa7c5faf1e187b6053a941c64f3be92f",
     "app/src/main/assets/README.md": "81ea6663bb5177201ee1787809f8f4bfd78b4e22a98e6ab3987db29953f2dc90",
@@ -105,7 +105,7 @@
     "app/src/main/java/io/github/camillanapoles/alltransnext/AppListFragment.java": "45cbe97ea48f3bd562bf84bf1f5bf59b84c48b3141bec27f4e3daeb5f72e8686",
     "app/src/main/java/io/github/camillanapoles/alltransnext/AttachBaseContextHookHandler.java": "718c0a5e1f728eadbf892617a1b6aaca5865ade7ec96787f423f39edb1a02971",
     "app/src/main/java/io/github/camillanapoles/alltransnext/BackupManager.java": "6fc203f136f7407666354c2b1d14779e8174ce5ad1c76895b61d366cf2f0b69d",
-    "app/src/main/java/io/github/camillanapoles/alltransnext/DoctorFragment.java": "f692460a3ae57de09596ff7f670fee55b317bdaf72f455de8a84a743d283264c",
+    "app/src/main/java/io/github/camillanapoles/alltransnext/DoctorFragment.java": "59e51226e3b523dc4fc21acbb595f350e202941b215764afaedb71214f003222",
     "app/src/main/java/io/github/camillanapoles/alltransnext/DrawTextHookHandler.java": "ce7d8b438d7e8134ca8a6e43fbcce4100bd47e8f9e25869813833ab027f4bd6e",
     "app/src/main/java/io/github/camillanapoles/alltransnext/GetTranslate.java": "603020204e5032351a3eed2348ff37119a3dfac0d97eb22fd9a8ed3ed2a7b755",
     "app/src/main/java/io/github/camillanapoles/alltransnext/GetTranslateToken.java": "c2f1e423b08646b18386bd1f173c7eb4fd2df17014e230b90742bd1994b09f4c",
@@ -220,7 +220,7 @@
     "app/src/main/res/values-pa/strings.xml": "462d5234101d987f42c5b8c393415f84445f838dcea1a36605502ead77874386",
     "app/src/main/res/values-pl/strings.xml": "1d95712d77dcc01003ce4a5180dad69e02a79909fc730785de30e965f95ea72c",
     "app/src/main/res/values-ps/strings.xml": "0b2ab4b4d650fa184fc21375e40d1a1d99bf4f2bd5bacf7c2481211b63b07142",
-    "app/src/main/res/values-pt/strings.xml": "80a67466f00a289acaf410ac9bcd46ec265a8211fc6d95967c47051ffdba1240",
+    "app/src/main/res/values-pt/strings.xml": "33d3ef455873e7cf59610d543c52fc6956b459682c1f9fcb3cadf808c582d9aa",
     "app/src/main/res/values-ro/strings.xml": "26fdab718cdbaca560d1d2bfbc7cd14fc3b0816473dc320a5781d360fa3af23d",
     "app/src/main/res/values-ru/strings.xml": "eeeac74c93580b222459627afb6342126de7c42d67c7dba7857a3aa5f8ccfb5e",
     "app/src/main/res/values-sk/strings.xml": "cb7fcfb049288889a0944b171bcf5b48764256ba115ac652e1a0a5f1a5610444",
@@ -249,7 +249,7 @@
     "app/src/main/res/values/arrays.xml": "77dee9f098bac3006e5a47f6b620946e6231ed05914f9521c6e7e4877d85dd2f",
     "app/src/main/res/values/colors.xml": "1bcb30af80093dccc66fa6d6a52c2839b8b66f649890ee0d9147ad1b05c17aeb",
     "app/src/main/res/values/dimens.xml": "740fd300e6b47d584c62a888a8e4511c1ba49bfbc4e443af148f3874cd77bec2",
-    "app/src/main/res/values/strings.xml": "0c715e14de73f3df7057db9133bfbf35de412b37e905dddebc7b171b993bf0a5",
+    "app/src/main/res/values/strings.xml": "5e3d04703cd0c9a97a98d72ecb4fb2dfe0c13af3d673bcf616e0dc2f59fbb0e3",
     "app/src/main/res/values/themes.xml": "9583cba91f2816767eb2102bffab978016babb05f28f55612ddcf3b376b757f6",
     "app/src/main/res/xml/data_extraction_rules.xml": "b9c73925ccf0a6458cf2ee1319e2c650a9c47ef7e56620f7c4a5dfc24f0a2ed1",
     "app/src/main/res/xml/doctor_prefs.xml": "41c2ca2d33890d83aa06631924f4d79ef7192d88be2175394376a0c46cc8906d",
@@ -298,6 +298,7 @@
     "governance/pipeline_ctl.py": "769b47d9b0e4787fb12c512931f862c06f9eba66ba2e271cfb43335d105fdb3c",
     "governance/tests/test_device_guard.py": "06da7264ece490e16da3e5b01a08668c940ece50acc8c50c2497986a7c05dd52",
     "governance/tests/test_doctor_commands.py": "340806b848d0e212cd7bbf66464fcfff815d5f0d66581291b445695f9defafdf",
+    "governance/tests/test_doctor_versions.py": "6557bd272b2e81dec4d294c10ffc854d1aa112ef1ccdb2752465831f21b1cd71",
     "governance/tests/test_kanban_ctl.py": "6d1c59d97b17ee93e28c7273f4c622155b5ada86afca5b81460b5be18ceeaa05",
     "governance/tests/test_pipeline_ctl.py": "674d219d9709e0bddc3ab8380e824e6a88dc0371c30f08d7b89f380192212e05",
     "gradle.properties": "718ef2837611bba730c3d5b842a534f2a730864eaa1cee2d957778cafeb77582",
@@ -321,6 +322,6 @@
     "screenshots/Screen3S.png": "8c5d08386ec833c0e9b68d15557291834e246089eaa1515528a171ee2472ff3a",
     "settings.gradle": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
   },
-  "tree_sha256": "5b7ddacdba2c1e960778e45388428960d3a1f8b1bdcae05a648b109b7fdc6072",
-  "board_sha256": "63d31844d7a095d33160d0cce20ba96e612a1c8209d59f1e9e43fb8b4a7bd2d0"
+  "tree_sha256": "7a12e063036f0b23565bee709340f36c6a218006ed9a6198d371d0816451e8a9",
+  "board_sha256": "3bdb8066d87097923c9314c4e7a7ebda4cc95cb5e58a2fc04dddde193d1ddaad"
 }

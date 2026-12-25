@@ -452,7 +452,7 @@
     <string name="doctor_report_clip_label">"AllTrans Doctor report"</string>
     <string name="doctor_report_header">"AllTrans Next Doctor"</string>
     <string name="doctor_report_overall">"Overall: %1$s"</string>
-    <string name="doctor_report_generated">"Generated: %1$s • App v%2$s"</string>
+    <string name="doctor_report_generated">"Generated: %1$s • App v%2$s (%3$d)"</string>
 
     <string name="doctor_group_system">"System &amp; Framework"</string>
     <string name="doctor_group_module">"AllTrans Module"</string>
