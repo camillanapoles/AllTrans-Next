@@ -1054,7 +1054,10 @@ public class DoctorFragment extends PreferenceFragmentCompat {
                     Status.PASS, getString(R.string.doctor_check_target_scope_ok, targetPkg));
         } else {
             String termux = getString(R.string.doctor_cmd_target_scope, targetPkg)
-                    + "\nsu -c 'am force-stop " + targetPkg + "'";
+                    /* Use the platform binary explicitly: Termux ships its own
+                       `am` wrapper in PATH, and after `su -c` that wrapper
+                       rejects `force-stop` (unknown command). */
+                    + "\nsu -c '/system/bin/am force-stop " + targetPkg + "'";
             Check scopeCheck = addCheck(GROUP_TARGET, R.string.doctor_group_target,
                     getString(R.string.doctor_check_target_scope_title),
                     Status.FAIL,
@@ -1472,7 +1475,9 @@ public class DoctorFragment extends PreferenceFragmentCompat {
     private static String buildTargetTestCommands(String packageName) {
         String safePackage = packageName != null && packageName.matches("[A-Za-z0-9_.]+")
                 ? packageName : "<package>";
-        return "su -c 'am force-stop " + safePackage + "'\n"
+        /* Use the platform binary explicitly: Termux's `am` wrapper rejects
+           `force-stop` when inherited through `su -c`. */
+        return "su -c '/system/bin/am force-stop " + safePackage + "'\n"
                 + "su -c 'logcat -d -s AllTrans | tail -80'\n"
                 + "su -c '" + VECTOR_CLI + " log cat | tail -80'";
     }
