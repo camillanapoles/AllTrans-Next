@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "board": "alltrans-next-kanban",
-  "updated_at": "2026-12-25T11:21:20Z",
+  "updated_at": "2026-12-25T11:38:36Z",
   "revalidation": {
-    "last_validated_at": "2026-12-25T11:21:20Z",
-    "last_reason": "Doctor shows target and enabled apps versions plus module versionCode in report",
-    "snapshot_tree_sha256": "7a12e063036f0b23565bee709340f36c6a218006ed9a6198d371d0816451e8a9",
-    "file_count": 317,
+    "last_validated_at": "2026-12-25T11:38:36Z",
+    "last_reason": "Doctor detects Jetpack Compose apps via APK dex marker and shows guidance",
+    "snapshot_tree_sha256": "15092a6a6c6a8eeb7b00cbdc525ae9c036f49e8267fab62a8947f1cebc313f75",
+    "file_count": 318,
     "topological_order": [
       "K01",
       "K02",

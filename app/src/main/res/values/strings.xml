@@ -559,6 +559,12 @@
     <string name="doctor_check_target_scope_unknown">"Cannot verify scopes in-app on this framework (Vector 2.x). Confirm/add the target app in Termux with the commands below."</string>
     <string name="doctor_fix_target_scope">"Add the target app to the module scope, then force-stop and reopen the app."</string>
     <string name="doctor_cmd_target_scope">"su -c &apos;/data/adb/lspd/cli scope add io.github.camillanapoles.alltransnext %1$s/0&apos;\nsu -c &apos;/data/adb/lspd/cli --json scope ls io.github.camillanapoles.alltransnext&apos;"</string>
+    <string name="doctor_check_target_ui_title">"UI framework"</string>
+    <string name="doctor_check_target_ui_running">"Checking whether the app uses Jetpack Compose…"</string>
+    <string name="doctor_check_target_ui_compose">"Jetpack Compose detected — AllTrans hooks TextView/Canvas, not Compose layout. Default translation will not see Compose text."</string>
+    <string name="doctor_fix_target_ui_compose">"Try Aggressive Mode in this app&apos;s settings (experimental; may clip or misalign text) or use an app version without Compose. Full Compose support requires dedicated hooks."</string>
+    <string name="doctor_check_target_ui_views">"Jetpack Compose not detected in the APK (Views/XML or another toolkit)."</string>
+    <string name="doctor_check_target_ui_unknown">"Could not inspect the target APK to detect Jetpack Compose."</string>
     <string name="doctor_check_enabled_apps_title">"Apps enabled in AllTrans"</string>
     <string name="doctor_check_enabled_apps_ok">"%1$d app(s) enabled: %2$s"</string>
     <string name="doctor_check_enabled_apps_none">"No app is enabled in AllTrans, so no app will be translated."</string>
